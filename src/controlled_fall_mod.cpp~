@@ -1,0 +1,109 @@
+#include <controlled_fall_mod.h>
+
+#define Max_Vel         0.5 // maximum joint velocity [rad/s]
+#define Min_Texe        5.0 // minimum execution time for homing [sec]
+
+
+#define DEG2RAD    (M_PI/180.0)
+
+controlled_fall_mod::controlled_fall_mod(Model model0)
+{
+    rob_mod = model0;
+    Q = VectorXd::Zero(rob_mod.dof_count-6);
+    Qd = VectorXd::Zero(rob_mod.dof_count-6);
+    Qdd = VectorXd::Zero(rob_mod.dof_count-6);
+    delta_q = VectorXd::Zero(rob_mod.dof_count-6);
+}
+
+controlled_fall_mod::~controlled_fall_mod()
+{
+
+}
+
+void controlled_fall_mod::Init()
+{
+    //std::cout << "-------------------------------------Enters initialization module --------------------------"
+    //          << std::endl;
+    init_Param();
+    init_Subs();
+    init_Pubs();
+    init_Srvs();
+}
+
+void controlled_fall_mod::init_Param()
+{
+    Q_sense = VectorXd::Zero(rob_mod.dof_count-6);
+    Qd_sense = VectorXd::Zero(rob_mod.dof_count-6);
+    Q_ini = VectorXd::Zero(rob_mod.dof_count-6);
+
+
+    std::string temp_chain[] = {"LHipLat","LHipYaw","LHipSag","LKneeSag","LAnkSag","LAnkLat",
+                                "RHipLat","RHipYaw","RHipSag","RKneeSag","RAnkSag","RAnkLat",
+                                "WaistLat","WaistSag","WaistYaw","LShSag","LShLat","LShYaw",
+                                "LElbj","LForearmPlate","LWrj1","LWrj2","NeckYawj","NeckPitchj",
+                                "RShSag","RShLat","RShYaw","RElbj","RForearmPlate","RWrj1","RWrj2"} ;
+
+
+
+    for(unsigned int i=0; i<31; i++)
+    {
+        rob_chain[i] = temp_chain[i];
+    }
+
+    poly_a = 20.0; poly_b = -30.0; poly_c = 12.0;
+
+    Ref_pose = VectorXd::Zero(rob_mod.dof_count-6);
+    Q_comp = Ref_pose;
+    pose = 0;
+    
+}
+
+void controlled_fall_mod::init_Subs()
+{
+   
+}
+
+void controlled_fall_mod::init_Pubs() {
+    larm_1 = n.advertise<std_msgs::Float64>("bigman/LShSag_position_controller/command",1);
+    larm_2 = n.advertise<std_msgs::Float64>("bigman/LShLat_position_controller/command",1);
+    larm_3 = n.advertise<std_msgs::Float64>("bigman/LShYaw_position_controller/command",1);
+    larm_4 = n.advertise<std_msgs::Float64>("bigman/LElbj_position_controller/command",1);
+    larm_5 = n.advertise<std_msgs::Float64>("bigman/LForearmPlate_position_controller/command",1);
+    larm_6 = n.advertise<std_msgs::Float64>("bigman/LWrj1_position_controller/command",1);
+    larm_7 = n.advertise<std_msgs::Float64>("bigman/LWrj2_position_controller/command",1);
+
+    rarm_1 = n.advertise<std_msgs::Float64>("bigman/RShSag_position_controller/command",1);
+    rarm_2 = n.advertise<std_msgs::Float64>("bigman/RShLat_position_controller/command",1);
+    rarm_3 = n.advertise<std_msgs::Float64>("bigman/RShYaw_position_controller/command",1);
+    rarm_4 = n.advertise<std_msgs::Float64>("bigman/RElbj_position_controller/command",1);
+    rarm_5 = n.advertise<std_msgs::Float64>("bigman/RForearmPlate_position_controller/command",1);
+    rarm_6 = n.advertise<std_msgs::Float64>("bigman/RWrj1_position_controller/command",1);
+    rarm_7 = n.advertise<std_msgs::Float64>("bigman/RWrj2_position_controller/command",1);
+
+    lleg_1 = n.advertise<std_msgs::Float64>("bigman/LHipLat_position_controller/command",1);
+    lleg_2 = n.advertise<std_msgs::Float64>("bigman/LHipYaw_position_controller/command",1);
+    lleg_3 = n.advertise<std_msgs::Float64>("bigman/LHipSag_position_controller/command",1);
+    lleg_4 = n.advertise<std_msgs::Float64>("bigman/LKneeSag_position_controller/command",1);
+    lleg_5 = n.advertise<std_msgs::Float64>("bigman/LAnkSag_position_controller/command",1);
+    lleg_6 = n.advertise<std_msgs::Float64>("bigman/LAnkLat_position_controller/command",1);
+
+    rleg_1 = n.advertise<std_msgs::Float64>("bigman/RHipLat_position_controller/command",1);
+    rleg_2 = n.advertise<std_msgs::Float64>("bigman/RHipYaw_position_controller/command",1);
+    rleg_3 = n.advertise<std_msgs::Float64>("bigman/RHipSag_position_controller/command",1);
+    rleg_4 = n.advertise<std_msgs::Float64>("bigman/RKneeSag_position_controller/command",1);
+    rleg_5 = n.advertise<std_msgs::Float64>("bigman/RAnkSag_position_controller/command",1);
+    rleg_6 = n.advertise<std_msgs::Float64>("bigman/RAnkLat_position_controller/command",1);
+
+    torso_1 = n.advertise<std_msgs::Float64>("bigman/WaistLat_position_controller/command",1);
+    torso_2 = n.advertise<std_msgs::Float64>("bigman/WaistSag_position_controller/command",1);
+    torso_3 = n.advertise<std_msgs::Float64>("bigman/WaistYaw_position_controller/command",1);
+
+    neck_1 = n.advertise<std_msgs::Float64>("bigman/NeckYawj_position_controller/command",1);
+    neck_2 = n.advertise<std_msgs::Float64>("bigman/NeckPitchj_position_controller/command",1);
+}
+
+// ROS Service initialization
+void controlled_fall_mod::init_Srvs()
+{
+  
+}

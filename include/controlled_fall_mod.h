@@ -1,0 +1,153 @@
+#ifndef _CONTROLLED_FALL_MOD_H
+#define _CONTROLLED_FALL_MOD_H
+
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <Eigen/Dense>
+#include <Eigen/Core>
+#include <Eigen/src/Core/DenseBase.h>
+#include "ros/ros.h"
+#include "std_msgs/String.h"
+#include <sstream>
+#include <iostream>
+#include <urdf/model.h>
+#include <rbdl/rbdl_config.h>
+#include <rbdl/rbdl.h>
+#include <rbdl/Model.h>
+#include <rbdl/addons/urdfreader/urdfreader.h>
+#include <rbdl/Joint.h>
+#include <ecl/geometry.hpp>
+#include <Robot_Model.h>
+#include "std_msgs/String.h"
+#include "std_msgs/Float64.h"
+#include <std_msgs/UInt32.h>
+#include <sensor_msgs/JointState.h>
+#include <gazebo_msgs/ModelStates.h>
+#include <sensor_msgs/Imu.h>
+#include <std_srvs/Empty.h>
+#include <ros/package.h>
+#include <tf/tf.h>
+#include "kdl_conversions/kdl_msg.h" //backwards compatability for deprecated methods
+#include "tf/transform_datatypes.h"
+#include "kdl/frames.hpp"
+#include <custom_srvs/InitCtrlFall.h>
+#include <random>
+#include <geometry_msgs/Pose.h>
+#include <geometry_msgs/Twist.h>
+
+using namespace RigidBodyDynamics;
+using namespace Eigen;
+using ecl::CubicSpline;
+
+struct cub_traj
+{
+    double _ini_time, _end_time;
+    double _iniQ, _endQ;
+    CubicSpline cubic;
+};
+
+
+class controlled_fall_mod
+{
+private:
+    // Nodel handle
+    ros::NodeHandle n;
+
+    // Subscribers
+    ros::Subscriber sub1, sub2, sub3;
+
+    // Publishers
+    ros::Publisher larm_1, larm_2, larm_3, larm_4, larm_5, larm_6, larm_7,
+            rarm_1, rarm_2, rarm_3, rarm_4, rarm_5, rarm_6, rarm_7,
+            lleg_1, lleg_2, lleg_3, lleg_4, lleg_5, lleg_6,
+            rleg_1, rleg_2, rleg_3, rleg_4, rleg_5, rleg_6,
+            torso_1, torso_2, torso_3, neck_1, neck_2;
+
+    // Services
+    ros::ServiceClient pause_Sim;
+    ros::ServiceServer Cfall_service;
+
+    // Sensor msgs
+    sensor_msgs::JointState sen_jnt;
+    gazebo_msgs::ModelStates sen_baseSt;
+    sensor_msgs::Imu sen_IMU;
+
+    Model rob_mod;
+    Robot_Model *robot1 = NULL;
+    cub_traj *wman_cub, *wman_hcub;
+
+    std::string rob_chain[31];
+    double dt,t1,t2;
+    double ini_time, final_time, current_time, spline_dt;
+    double poly_a, poly_b, poly_c;
+    unsigned int execute_pose, prev_Ind;
+
+    bool homing_pose, cntrlF_pose;
+
+    std::map<std::string, double> jnt_angs;
+    std::map<std::string, double> jnt_vels;
+
+    VectorXd Q, Qd, Qdd, Q_comp, Q_ini, delta_q, Ref_pose, Ref_hpose, pRef_pose;
+    VectorXd Q_sense, Qd_sense, IMU_sense;
+    Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc;
+
+    std::vector<Vector3d> pend_rdat;
+    VectorXd pend_state;
+    std::vector<double> traj_t;
+
+
+public:
+    bool readSim = false;
+
+    unsigned int count, traj_count, resCF;
+
+    controlled_fall_mod(Model model0);
+
+    ~controlled_fall_mod();
+
+    bool cfall_call(custom_srvs::InitCtrlFall::Request &req,
+                    custom_srvs::InitCtrlFall::Response &res);
+
+    void init_Param();
+
+    void init_Subs();
+
+    void init_Pubs();
+
+    void init_Srvs();
+
+    void Init();
+
+    void readData_file(const char *filename, const unsigned int &dat_size, const char *VarName);
+
+    void actJoints_Callback(const sensor_msgs::JointState &msg_Ajnt);
+
+    void baseJoints_Callback(const gazebo_msgs::ModelStates &msg_Bjnt);
+
+    void IMU_Callback(const sensor_msgs::Imu &msg_Imu);
+
+    void UpdateSim_timestep();
+
+    void compute_fTime(VectorXd &q_desired, VectorXd &q_initial);
+
+    double polynomial_interpolation(double value_f, double time, double t_f);
+
+    void Extract_data();
+
+    void gen_cubic(const double &ini_Time, const double &end_Time, const VectorXd &iniQ, const VectorXd &endQ,
+                   const char *pName);
+
+    void update_cubic();
+
+    void get_traj(const double &_dt, const char *pName, VectorXd &_delta_q);
+
+    void pose_sel();
+
+    void compute_qd();
+
+    void pub_jntVal();
+
+    bool pose_check();
+};
+#endif
