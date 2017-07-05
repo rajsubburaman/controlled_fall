@@ -21,50 +21,56 @@
     <orderEntry type="module-library">
       <library name="Header Search Paths">
         <CLASSES>
-          <root url="file:///usr/lib/gcc/x86_64-linux-gnu/4.8/include-fixed" />
-          <root url="file:///usr/lib/gcc/x86_64-linux-gnu/4.8/include" />
+          <root url="file:///usr/lib/gcc/x86_64-linux-gnu/5/include-fixed" />
+          <root url="file:///usr/lib/gcc/x86_64-linux-gnu/5/include" />
           <root url="file:///usr/include" />
           <root url="file:///usr/local/include" />
-          <root url="file:///opt/ros/indigo/include" />
+          <root url="file:///opt/ros/kinetic/include" />
           <root url="file://$MODULE_DIR$/../ecl/ecl_lite/ecl_config/include" />
           <root url="file://$MODULE_DIR$/../ecl/ecl_lite/ecl_errors/include" />
           <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_geometry/include" />
-          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_eigen/include" />
           <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_linear_algebra/include" />
-          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_utilities/include" />
-          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_containers/include" />
           <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_math/include" />
-          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_mpl/include" />
+          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_containers/include" />
           <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_formatters/include" />
+          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_utilities/include" />
           <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_type_traits/include" />
-          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_exceptions/include" />
           <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_concepts/include" />
+          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_mpl/include" />
+          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_exceptions/include" />
+          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_eigen/include" />
           <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_converters/include" />
           <root url="file://$MODULE_DIR$/../../devel/include" />
-          <root url="file://$USER_HOME$/robotology-superbuild/build/install/include" />
+          <root url="file://$USER_HOME$/.CLion2016.2/system/cmake/generated/controlled_fall-674f63a4/674f63a4/Release/devel/include" />
+          <root url="file://$USER_HOME$/.CLion2016.2/system/cmake/generated/controlled_fall-674f63a4/674f63a4/Debug/devel/include" />
+          <root url="file://$USER_HOME$/.CLion2016.2/system/cmake/generated/controlled_fall-674f63a4/674f63a4/RelWithDebInfo/devel/include" />
+          <root url="file://$USER_HOME$/.CLion2016.2/system/cmake/generated/controlled_fall-674f63a4/674f63a4/MinSizeRel/devel/include" />
         </CLASSES>
         <SOURCES>
-          <root url="file:///usr/lib/gcc/x86_64-linux-gnu/4.8/include-fixed" />
-          <root url="file:///usr/lib/gcc/x86_64-linux-gnu/4.8/include" />
+          <root url="file:///usr/lib/gcc/x86_64-linux-gnu/5/include-fixed" />
+          <root url="file:///usr/lib/gcc/x86_64-linux-gnu/5/include" />
           <root url="file:///usr/include" />
           <root url="file:///usr/local/include" />
-          <root url="file:///opt/ros/indigo/include" />
+          <root url="file:///opt/ros/kinetic/include" />
           <root url="file://$MODULE_DIR$/../ecl/ecl_lite/ecl_config/include" />
           <root url="file://$MODULE_DIR$/../ecl/ecl_lite/ecl_errors/include" />
           <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_geometry/include" />
-          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_eigen/include" />
           <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_linear_algebra/include" />
-          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_utilities/include" />
-          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_containers/include" />
           <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_math/include" />
-          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_mpl/include" />
+          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_containers/include" />
           <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_formatters/include" />
+          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_utilities/include" />
           <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_type_traits/include" />
-          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_exceptions/include" />
           <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_concepts/include" />
+          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_mpl/include" />
+          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_exceptions/include" />
+          <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_eigen/include" />
           <root url="file://$MODULE_DIR$/../ecl/ecl_core/ecl_converters/include" />
           <root url="file://$MODULE_DIR$/../../devel/include" />
-          <root url="file://$USER_HOME$/robotology-superbuild/build/install/include" />
+          <root url="file://$USER_HOME$/.CLion2016.2/system/cmake/generated/controlled_fall-674f63a4/674f63a4/Release/devel/include" />
+          <root url="file://$USER_HOME$/.CLion2016.2/system/cmake/generated/controlled_fall-674f63a4/674f63a4/Debug/devel/include" />
+          <root url="file://$USER_HOME$/.CLion2016.2/system/cmake/generated/controlled_fall-674f63a4/674f63a4/RelWithDebInfo/devel/include" />
+          <root url="file://$USER_HOME$/.CLion2016.2/system/cmake/generated/controlled_fall-674f63a4/674f63a4/MinSizeRel/devel/include" />
         </SOURCES>
       </library>
     </orderEntry>

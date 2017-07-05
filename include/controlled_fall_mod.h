@@ -35,6 +35,8 @@
 #include <random>
 #include <geometry_msgs/Pose.h>
 #include <geometry_msgs/Twist.h>
+#include <controlled_fall/energyState.h>
+#include <custom_msg/energyCState.h>
 
 using namespace RigidBodyDynamics;
 using namespace Eigen;
@@ -62,7 +64,9 @@ private:
             rarm_1, rarm_2, rarm_3, rarm_4, rarm_5, rarm_6, rarm_7,
             lleg_1, lleg_2, lleg_3, lleg_4, lleg_5, lleg_6,
             rleg_1, rleg_2, rleg_3, rleg_4, rleg_5, rleg_6,
-            torso_1, torso_2, torso_3, neck_1, neck_2;
+            torso_1, torso_2, torso_3, neck_1, neck_2, pub_energy;
+
+    ros::Publisher cg_velZ, l_sole_accZ;
 
     // Services
     ros::ServiceClient pause_Sim;
@@ -78,9 +82,10 @@ private:
     cub_traj *wman_cub, *wman_hcub;
 
     std::string rob_chain[31];
-    double dt,t1,t2;
+    double dt,t1,t2,rob_mass;
     double ini_time, final_time, current_time, spline_dt;
     double poly_a, poly_b, poly_c;
+    double ke,pe,te;
     unsigned int execute_pose, prev_Ind;
 
     bool homing_pose, cntrlF_pose;
@@ -88,13 +93,18 @@ private:
     std::map<std::string, double> jnt_angs;
     std::map<std::string, double> jnt_vels;
 
-    VectorXd Q, Qd, Qdd, Q_comp, Q_ini, delta_q, Ref_pose, Ref_hpose, pRef_pose;
-    VectorXd Q_sense, Qd_sense, IMU_sense;
+    VectorXd Q, Qd, Qdd, Q_comp, Q_ini, Q_cur, delta_q, Ref_pose, Ref_hpose, pRef_pose;
+    VectorXd Q_sense, Qd_sense, Qdd_sense, Qd_prev, IMU_sense, j_Ulimit, j_Llimit;
     Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc;
 
     std::vector<Vector3d> pend_rdat;
     VectorXd pend_state;
     std::vector<double> traj_t;
+
+    double umax, u_dt, Keff, Kellip, qd_limit, K;
+    Vector3d nVec, eff_des_vel, vel_limit;
+
+    controlled_fall::energyState energyData;
 
 
 public:
@@ -102,12 +112,16 @@ public:
 
     unsigned int count, traj_count, resCF;
 
+    double d_impF_L, d_impF_R;
+
     controlled_fall_mod(Model model0);
 
     ~controlled_fall_mod();
 
     bool cfall_call(custom_srvs::InitCtrlFall::Request &req,
                     custom_srvs::InitCtrlFall::Response &res);
+
+    void read_ParamFile(const char *filename);
 
     void init_Param();
 
@@ -119,6 +133,11 @@ public:
 
     void Init();
 
+    void print_Vec(const char* filename,
+                   const Vector2d &vec);
+
+    void jnt_lmtCheck(VectorXd &_qVal);
+
     void readData_file(const char *filename, const unsigned int &dat_size, const char *VarName);
 
     void actJoints_Callback(const sensor_msgs::JointState &msg_Ajnt);
@@ -128,6 +147,8 @@ public:
     void IMU_Callback(const sensor_msgs::Imu &msg_Imu);
 
     void UpdateSim_timestep();
+
+    double signVal(double &val);
 
     void compute_fTime(VectorXd &q_desired, VectorXd &q_initial);
 
@@ -149,5 +170,13 @@ public:
     void pub_jntVal();
 
     bool pose_check();
+
+    void energy_shaping_CG(const VectorXd &q_inst, const VectorXd &qd_inst, const Vector3d &cg_inst,
+                           VectorXd &q_update);
+
+    void TIP_dynamics(const Vector3d &x_inst, const double &ctrl_u, Vector3d &xd_inst, double &rd);
+
+    void control_input(const Vector3d &x_inst, const double &mass_pend, const double &rd,
+                       const double &umax, double &ctrl_u);
 };
 #endif

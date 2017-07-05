@@ -28,7 +28,7 @@ int main(int argc, char **argv)
     controlledFall_mod = new controlled_fall_mod(*_model);
     controlledFall_mod->Init();
 
-    ros::Rate rate(200);
+    ros::Rate rate(800);
     ros::Time last_time = ros::Time::now();
 
 
@@ -36,13 +36,17 @@ int main(int argc, char **argv)
     while(ros::ok())
     {
 
-      if((controlledFall_mod->count > 250)&&(controlledFall_mod->resCF==1))
-      {
+      //if((controlledFall_mod->count > 250)&&(controlledFall_mod->resCF==1))
+      //{
           controlledFall_mod->Extract_data();
-          controlledFall_mod->compute_qd();
-          controlledFall_mod->pub_jntVal();
-      }
-        controlledFall_mod->count = controlledFall_mod->count + 1;
+          if(controlledFall_mod->readSim==true)
+          {
+              controlledFall_mod->compute_qd();
+              controlledFall_mod->pub_jntVal();
+          }
+
+      //}
+      //  controlledFall_mod->count = controlledFall_mod->count + 1;
      ros::spinOnce();
      rate.sleep();
     }

@@ -1,7 +1,6 @@
 cmake_minimum_required(VERSION 2.8.3)
 project(controlled_fall)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11")
-set(CMAKE_BUILD_TYPE Release)
 LIST( APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR} )
 ## Find catkin macros and libraries
 ## if COMPONENTS list like find_package(catkin REQUIRED COMPONENTS xyz)
@@ -15,9 +14,9 @@ find_package(catkin REQUIRED
   sensor_msgs
   cv_bridge
   image_transport
+  custom_msg
   custom_srvs
   ecl_geometry
-  walkman_poses
 )
 
 find_package(RBDL COMPONENTS URDFReader REQUIRED)
@@ -60,12 +59,12 @@ find_package(ecl_geometry REQUIRED)
 ##   * add every package in MSG_DEP_SET to generate_messages(DEPENDENCIES ...)
 
 ## Generate messages in the 'msg' folder
-# add_message_files(
-#   FILES
-#   fallState.msg
+ add_message_files(
+   FILES
+   energyState.msg
 #   MultiArray.msg
 #   RvizMarkers.msg   
-# )
+ )
 
 ## Generate services in the 'srv' folder
 # add_service_files(

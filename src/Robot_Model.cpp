@@ -41,6 +41,23 @@ Robot_Model::~Robot_Model()
 
 }
 
+void Robot_Model::GetLimits(const char *filename, VectorXd &Ll, VectorXd &Ul)
+{
+    std::ifstream infile(filename);
+    std::string line;
+    unsigned int i=0;
+    while ((std::getline(infile, line)))
+    {
+        std::istringstream iss(line);
+        double a, b;
+        if (!(iss >> a >> b)) { break; } // error
+        Ll[i]=a;Ul[i]=b;
+        i++;
+
+        // process pair (a,b)
+    }
+}
+
 void Robot_Model::BodySpatialJacobian_Base(Model &model,const Math::VectorNd &Q, unsigned int body_id,
                                            Math::MatrixNd &G, bool update_kinematics)
 {
@@ -119,11 +136,12 @@ void Robot_Model::Get_COG_Jacobian(const VectorXd &q0, MatrixXd &_G)
     double mass = 0.0;
     double tot_mass = 0.0;
     Vector3d relPos(0.0,0.0,0.0);
-    for(unsigned int i=0;i<nBody-6;i++)
+    for(unsigned int i=2;i<nBody;i++)
     {
-        //std::cout<<"Body name: "<<Robot1.GetBodyName(i+6)<<std::endl;
-        mass = Robot1.mBodies[i+6].mMass;
+        //std::cout<<"Body name: "<<Robot1.GetBodyName(i)<<std::endl;
+        mass = Robot1.mBodies[i].mMass;
         tempG.setZero(3,Robot1.dof_count);
+        relPos = Robot1.mBodies[i].mCenterOfMass;
         CalcPointJacobian(Robot1,q0,i,relPos,tempG,true);
         _G = _G + (mass*tempG);
         tot_mass = mass + tot_mass;
@@ -136,7 +154,7 @@ void Robot_Model::Get_COG_Jacobian(const VectorXd &q0, MatrixXd &_G)
     //std::cout<<_G<<std::endl;
 }
 
-void Robot_Model::Get_pseudo_footCOG(const VectorXd &q0, MatrixXd &_pGF)
+void Robot_Model::Get_pseudo_footCOG(const VectorXd &q0, MatrixXd &_Jc, MatrixXd &_pGF)
 {
     std::cout<<"/*************************************** Enters pseudo footCoG *************************************/"<<std::endl;
     std::cout<<"q0 size: "<<q0.size()<<std::endl;
@@ -154,10 +172,12 @@ void Robot_Model::Get_pseudo_footCOG(const VectorXd &q0, MatrixXd &_pGF)
     unsigned int nID = fbody_id.size();
     MatrixXd temp_pGF = MatrixXd::Zero(6*(nID-1)+2+3,Robot1.dof_count);
     MatrixXd tempG = MatrixXd::Zero(6,Robot1.dof_count);
+    _Jc = MatrixXd::Zero(6*(nID-1)+2+3,Robot1.dof_count);
 
     for(unsigned int i=0;i<nID;i++)
     {
         BodySpatialJacobian_Base(Robot1,q0,fbody_id[i],tempG, true);
+        //CalcBodySpatialJacobian(Robot1,q0,fbody_id[i],tempG,true);
         if(i<nID-1)
         {
             temp_pGF.block(i*6,0,6,Robot1.dof_count) = tempG;
@@ -167,13 +187,13 @@ void Robot_Model::Get_pseudo_footCOG(const VectorXd &q0, MatrixXd &_pGF)
             temp_pGF.block(i*6,0,1,Robot1.dof_count) = tempG.block(0,0,1,Robot1.dof_count);
             temp_pGF.block(i*6+1,0,1,Robot1.dof_count) = tempG.block(2,0,1,Robot1.dof_count);
         }
-
         tempG = MatrixXd::Zero(6,Robot1.dof_count);
     }
 
     tempG = MatrixXd::Zero(3,Robot1.dof_count);
     Get_COG_Jacobian(q0,tempG);
     temp_pGF.block(6*(nID-1)+2,0,3,Robot1.dof_count) = tempG;
+    _Jc = temp_pGF;
     _pGF = pseudoInverse(temp_pGF);
 }
 
@@ -261,4 +281,11 @@ void Robot_Model::Get_COG_Velocity(const VectorXd &q0, const VectorXd &qd0, Vect
     Vector3d relPos(0.0,0.0,0.0);
     RigidBodyDynamics::Utils::CalcCenterOfMass(Robot1,q0,qd0,tot_mass,tempVel,&tempCoG_Vel,NULL,true);
     _cogVel = tempCoG_Vel;
+}
+
+MatrixXd Robot_Model::Get_pseudoInverse(const MatrixXd &Jmat)
+{
+    MatrixXd pJmat;
+    pJmat = pseudoInverse(Jmat);
+    return(pJmat);
 }

@@ -1,4 +1,5 @@
 #include <controlled_fall_mod.h>
+#include <controlled_fall/energyState.h>
 
 #define Max_Vel         0.5 // maximum joint velocity [rad/s]
 #define Min_Texe        5.0 // minimum execution time for homing [sec]
@@ -35,20 +36,29 @@ void controlled_fall_mod::Init()
     init_Srvs();
 }
 
+// For printing vector of unsigned int to a file
+void controlled_fall_mod::print_Vec(const char *filename, const Vector2d &vec)
+{
+    std::ofstream outfile;
+    outfile.open(filename, std::ios_base::app);
+    outfile << vec[0]<<" "<<vec[1]<<"\n";
+
+}
+
 void controlled_fall_mod::init_Param()
 {
     Q_sense = VectorXd::Zero(rob_mod.dof_count);
     Qd_sense = VectorXd::Zero(rob_mod.dof_count);
+    Qdd_sense = VectorXd::Zero(rob_mod.dof_count);
     Q_ini = VectorXd::Zero(rob_mod.dof_count-6);
-
+    Q_cur = VectorXd::Zero(rob_mod.dof_count);
+    Qd_prev = VectorXd::Zero(rob_mod.dof_count);
 
     std::string temp_chain[] = {"LHipLat","LHipYaw","LHipSag","LKneeSag","LAnkSag","LAnkLat",
                                 "RHipLat","RHipYaw","RHipSag","RKneeSag","RAnkSag","RAnkLat",
                                 "WaistLat","WaistSag","WaistYaw","LShSag","LShLat","LShYaw",
                                 "LElbj","LForearmPlate","LWrj1","LWrj2","NeckYawj","NeckPitchj",
-                                "RShSag","RShLat","RShYaw","RElbj","RForearmPlate","RWrj1","RWrj2"} ;
-
-
+                                "RShSag","RShLat","RShYaw","RElbj","RForearmPlate","RWrj1","RWrj2"};
 
     for(unsigned int i=0; i<31; i++)
     {
@@ -58,17 +68,23 @@ void controlled_fall_mod::init_Param()
     readData_file("/home/rajesh/catkin_ws/src/controlled_fall/config/u_vec.txt",3,"OptInput");
     readData_file("/home/rajesh/catkin_ws/src/controlled_fall/config/x_dat.txt",3,"PendState");
     readData_file("/home/rajesh/catkin_ws/src/controlled_fall/config/time.txt",1,"time");
-
-
+    read_ParamFile("/home/rajesh/catkin_ws/src/controlled_fall/config/cfall_param.txt");
 
     poly_a = 20.0; poly_b = -30.0; poly_c = 12.0;
+    ke = 0.0; pe = 0.0; te = 0.0;
 
     Ref_pose = VectorXd::Zero(rob_mod.dof_count-6);
-    Ref_pose << -0.038, -0.002, -0.30, 0.579, -0.279, 0.039,
+    /*Ref_pose << -0.038, -0.002, -0.30, 0.579, -0.279, 0.039,
             0.038, 0.002, -0.30, 0.579, -0.279, -0.039,
             0.0, 0.0, 0.0, 1.047, 0.174, -0.349,
             -1.919, 0.0, -0.523, 0.0, 0.0, 0.0, 1.047, -0.174, 0.349, -1.919,
-            0.0, -0.523, 0.0;
+            0.0, -0.523, 0.0;*/
+
+    Ref_pose << -0.05, 0.0, -0.50, 1.0, -0.45, 0.05,
+            0.05, 0.0, -0.50, 1.0, -0.45, -0.05,
+            0.0, 0.1, 0.0, 0.5, 0.25, 0.0,
+            -1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, -0.25, 0.0, -1.0,
+            0.0, 0.0, 0.0;
     Ref_hpose = VectorXd::Zero(rob_mod.dof_count-6);
     Ref_hpose << -0.038, -0.002, -0.30, 0.579, -0.279, 0.039,
             0.038, 0.002, -0.30, 0.579, -0.279, -0.039,
@@ -76,17 +92,26 @@ void controlled_fall_mod::init_Param()
             -1.919, -1.57, -0.0, 1.48, 0.0, 0.0, 0.51, -0.174, 0.09, -1.919,
             1.57, -0.0, -1.57;
     Q_comp = Ref_pose;
+    Q_cur.tail(rob_mod.dof_count-6) = Ref_pose;
     pRef_pose = Ref_pose;
     execute_pose = 0;
     count = 0;
     traj_count = 0;
     spline_dt = 2.0;
-    resCF = 0.0;
+    resCF = 2;
     prev_Ind = 0;
+    d_impF_L = 0;
+    d_impF_R = 0;
+    u_dt = 0;
+    ini_time = 0;
 
     homing_pose = false;
     cntrlF_pose = false;
-    
+
+    j_Llimit = VectorXd::Zero(rob_mod.dof_count);
+    j_Ulimit = VectorXd::Zero(rob_mod.dof_count);
+    robot1->GetLimits("/home/rajesh/catkin_ws/src/controlled_fall/config/Walkman_Jlimits.txt",j_Llimit,j_Ulimit);
+    std::cout<<"No. of joints: "<<rob_mod.dof_count<<std::endl;
 }
 
 void controlled_fall_mod::init_Subs()
@@ -133,6 +158,12 @@ void controlled_fall_mod::init_Pubs() {
 
     neck_1 = n.advertise<std_msgs::Float64>("bigman/NeckYawj_position_controller/command",1);
     neck_2 = n.advertise<std_msgs::Float64>("bigman/NeckPitchj_position_controller/command",1);
+
+    cg_velZ = n.advertise<std_msgs::Float64>("bigman/cg_velZ",1);
+    l_sole_accZ = n.advertise<std_msgs::Float64>("bigman/l_sole_accZ",1);
+
+    pub_energy = n.advertise<controlled_fall::energyState>("bigman/energy",1);
+
 }
 
 // ROS Service initialization
@@ -196,6 +227,20 @@ void controlled_fall_mod::readData_file(const char *filename, const unsigned int
 
 }
 
+void controlled_fall_mod::jnt_lmtCheck(VectorXd &_qVal)
+{
+    for(unsigned int i=0;i<_qVal.size()-6;i++)
+    {
+        if(_qVal(i+6)>j_Ulimit(i+6))
+            _qVal(i+6) = j_Ulimit(i+6);
+        else if(_qVal(i+6)<j_Llimit(i+6))
+            _qVal(i+6) = j_Llimit(i+6);
+        else
+            _qVal(i+6) = _qVal(i+6);
+
+    }
+}
+
 // Gets the joint values from the simulator
 void controlled_fall_mod::actJoints_Callback(const sensor_msgs::JointState &msg_Ajnt)
 {
@@ -222,6 +267,17 @@ void controlled_fall_mod::UpdateSim_timestep()
     t2 = ros::Time::now().toSec();
     dt = t2-t1;
     t1=t2;
+    std::cout<<"time step: "<<dt<<std::endl;
+}
+
+double controlled_fall_mod::signVal(double &val)
+{
+    if(val>0)
+        return (1.0);
+    else if(val<0)
+        return (-1.0);
+    else
+        return(0.0);
 }
 
 void controlled_fall_mod::Extract_data()
@@ -230,7 +286,7 @@ void controlled_fall_mod::Extract_data()
     unsigned int Jnt_size = rob_mod.dof_count-6;
 
     UpdateSim_timestep();
-
+    Qd_prev = Qd_sense;
     if((sen_jnt.position.size()>1)&&(sen_baseSt.pose.size()))
         readSim = true;
 
@@ -256,7 +312,7 @@ void controlled_fall_mod::Extract_data()
         geometry_msgs::Pose BPdata;
         geometry_msgs::Twist BOdata;
 
-        double rob_mass;
+        //double rob_mass;
         robCOM.setZero(3);
 
         for (unsigned int k=0;k<sen_baseSt.pose.size();k++)
@@ -290,7 +346,7 @@ void controlled_fall_mod::Extract_data()
         Qd_sense[0] = BOdata.linear.x; Qd_sense[1] = BOdata.linear.y; Qd_sense[2] = BOdata.linear.z;
         Qd_sense[3] = BOdata.angular.x; Qd_sense[4] = BOdata.angular.y; Qd_sense[5] = BOdata.angular.z;
 
-        //std::cout<<"Q values: "<<Q_sense.transpose()<<std::endl;
+        std::cout<<"Q values: "<<Q_sense.transpose()<<std::endl;
         //std::cout<<"Qd values: "<<Qd_sense.transpose()<<std::endl;
         robot1->Get_COG(Q_sense,Qd_sense,rob_mass,robCOM);
         std::cout<<"Robot COM: "<<robCOM.transpose()<<std::endl;
@@ -337,6 +393,9 @@ void controlled_fall_mod::Extract_data()
     tfScalar r,p,y;
     tf::Matrix3x3(tfQt).getRPY(r,p,y,1);
     _Eul[0] = -r; _Eul[1] = -p; _Eul[2] = y;
+
+    // Computation of Qdd
+    Qdd_sense = (Qd_sense-Qd_prev)/dt;
     std::cout<<"/------------------------------------------ END ---------------------------------------/"<<std::endl;
 }
 
@@ -419,13 +478,12 @@ void controlled_fall_mod::update_cubic()
     {
         refVel(16) = pend_rdat[prev_Ind](0)*0.01;
     }
-    MatrixXd pGF;
-    robot1->Get_pseudo_footCOG(Q_sense,pGF);
+    MatrixXd pGF,temp;
+    robot1->Get_pseudo_footCOG(Q_sense,temp,pGF);
     delta_q = ZeId*pGF*refVel;
     pRef_pose =Ref_pose;
     Ref_pose = Ref_pose + delta_q;
     gen_cubic(0,spline_dt,pRef_pose,Ref_pose,"CoG");
-
 }
 
 void controlled_fall_mod::get_traj(const double &_dt, const char *pName, VectorXd &_delta_q)
@@ -455,12 +513,53 @@ bool controlled_fall_mod::cfall_call(custom_srvs::InitCtrlFall::Request &req,
     {
         res.ExecCFall = 1;
         resCF = 1;
+        std::cout<<"Receives the service call !!"<<std::endl;
     }
     else
     {
         res.ExecCFall = 0;
+        resCF = 0;
     }
     return true;
+}
+
+void controlled_fall_mod::read_ParamFile(const char *filename)
+{
+    std::string line;
+    std::ifstream myfile (filename);
+    std::vector<double> ini_vec;
+
+    if (myfile.is_open())
+    {
+        while (getline(myfile, line))
+        {
+            std::istringstream iss(line);
+            double a;
+            if (!(iss >> a)) { break; } // error
+            ini_vec.push_back(a);
+        }
+        myfile.close();
+    }
+    // Order of the vector [umax nVec Keff Kellip eff_des_vel qd_limit K vel_limit]
+    for (unsigned int j=0;j<ini_vec.size();j++)
+    {
+      if(j==0)
+          umax = ini_vec[j];
+      else if((j>0)&&(j<=3))
+          nVec(j-1) = ini_vec[j];
+      else if(j==4)
+          Keff = ini_vec[j];
+      else if(j==5)
+          Kellip = ini_vec[j];
+      else if((j>5)&&(j<=8))
+          eff_des_vel(j-6) = ini_vec[j];
+      else if(j==9)
+          qd_limit = ini_vec[j];
+      else if(j==10)
+          K = ini_vec[j];
+      else
+          vel_limit(j-11) = ini_vec[j];
+    }
 }
 
 void controlled_fall_mod::pose_sel()
@@ -527,7 +626,7 @@ void controlled_fall_mod::compute_qd()
         Q_comp = Q_ini + delta_q;
     }*/
 
-    pose_sel();
+    /*pose_sel();
     if((pose_check()==true)&&(homing_pose==false))
     {
         homing_pose = true;
@@ -538,7 +637,7 @@ void controlled_fall_mod::compute_qd()
     {
         //cntrlF_pose = true;
         //execute_pose = 2;
-    }
+    }*/
 
     Q_ini = Q_sense.tail(rob_mod.dof_count-6);
     //compute_fTime(Ref_pose,Q_ini);
@@ -556,6 +655,18 @@ void controlled_fall_mod::compute_qd()
     }
     std::cout<<"delta_q: "<<std::endl;
     std::cout<<delta_q.transpose()<<std::endl;*/
+    VectorXd q_dummy;
+    energy_shaping_CG(Q_sense,Qd_sense,robCOM,q_dummy);
+
+    Q_comp = q_dummy.tail(rob_mod.dof_count-6);
+
+    std::cout<<"q_dummy: "<<std::endl;
+    std::cout<<q_dummy.transpose()<<std::endl;
+
+    std::cout<<"Q_comp: "<<std::endl;
+    std::cout<<Q_comp.transpose()<<std::endl;
+
+    std::cout<<"resCF: "<<resCF<<std::endl;
     std::cout<<"/------------------------------------------ END ---------------------------------------/"<<std::endl;
 }
 
@@ -564,7 +675,7 @@ void controlled_fall_mod::pub_jntVal()
     std_msgs::Float64 msg;
     std_srvs::Empty srv;
 
-    std::cout<<"delta_q: "<<std::endl;
+    /*std::cout<<"delta_q: "<<std::endl;
     std::cout<<delta_q.transpose()<<std::endl;
     std::cout<<"Q_ini: "<<std::endl;
     std::cout<<Q_ini.transpose()<<std::endl;
@@ -596,7 +707,7 @@ void controlled_fall_mod::pub_jntVal()
             //std::cout<<"Simulation paused (Reached Pose) !!!"<<std::endl;
         }
 
-    }
+    }*/
 
     //Q_comp = Q_ini + delta_q;
     //Q_comp = Q_ini + delta_q;
@@ -758,4 +869,292 @@ bool controlled_fall_mod::pose_check()
 
     return ok;
 
+}
+
+void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const VectorXd &qd_inst, const Vector3d &cg_inst,
+                                            VectorXd &q_update)
+{
+    std::cout<<"Enters energy shaping function !!!"<<std::endl;
+    double mass_pend, ctrl_u, rd;
+    mass_pend = rob_mass;
+    ctrl_u = 0;
+    rd = 0;
+
+    // Time limit for control input u is not implemented yet
+
+    Vector3d x_inst(0.0,0.0,0.0);
+    Vector3d xd_inst(0.0,0.0,0.0);
+    Vector3d cg_upd(0.0,0.0,0.0);
+    Vector3d cg_vel (0.0,0.0,0.0);
+
+    x_inst(0) = qd_inst(4); x_inst(1) = q_inst(4); x_inst(2) = cg_inst(2);
+
+    if(((std::abs(qd_inst(4))>=0.15)&&(std::abs(q_inst(4))>=0.1)&&(resCF!=0))||
+            ((std::abs(qd_inst(3))>=0.15)&&(std::abs(q_inst(3))>=0.1)&&(resCF!=0)))
+        resCF = 1;
+    // Initial Conditions
+    q_update = VectorXd::Zero(rob_mod.dof_count);
+    q_update = q_inst;
+    VectorXd qd_update = VectorXd::Zero(rob_mod.dof_count);
+    control_input(x_inst,mass_pend,rd,umax,ctrl_u);
+    TIP_dynamics(x_inst,ctrl_u,xd_inst,rd);
+    x_inst = x_inst + xd_inst*dt;
+
+    cg_upd(0) = cg_inst(2)*cos(M_PI-x_inst(1));
+    cg_upd(2) = cg_inst(2)*sin(M_PI-x_inst(1));
+
+    //cg_vel(2) = ctrl_u;
+    cg_vel(2) = ctrl_u*cos(x_inst(1));
+    cg_vel(0) = ctrl_u*sin(x_inst(1));
+
+    /*if(resCF==1)
+    {
+        cg_vel(0) = (cg_upd(0)-cg_inst(0))/dt;
+        if(abs(cg_vel(0))>umax)
+            cg_vel(0) = signVal(cg_vel(0))*umax;
+
+        cg_vel(2) = (cg_upd(2)-cg_inst(2))/dt;
+        if(abs(cg_vel(2))>umax)
+            cg_vel(2) = signVal(cg_vel(2))*umax;
+    }
+    else
+    {
+        cg_vel.setZero();
+    }*/
+
+
+    MatrixXd Mq, inv_Mq;
+    Mq = MatrixXd::Zero(rob_mod.dof_count,rob_mod.dof_count);
+    inv_Mq = MatrixXd::Zero(rob_mod.dof_count,rob_mod.dof_count);
+    CompositeRigidBodyAlgorithm(rob_mod,q_inst,Mq,true);
+
+    // Impact force calculation
+    Vector3d bodyPos(0.0,0.0,0.0);
+    Vector3d effL_vel(0.0,0.0,0.0);
+    Vector3d effR_vel(0.0,0.0,0.0);
+    double e, impF_L, g_impF_L, impF_R, g_impF_R;
+    Vector2d g_impF(0.0,0.0);
+    e = 0.2;
+    MatrixXd C_l,C_r,JeffL,JeffR, Jeff, temp_Jeff, tempJ;
+    unsigned int nDof = 6;
+    JeffL = MatrixXd::Zero(nDof-1,rob_mod.dof_count);
+    JeffR = MatrixXd::Zero(nDof-1,rob_mod.dof_count);
+    Jeff = MatrixXd::Zero(2*(nDof-1),rob_mod.dof_count);
+    tempJ = MatrixXd::Zero(nDof,rob_mod.dof_count);
+
+    //CalcPointJacobian(rob_mod,q_inst,rob_mod.GetBodyId("LSoftHand"),bodyPos,JeffL,true);
+    //CalcPointJacobian(rob_mod,q_inst,rob_mod.GetBodyId("RSoftHand"),bodyPos,JeffR,true);
+    effL_vel = CalcPointVelocity(rob_mod,q_inst,qd_inst,rob_mod.GetBodyId("LSoftHand"),bodyPos,true);
+    effR_vel = CalcPointVelocity(rob_mod,q_inst,qd_inst,rob_mod.GetBodyId("RSoftHand"),bodyPos,true);
+
+    robot1->BodySpatialJacobian_Base(rob_mod,q_inst,rob_mod.GetBodyId("LSoftHand"),tempJ,true);
+    JeffL.block(0,0,1,rob_mod.dof_count) = tempJ.block(0,0,1,rob_mod.dof_count);
+    JeffL.block(1,0,1,rob_mod.dof_count) = tempJ.block(2,0,1,rob_mod.dof_count);
+    JeffL.block(2,0,3,rob_mod.dof_count) = tempJ.block(3,0,3,rob_mod.dof_count);
+    tempJ = MatrixXd::Zero(nDof,rob_mod.dof_count);
+    robot1->BodySpatialJacobian_Base(rob_mod,q_inst,rob_mod.GetBodyId("RSoftHand"),tempJ,true);
+    JeffR.block(0,0,1,rob_mod.dof_count) = tempJ.block(0,0,1,rob_mod.dof_count);
+    JeffR.block(1,0,1,rob_mod.dof_count) = tempJ.block(2,0,1,rob_mod.dof_count);
+    JeffR.block(2,0,3,rob_mod.dof_count) = tempJ.block(3,0,3,rob_mod.dof_count);
+
+
+
+    inv_Mq = Mq.inverse();
+
+    C_l = JeffL.block(2,0,3,rob_mod.dof_count)*inv_Mq*JeffL.block(2,0,3,rob_mod.dof_count).transpose();
+    C_r = JeffR.block(2,0,3,rob_mod.dof_count)*inv_Mq*JeffR.block(2,0,3,rob_mod.dof_count).transpose();
+
+    impF_L = -((1+e)*effL_vel.dot(nVec))/(nVec.dot(C_l*nVec));
+    g_impF_L = impF_L-d_impF_L;
+    d_impF_L = impF_L;
+
+    impF_R = -((1+e)*effR_vel.dot(nVec))/(nVec.dot(C_r*nVec));
+    g_impF_R = impF_R-d_impF_R;
+    d_impF_R = impF_R;
+
+    Jeff.block(0,0,nDof-1,rob_mod.dof_count) = JeffL;
+    Jeff.block(nDof-1,0,nDof-1,rob_mod.dof_count) = JeffR;
+    //g_impF(0) = g_impF_L; g_impF(1) = g_impF_R;
+
+    /*double Keff = 25;
+    double Kellip = 250;
+    Vector3d eff_des_vel(0.0,0.0,0.0);
+    eff_des_vel(0) = -1.5; eff_des_vel(1) = 0; eff_des_vel(2) = -0.15;*/
+
+    MatrixXd Ja, Iden, pGF, Na, pJeff, Jeff_pos, pJeff2, Jab, pJab, Nab, eff_vel_cmd, eff_impF;
+    MatrixXd Zeros, Iden1, Smat;
+    VectorXd qd_endEff, qd_impEllip, ref_vel, qd_ref;
+    robot1->Get_pseudo_footCOG(q_inst,Ja,pGF);
+    Iden = MatrixXd::Identity(q_inst.size(),q_inst.size());
+    Na = MatrixXd::Identity(q_inst.size(),q_inst.size());
+    Na = Iden - pGF*Ja;
+    pJeff = robot1->Get_pseudoInverse(Jeff);
+    Jeff_pos = MatrixXd::Zero(nDof,rob_mod.dof_count);
+    Jeff_pos.block(0,0,3,rob_mod.dof_count) = Jeff.block(2,0,3,rob_mod.dof_count);
+    Jeff_pos.block(3,0,3,rob_mod.dof_count) = Jeff.block(7,0,3,rob_mod.dof_count);
+    pJeff2 = robot1->Get_pseudoInverse(Jeff_pos);
+    Jab = MatrixXd::Zero(Ja.rows()+Jeff.rows(),rob_mod.dof_count);
+    pJab = robot1->Get_pseudoInverse(Jab);
+    Nab = Iden - (pJab*Jab);
+    eff_vel_cmd = MatrixXd::Zero((nDof-1)*2,1);
+    if(resCF==1)
+    {
+        eff_vel_cmd.block(2,0,3,1) = eff_des_vel*((-1.2*current_time)/(-1.2-current_time+1));
+        eff_vel_cmd.block(7,0,3,1) = eff_des_vel*((-1.2*current_time)/(-1.2-current_time+1));
+    }
+
+    qd_endEff = VectorXd::Zero(q_inst.size());
+    qd_impEllip = VectorXd::Zero(q_inst.size());
+    qd_ref = VectorXd::Zero(rob_mod.dof_count-6);
+    ref_vel = VectorXd::Zero(17); //2*6(foot constraints) + 2 (torso constraints) + 3 (CoG velocity)
+    //ref_vel(16) = cg_vel(2);
+    ref_vel.tail(3) = cg_vel;
+
+    eff_impF = MatrixXd::Zero(6,1);
+    if(resCF==1)
+    {
+        eff_impF.block(0,0,3,1) = g_impF_L*nVec*Kellip*((-1.2*current_time)/(-1.2-current_time+1));
+        eff_impF.block(3,0,3,1) = g_impF_R*nVec*Kellip*((-1.2*current_time)/(-1.2-current_time+1));
+    }
+
+    qd_endEff = Na*pJeff*eff_vel_cmd*Keff;
+    qd_impEllip = Na*pJeff2*eff_impF;
+
+    Zeros = MatrixXd::Zero(rob_mod.dof_count-6,6);
+    Iden1 = MatrixXd::Identity(rob_mod.dof_count-6,rob_mod.dof_count-6);
+    Smat = MatrixXd::Zero(rob_mod.dof_count-6,rob_mod.dof_count);
+
+    Smat.block(0,0,rob_mod.dof_count-6,6) = Zeros;
+    Smat.block(0,6,rob_mod.dof_count-6,rob_mod.dof_count-6) = Iden1;
+    std::cout<<"ref_vel: "<<ref_vel.transpose()<<std::endl;
+    qd_ref = Smat*((robot1->Get_pseudoInverse(Ja)*ref_vel)+(qd_endEff));
+
+    std::vector<unsigned int> indVec;
+    indVec = robot1->Extract_indices(qd_ref,qd_limit,"geq");
+    if(indVec.size()>0)
+    {
+        for (unsigned int i=0;i<indVec.size();i++)
+        {
+            qd_ref(indVec[i]) = abs(qd_ref(indVec[i]))*signVal(qd_ref(indVec[i]));
+        }
+    }
+    std::cout<<"qd_ref: "<<std::endl;
+    std::cout<<qd_ref.transpose()<<std::endl;
+    qd_update.tail(rob_mod.dof_count-6) = qd_ref;
+    q_update = Q_cur + qd_update*dt;
+
+    jnt_lmtCheck(q_update);
+    Q_cur = q_update;
+
+    MatrixXd Jcog;
+
+    robot1->Get_COG_Jacobian(q_inst,Jcog);
+    std::cout<<"Computed CoG velocity: "<<Jcog*qd_inst<<std::endl;
+    double tmass;
+    Vector3d robCoG, robCoG_vel;
+    Vector3d relPos(0.0,0.0,0.0);
+    Vector3d lsole_acc(0.0,0.0,0.0);
+    robot1->Get_COG_Velocity(q_inst,qd_inst,robCoG_vel);
+    std::cout<<"RBDL CoG velocity: "<<robCoG_vel.transpose()<<std::endl;
+    lsole_acc = CalcPointAcceleration(rob_mod,q_inst,qd_inst,Qdd_sense,rob_mod.GetBodyId("l_sole"),
+                                      relPos,false);
+    std::cout<<"l_sole acceleration: "<<lsole_acc.transpose()<<std::endl;
+    std_msgs::Float64 msg;
+    msg.data = robCoG_vel(2);
+    cg_velZ.publish(msg);
+
+    msg.data = lsole_acc(2);
+    l_sole_accZ.publish(msg);
+
+    energyData.KE = RigidBodyDynamics::Utils::CalcKineticEnergy(rob_mod,q_inst,qd_inst,true);
+    energyData.PE = RigidBodyDynamics::Utils::CalcPotentialEnergy(rob_mod,q_inst,true);
+    energyData.TE = (energyData.PE + energyData.KE);
+    for (unsigned int j=0;j<3;j++)
+    {
+        energyData.CoG.push_back(robCOM(j));
+    }
+    pub_energy.publish(energyData);
+    energyData.CoG.clear();
+    std::cout<<"/---------------------------------------- END ------------------------------------"<<std::endl;
+}
+
+void controlled_fall_mod::TIP_dynamics(const Vector3d &x_inst, const double &ctrl_u, Vector3d &xd_inst, double &rd)
+{
+    double r,g,col,col_v;
+    r = x_inst(2);
+    g = -rob_mod.gravity(2);
+    Vector3d xdd(0,0,0);
+
+    if((resCF!=1))
+    {
+        col = 1/r*(g*sin(M_PI-x_inst(1))-2*ctrl_u*x_inst(0));
+        col_v = x_inst(0);
+    }
+    else
+    {
+        col = 0;
+        col_v = 0;
+    }
+    if((resCF==1)&&(abs(x_inst(1))>1.48))
+    {
+        col = 1/r*(g*sin(M_PI-x_inst(1))-2*ctrl_u*x_inst(0));
+        col_v = x_inst(0);
+    }
+
+
+    xdd(0) = (1/r)*(g*sin(M_PI-x_inst(1))-2*ctrl_u*x_inst(0))-col;
+    xdd(1) = x_inst(0)-col_v;
+    xdd(2) = ctrl_u;
+    rd = ctrl_u;
+    xd_inst = xdd;
+}
+
+void controlled_fall_mod::control_input(const Vector3d &x_inst, const double &mass_pend, const double &rd,
+                                        const double &umax, double &ctrl_u)
+{
+    double r, g, A, B, K, E_tilda;
+    double acc_u;
+    Vector2d comp_input(0.0,0.0);
+    r = x_inst(2);
+    std::cout<<"x_inst: "<<x_inst.transpose()<<std::endl;
+    g = -rob_mod.gravity(2);
+    A = 2*mass_pend*r*x_inst(0)*g*sin(M_PI-x_inst(1));
+
+    B = mass_pend*r*pow(x_inst(0),2.0) + mass_pend*g*cos(M_PI-x_inst(1));
+    K = 0.05;
+    E_tilda = (0.5*mass_pend*pow(x_inst(2),2.0)*pow(x_inst(0),2.0) + (0.5*mass_pend*pow(rd,2.0)) - (mass_pend*g*x_inst(2)*cos(M_PI-x_inst(1))));
+
+    if((resCF!=1))
+    {
+        ctrl_u = 0;
+    }
+    else
+    {
+        if(ini_time==0)
+        ini_time = ros::Time::now().toSec();
+
+        current_time = ros::Time::now().toSec() - ini_time;
+
+        ctrl_u = ((K * B * E_tilda) + (A / B));
+        if (abs(ctrl_u) > umax)
+            ctrl_u = signVal(ctrl_u) * umax;
+        acc_u = (ctrl_u-u_dt)/dt;
+        if(abs(acc_u)>9)
+            ctrl_u = u_dt + acc_u*dt;
+        std::cout<<"control input velocity: "<<ctrl_u<<std::endl;
+        std::cout<<"control input acceleration:"<<acc_u<<std::endl;
+        std::cout<<"ini_time: "<<ini_time<<std::endl;
+        std::cout<<"current_time: "<<current_time<<std::endl;
+        u_dt = ctrl_u;
+
+        comp_input(0) = ctrl_u;
+
+        ctrl_u = ctrl_u*((-1.2*current_time)/(-1.2-current_time+1));
+        std::cout<<"control input velocity: "<<ctrl_u<<std::endl;
+        comp_input(1) = ctrl_u;
+    }
+    if((resCF==1)&&(abs(x_inst(1))>1.3))
+        ctrl_u = 0;
+
+    //print_Vec("energy_shaping_ctrlU.txt",comp_input);
 }

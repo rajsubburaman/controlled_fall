@@ -17,24 +17,38 @@
 using namespace RigidBodyDynamics;
 using namespace Eigen;
 
-class Robot_Model{
+class Robot_Model {
 private:
     Model Robot1;
-    VectorXd q_ref,qd_ref,qdd_ref,tau_ref;
+    VectorXd q_ref, qd_ref, qdd_ref, tau_ref;
 
 public:
-    Robot_Model(Model model0, const VectorXd &q0,const VectorXd &qd0);
+    Robot_Model(Model model0, const VectorXd &q0, const VectorXd &qd0);
+
     ~Robot_Model();
-    void BodySpatialJacobian_Base(Model &model,const Math::VectorNd &Q, unsigned int body_id,
+
+    void GetLimits(const char *filename,VectorXd &Ll,VectorXd &Ul);
+
+    void BodySpatialJacobian_Base(Model &model, const Math::VectorNd &Q, unsigned int body_id,
                                   Math::MatrixNd &G, bool update_kinematics);
+
     std::vector<unsigned int> Extract_indices(const VectorXd &Ang_vec,
-                                                           const double &cutoff, const char *RelOp);
+                                              const double &cutoff, const char *RelOp);
+
     void GetTau(const VectorXd &q0, const VectorXd &qd0, const VectorXd &qdd0,
                 const std::vector<unsigned int> &_bodyID, VectorXd &tau0);
+
     void Get_COG(const VectorXd &q0, const VectorXd &qd0, double &_tot_mass, Vector3d &_CoM);
+
     void Quat_Eul(const Vector4d &Quat, Vector3d &Eul);
+
     void Get_COG_Velocity(const VectorXd &q0, const VectorXd &qd0, Vector3d &_cogVel);
+
     void Get_COG_Jacobian(const VectorXd &q0, MatrixXd &_G);
-    void Get_pseudo_footCOG(const VectorXd &q0, MatrixXd &_pGF);
+
+    void Get_pseudo_footCOG(const VectorXd &q0, MatrixXd &_Jc, MatrixXd &_pGF);
+
+    MatrixXd Get_pseudoInverse(const MatrixXd &Jmat);
 };
+
 #endif
