@@ -35,6 +35,7 @@
 #include <random>
 #include <geometry_msgs/Pose.h>
 #include <geometry_msgs/Twist.h>
+#include <geometry_msgs/WrenchStamped.h>
 #include <controlled_fall/energyState.h>
 #include <custom_msg/energyCState.h>
 
@@ -57,7 +58,7 @@ private:
     ros::NodeHandle n;
 
     // Subscribers
-    ros::Subscriber sub1, sub2, sub3;
+    ros::Subscriber sub1, sub2, sub3, sub4, sub5;
 
     // Publishers
     ros::Publisher larm_1, larm_2, larm_3, larm_4, larm_5, larm_6, larm_7,
@@ -76,6 +77,7 @@ private:
     sensor_msgs::JointState sen_jnt;
     gazebo_msgs::ModelStates sen_baseSt;
     sensor_msgs::Imu sen_IMU;
+    geometry_msgs::WrenchStamped sen_Lwrist, sen_Rwrist;
 
     Model rob_mod;
     Robot_Model *robot1 = NULL;
@@ -86,6 +88,7 @@ private:
     double ini_time, final_time, current_time, spline_dt;
     double poly_a, poly_b, poly_c;
     double ke,pe,te;
+    double res_LHforce, res_RHforce;
     unsigned int execute_pose, prev_Ind;
 
     bool homing_pose, cntrlF_pose;
@@ -145,6 +148,10 @@ public:
     void baseJoints_Callback(const gazebo_msgs::ModelStates &msg_Bjnt);
 
     void IMU_Callback(const sensor_msgs::Imu &msg_Imu);
+
+    void ft_Lwrist_Callback(const geometry_msgs::WrenchStamped &msg_ft_Lw);
+
+    void ft_Rwrist_Callback(const geometry_msgs::WrenchStamped &msg_ft_Rw);
 
     void UpdateSim_timestep();
 

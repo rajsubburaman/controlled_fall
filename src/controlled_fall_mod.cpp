@@ -119,6 +119,8 @@ void controlled_fall_mod::init_Subs()
     sub1 = n.subscribe("bigman/joint_states", 1, &controlled_fall_mod::actJoints_Callback, this);
     sub2 = n.subscribe("gazebo/model_states", 1, &controlled_fall_mod::baseJoints_Callback, this);
     sub3 = n.subscribe("bigman/sensor/IMU", 1, &controlled_fall_mod::IMU_Callback, this);
+    sub4 = n.subscribe("bigman/sensor/ft_sensor/LWrist",1,&controlled_fall_mod::ft_Lwrist_Callback, this);
+    sub5 = n.subscribe("bigman/sensor/ft_sensor/RWrist",1,&controlled_fall_mod::ft_Rwrist_Callback, this);
 }
 
 void controlled_fall_mod::init_Pubs() {
@@ -262,6 +264,16 @@ void controlled_fall_mod::IMU_Callback(const sensor_msgs::Imu &msg_Imu)
     sen_IMU = msg_Imu;
 }
 
+void controlled_fall_mod::ft_Lwrist_Callback(const geometry_msgs::WrenchStamped &msg_ft_Lw)
+{
+    sen_Lwrist = msg_ft_Lw;
+}
+
+void controlled_fall_mod::ft_Rwrist_Callback(const geometry_msgs::WrenchStamped &msg_ft_Rw)
+{
+    sen_Rwrist = msg_ft_Rw;
+}
+
 void controlled_fall_mod::UpdateSim_timestep()
 {
     t2 = ros::Time::now().toSec();
@@ -301,7 +313,7 @@ void controlled_fall_mod::Extract_data()
         {
             Q_sense[j+6] = jnt_angs.find(rob_chain[j])->second;
             if(j>=29)
-                std::cout<<"Last joint angle: "<<jnt_angs.find(rob_chain[j])->second<<std::endl;
+                //std::cout<<"Last joint angle: "<<jnt_angs.find(rob_chain[j])->second<<std::endl;
             Qd_sense[j+6] = jnt_vels.find(rob_chain[j])->second;
         }
         Q_sense(30+6) = 0.0;
@@ -358,6 +370,16 @@ void controlled_fall_mod::Extract_data()
         CoG_vel_dt = CoG_vel;
     }
 
+    geometry_msgs::Wrench Lforce;
+    Lforce = sen_Lwrist.wrench;
+    res_LHforce = (sqrt(pow(Lforce.force.x,2.0)+pow(Lforce.force.y,2.0)+pow(Lforce.force.z,2.0)));
+    std::cout<<"Left hand force: "<<res_LHforce<<std::endl;
+
+    geometry_msgs::Wrench Rforce;
+    Rforce = sen_Rwrist.wrench;
+    res_RHforce = (sqrt(pow(Rforce.force.x,2.0)+pow(Rforce.force.y,2.0)+pow(Rforce.force.z,2.0)));
+    std::cout<<"Right hand force: "<<res_RHforce<<std::endl;
+
     geometry_msgs::Quaternion IMU_orient;
     geometry_msgs::Vector3 IMU_angVel;
     geometry_msgs::Vector3 IMU_linAcc;
@@ -396,6 +418,7 @@ void controlled_fall_mod::Extract_data()
 
     // Computation of Qdd
     Qdd_sense = (Qd_sense-Qd_prev)/dt;
+
     std::cout<<"/------------------------------------------ END ---------------------------------------/"<<std::endl;
 }
 
@@ -889,9 +912,11 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
 
     x_inst(0) = qd_inst(4); x_inst(1) = q_inst(4); x_inst(2) = cg_inst(2);
 
-    if(((std::abs(qd_inst(4))>=0.15)&&(std::abs(q_inst(4))>=0.1)&&(resCF!=0))||
+    /*if(((std::abs(qd_inst(4))>=0.15)&&(std::abs(q_inst(4))>=0.1)&&(resCF!=0))||
             ((std::abs(qd_inst(3))>=0.15)&&(std::abs(q_inst(3))>=0.1)&&(resCF!=0)))
-        resCF = 1;
+        resCF = 1;*/
+    if((res_LHforce >=250)||(res_RHforce >=250))
+        resCF = 0;
     // Initial Conditions
     q_update = VectorXd::Zero(rob_mod.dof_count);
     q_update = q_inst;
