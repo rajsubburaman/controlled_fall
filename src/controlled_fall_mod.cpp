@@ -915,7 +915,7 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     /*if(((std::abs(qd_inst(4))>=0.15)&&(std::abs(q_inst(4))>=0.1)&&(resCF!=0))||
             ((std::abs(qd_inst(3))>=0.15)&&(std::abs(q_inst(3))>=0.1)&&(resCF!=0)))
         resCF = 1;*/
-    if((res_LHforce >=250)||(res_RHforce >=250))
+    if((res_LHforce >=500)||(res_RHforce >=500))
         resCF = 0;
     // Initial Conditions
     q_update = VectorXd::Zero(rob_mod.dof_count);
@@ -972,6 +972,9 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     effL_vel = CalcPointVelocity(rob_mod,q_inst,qd_inst,rob_mod.GetBodyId("LSoftHand"),bodyPos,true);
     effR_vel = CalcPointVelocity(rob_mod,q_inst,qd_inst,rob_mod.GetBodyId("RSoftHand"),bodyPos,true);
 
+    std::cout<<"Left hand velocity: "<<effL_vel.transpose()<<std::endl;
+    std::cout<<"Right hand velocity: "<<effR_vel.transpose()<<std::endl;
+
     robot1->BodySpatialJacobian_Base(rob_mod,q_inst,rob_mod.GetBodyId("LSoftHand"),tempJ,true);
     JeffL.block(0,0,1,rob_mod.dof_count) = tempJ.block(0,0,1,rob_mod.dof_count);
     JeffL.block(1,0,1,rob_mod.dof_count) = tempJ.block(2,0,1,rob_mod.dof_count);
@@ -988,6 +991,9 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
 
     C_l = JeffL.block(2,0,3,rob_mod.dof_count)*inv_Mq*JeffL.block(2,0,3,rob_mod.dof_count).transpose();
     C_r = JeffR.block(2,0,3,rob_mod.dof_count)*inv_Mq*JeffR.block(2,0,3,rob_mod.dof_count).transpose();
+
+    std::cout<<"C_l: "<<std::endl;
+    std::cout<<C_l<<std::endl;
 
     impF_L = -((1+e)*effL_vel.dot(nVec))/(nVec.dot(C_l*nVec));
     g_impF_L = impF_L-d_impF_L;
@@ -1035,15 +1041,17 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     //ref_vel(16) = cg_vel(2);
     ref_vel.tail(3) = cg_vel;
 
-    eff_impF = MatrixXd::Zero(6,1);
+    eff_impF = MatrixXd::Zero((nDof-1)*2,1);
     if(resCF==1)
     {
-        eff_impF.block(0,0,3,1) = g_impF_L*nVec*Kellip*((-1.2*current_time)/(-1.2-current_time+1));
-        eff_impF.block(3,0,3,1) = g_impF_R*nVec*Kellip*((-1.2*current_time)/(-1.2-current_time+1));
+        eff_impF.block(2,0,3,1) = g_impF_L*nVec*Kellip*((-1.2*current_time)/(-1.2-current_time+1));
+        eff_impF.block(7,0,3,1) = g_impF_R*nVec*Kellip*((-1.2*current_time)/(-1.2-current_time+1));
     }
 
     qd_endEff = Na*pJeff*eff_vel_cmd*Keff;
-    qd_impEllip = Na*pJeff2*eff_impF;
+    qd_impEllip = Na*pJeff*eff_impF;
+
+    std::cout<<"impact force velocity: "<<eff_impF.transpose()<<std::endl;
 
     Zeros = MatrixXd::Zero(rob_mod.dof_count-6,6);
     Iden1 = MatrixXd::Identity(rob_mod.dof_count-6,rob_mod.dof_count-6);
@@ -1052,7 +1060,7 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     Smat.block(0,0,rob_mod.dof_count-6,6) = Zeros;
     Smat.block(0,6,rob_mod.dof_count-6,rob_mod.dof_count-6) = Iden1;
     std::cout<<"ref_vel: "<<ref_vel.transpose()<<std::endl;
-    qd_ref = Smat*((robot1->Get_pseudoInverse(Ja)*ref_vel)+(qd_endEff));
+    qd_ref = Smat*((robot1->Get_pseudoInverse(Ja)*ref_vel)+(qd_endEff + qd_impEllip));
 
     std::vector<unsigned int> indVec;
     indVec = robot1->Extract_indices(qd_ref,qd_limit,"geq");
