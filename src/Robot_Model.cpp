@@ -166,6 +166,8 @@ void Robot_Model::Get_pseudo_footCOG(const VectorXd &q0, MatrixXd &_Jc, MatrixXd
     fbody_id.push_back(Robot1.GetBodyId("r_sole"));
     fbody_id.push_back(Robot1.GetBodyId("torso"));
     Vector3d relPos(0.0,0.0,0.0);
+    //std::cout<<"torso id: "<<Robot1.GetBodyId("torso")<<std::endl;
+    //std::cout<<"body name: "<<Robot1.GetBodyName(fbody_id[2])<<std::endl;
     //std::cout<<"torso position: "<<CalcBodyToBaseCoordinates(Robot1,q0,fbody_id[2],relPos,true).transpose()<<std::endl;
     UpdateKinematicsCustom(Robot1,&q0,&qd0,NULL);
 
@@ -286,6 +288,7 @@ void Robot_Model::Get_COG_Velocity(const VectorXd &q0, const VectorXd &qd0, Vect
 MatrixXd Robot_Model::Get_pseudoInverse(const MatrixXd &Jmat)
 {
     MatrixXd pJmat;
-    pJmat = pseudoInverse(Jmat);
+    pJmat = Jmat.transpose()*((Jmat*Jmat.transpose()).inverse());
+    //pJmat = pseudoInverse(Jmat);
     return(pJmat);
 }

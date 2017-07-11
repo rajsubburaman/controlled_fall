@@ -7,6 +7,7 @@
 #include <Eigen/Dense>
 #include <Eigen/Core>
 #include <Eigen/src/Core/DenseBase.h>
+#include <Eigen/Geometry>
 #include "ros/ros.h"
 #include "std_msgs/String.h"
 #include <sstream>
@@ -98,13 +99,15 @@ private:
 
     VectorXd Q, Qd, Qdd, Q_comp, Q_ini, Q_cur, delta_q, Ref_pose, Ref_hpose, pRef_pose;
     VectorXd Q_sense, Qd_sense, Qdd_sense, Qd_prev, IMU_sense, j_Ulimit, j_Llimit;
-    Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc;
+    Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc, Lh_des;
+    Matrix3d Lh_ort_des;
 
     std::vector<Vector3d> pend_rdat;
     VectorXd pend_state;
     std::vector<double> traj_t;
 
     double umax, u_dt, Keff, Kellip, qd_limit, K;
+    double len_torso, len_upperArm, len_lowerArm;
     Vector3d nVec, eff_des_vel, vel_limit;
 
     controlled_fall::energyState energyData;
@@ -170,6 +173,8 @@ public:
 
     void get_traj(const double &_dt, const char *pName, VectorXd &_delta_q);
 
+    void control_endEff(VectorXd &qd_endEff);
+
     void pose_sel();
 
     void compute_qd();
@@ -185,5 +190,8 @@ public:
 
     void control_input(const Vector3d &x_inst, const double &mass_pend, const double &rd,
                        const double &umax, double &ctrl_u);
+
+    void endEff_desPos(const Vector3d &waist_cur, const Vector3d &Lhand_cur, const Vector3d &Rhand_cur,
+                       VectorXd &vel_cmd);
 };
 #endif
