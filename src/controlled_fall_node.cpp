@@ -31,8 +31,6 @@ int main(int argc, char **argv)
     ros::Rate rate(800);
     ros::Time last_time = ros::Time::now();
 
-
-
     while(ros::ok())
     {
 

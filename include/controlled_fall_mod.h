@@ -33,6 +33,7 @@
 #include "tf/transform_datatypes.h"
 #include "kdl/frames.hpp"
 #include <custom_srvs/InitCtrlFall.h>
+#include <custom_srvs/onlineGainModf.h>
 #include <random>
 #include <geometry_msgs/Pose.h>
 #include <geometry_msgs/Twist.h>
@@ -49,6 +50,15 @@ struct cub_traj
     double _ini_time, _end_time;
     double _iniQ, _endQ;
     CubicSpline cubic;
+};
+
+struct endEff
+{
+    std::string lnk_name;
+    unsigned int body_ID;
+    Vector3d pos_ref;
+    Matrix3d ort_ref;
+    std::vector<unsigned int> Ort_ind_ctrl;
 };
 
 
@@ -73,6 +83,7 @@ private:
     // Services
     ros::ServiceClient pause_Sim;
     ros::ServiceServer Cfall_service;
+    ros::ServiceServer Modify_Gain;
 
     // Sensor msgs
     sensor_msgs::JointState sen_jnt;
@@ -88,9 +99,9 @@ private:
     double dt,t1,t2,rob_mass;
     double ini_time, final_time, current_time, spline_dt;
     double poly_a, poly_b, poly_c;
-    double ke,pe,te;
+    double ke,pe,te,Kp,Kd;
     double res_LHforce, res_RHforce;
-    unsigned int execute_pose, prev_Ind;
+    unsigned int execute_pose, prev_Ind, n_endEff;
 
     bool homing_pose, cntrlF_pose;
 
@@ -112,13 +123,15 @@ private:
 
     controlled_fall::energyState energyData;
 
+    std::vector<endEff> endEff_cData;
+
 
 public:
     bool readSim = false;
 
     unsigned int count, traj_count, resCF;
 
-    double d_impF_L, d_impF_R;
+    Vector2d d_impF;
 
     controlled_fall_mod(Model model0);
 
@@ -126,6 +139,9 @@ public:
 
     bool cfall_call(custom_srvs::InitCtrlFall::Request &req,
                     custom_srvs::InitCtrlFall::Response &res);
+
+    bool gain_call(custom_srvs::onlineGainModf::Request &req,
+                   custom_srvs::onlineGainModf::Response &res);
 
     void read_ParamFile(const char *filename);
 
@@ -138,6 +154,10 @@ public:
     void init_Srvs();
 
     void Init();
+
+    void start_block(const char* block_name);
+
+    void end_block(const char* block_name);
 
     void print_Vec(const char* filename,
                    const Vector2d &vec);
@@ -173,7 +193,12 @@ public:
 
     void get_traj(const double &_dt, const char *pName, VectorXd &_delta_q);
 
-    void control_endEff(VectorXd &qd_endEff);
+    void control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, VectorXd &qd_endEff);
+
+    void grad_impF(const double &impF_inst, const MatrixXd & Cmat,const VectorXd &endEff_vel, const unsigned int &bodyID,
+                   const double &e, VectorXd &gradVec);
+
+    void control_impEff(VectorXd &qd_impEff);
 
     void pose_sel();
 

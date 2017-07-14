@@ -11,7 +11,7 @@
 #include <rbdl/Model.h>
 #include <Eigen/Dense>
 #include <Eigen/Core>
-
+#include <tf/tf.h>
 #include <Eigen/src/Core/DenseBase.h>
 
 using namespace RigidBodyDynamics;
@@ -46,7 +46,9 @@ public:
 
     void Get_COG_Jacobian(const VectorXd &q0, MatrixXd &_G);
 
-    void Get_pseudo_footCOG(const VectorXd &q0, MatrixXd &_Jc, MatrixXd &_pGF);
+    void Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, const VectorXd &q0, MatrixXd &_Jc, MatrixXd &_pGF);
+
+    Matrix3d Get_des_Orientation(const Matrix3d &cur_Ort, const Vector3d &rpy);
 
     MatrixXd Get_pseudoInverse(const MatrixXd &Jmat);
 };

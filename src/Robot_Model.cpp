@@ -154,7 +154,7 @@ void Robot_Model::Get_COG_Jacobian(const VectorXd &q0, MatrixXd &_G)
     //std::cout<<_G<<std::endl;
 }
 
-void Robot_Model::Get_pseudo_footCOG(const VectorXd &q0, MatrixXd &_Jc, MatrixXd &_pGF)
+void Robot_Model::Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, const VectorXd &q0, MatrixXd &_Jc, MatrixXd &_pGF)
 {
     std::cout<<"/*************************************** Enters pseudo footCoG *************************************/"<<std::endl;
     std::cout<<"q0 size: "<<q0.size()<<std::endl;
@@ -172,9 +172,9 @@ void Robot_Model::Get_pseudo_footCOG(const VectorXd &q0, MatrixXd &_Jc, MatrixXd
     UpdateKinematicsCustom(Robot1,&q0,&qd0,NULL);
 
     unsigned int nID = fbody_id.size();
-    MatrixXd temp_pGF = MatrixXd::Zero(6*(nID-1)+2+3,Robot1.dof_count);
+    MatrixXd temp_pGF = MatrixXd::Zero(6*(nID-1)+Ort_ind.size()+3,Robot1.dof_count);
     MatrixXd tempG = MatrixXd::Zero(6,Robot1.dof_count);
-    _Jc = MatrixXd::Zero(6*(nID-1)+2+3,Robot1.dof_count);
+    _Jc = MatrixXd::Zero(6*(nID-1)+Ort_ind.size()+3,Robot1.dof_count);
 
     for(unsigned int i=0;i<nID;i++)
     {
@@ -186,15 +186,26 @@ void Robot_Model::Get_pseudo_footCOG(const VectorXd &q0, MatrixXd &_Jc, MatrixXd
         }
         else
         {
-            temp_pGF.block(i*6,0,1,Robot1.dof_count) = tempG.block(0,0,1,Robot1.dof_count);
-            temp_pGF.block(i*6+1,0,1,Robot1.dof_count) = tempG.block(2,0,1,Robot1.dof_count);
+            if(Ort_ind.size()==3)
+            {
+                temp_pGF.block(i*6,0,3,Robot1.dof_count) = tempG.block(0,0,3,Robot1.dof_count);
+            }
+            else
+            {
+                for(unsigned int j=0;j<Ort_ind.size();j++)
+                {
+                    temp_pGF.block((i*6)+j,0,1,Robot1.dof_count) = tempG.block(Ort_ind[j],0,1,Robot1.dof_count);
+                }
+            }
+            //temp_pGF.block(i*6,0,1,Robot1.dof_count) = tempG.block(0,0,1,Robot1.dof_count);
+            //temp_pGF.block(i*6+1,0,1,Robot1.dof_count) = tempG.block(2,0,1,Robot1.dof_count);
         }
         tempG = MatrixXd::Zero(6,Robot1.dof_count);
     }
 
     tempG = MatrixXd::Zero(3,Robot1.dof_count);
     Get_COG_Jacobian(q0,tempG);
-    temp_pGF.block(6*(nID-1)+2,0,3,Robot1.dof_count) = tempG;
+    temp_pGF.block(6*(nID-1)+Ort_ind.size(),0,3,Robot1.dof_count) = tempG;
     _Jc = temp_pGF;
     _pGF = pseudoInverse(temp_pGF);
 }
@@ -291,4 +302,32 @@ MatrixXd Robot_Model::Get_pseudoInverse(const MatrixXd &Jmat)
     pJmat = Jmat.transpose()*((Jmat*Jmat.transpose()).inverse());
     //pJmat = pseudoInverse(Jmat);
     return(pJmat);
+}
+
+Matrix3d Robot_Model::Get_des_Orientation(const Matrix3d &cur_Ort, const Vector3d &rpy)
+{
+    Matrix3d int_Ort , des_Ort;
+    int_Ort.setZero();
+    des_Ort.setZero();
+
+    tf::Matrix3x3 tfOrt_int;
+    tfOrt_int.setIdentity();
+
+    tfOrt_int.setRPY(rpy(0),rpy(1),rpy(2));
+
+    std::vector<tf::Vector3> tempCol;
+
+    tempCol.push_back(tfOrt_int.getColumn(0));
+    tempCol.push_back(tfOrt_int.getColumn(1));
+    tempCol.push_back(tfOrt_int.getColumn(2));
+
+    for(unsigned int j=0;j<3;j++)
+    {
+        int_Ort(0,j) = tempCol[j].x();
+        int_Ort(1,j) = tempCol[j].y();
+        int_Ort(2,j) = tempCol[j].z();
+    }
+
+    des_Ort = int_Ort*cur_Ort;
+    return(des_Ort);
 }
