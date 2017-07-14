@@ -195,8 +195,8 @@ public:
 
     void control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, VectorXd &qd_endEff);
 
-    void grad_impF(const double &impF_inst, const MatrixXd & Cmat,const VectorXd &endEff_vel, const unsigned int &bodyID,
-                   const double &e, VectorXd &gradVec);
+    void grad_impF(const double &impF_inst, const VectorXd &endEff_vel, const double &e, const VectorXd &normVec,
+                   VectorXd &gradVec);
 
     void control_impEff(VectorXd &qd_impEff);
 
