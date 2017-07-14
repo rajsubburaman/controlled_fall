@@ -85,15 +85,7 @@
     </ADDITIONAL_GENERATION_ENVIRONMENT>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="3d98974f-5570-4b22-8a12-f3d7923d7686" name="Default" comment="">
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/.idea/workspace.xml" afterPath="$PROJECT_DIR$/.idea/workspace.xml" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/config/cfall_param.txt" afterPath="$PROJECT_DIR$/config/cfall_param.txt" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/Robot_Model.h" afterPath="$PROJECT_DIR$/include/Robot_Model.h" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/controlled_fall_mod.h" afterPath="$PROJECT_DIR$/include/controlled_fall_mod.h" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/Robot_Model.cpp" afterPath="$PROJECT_DIR$/src/Robot_Model.cpp" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/controlled_fall_mod.cpp" afterPath="$PROJECT_DIR$/src/controlled_fall_mod.cpp" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/controlled_fall_node.cpp" afterPath="$PROJECT_DIR$/src/controlled_fall_node.cpp" />
-    </list>
+    <list default="true" id="3d98974f-5570-4b22-8a12-f3d7923d7686" name="Default" comment="" />
     <ignored path="controlled_fall.iws" />
     <ignored path=".idea/workspace.xml" />
     <option name="EXCLUDED_CONVERTED_TO_IGNORED" value="true" />
@@ -115,7 +107,7 @@
       <file leaf-file-name="controlled_fall_mod.h" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/include/controlled_fall_mod.h">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="197">
+            <state relative-caret-position="3564">
               <caret line="198" column="55" selection-start-line="198" selection-start-column="55" selection-end-line="198" selection-end-column="55" />
               <folding>
                 <element signature="e#63#82#0" expanded="true" />
@@ -127,7 +119,7 @@
       <file leaf-file-name="Robot_Model.cpp" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/Robot_Model.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="1128">
+            <state relative-caret-position="3780">
               <caret line="210" column="1" selection-start-line="210" selection-start-column="1" selection-end-line="210" selection-end-column="1" />
               <folding>
                 <element signature="e#41#65#0" expanded="true" />
@@ -139,7 +131,7 @@
       <file leaf-file-name="Robot_Model.h" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/include/Robot_Model.h">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="234">
+            <state relative-caret-position="864">
               <caret line="48" column="59" selection-start-line="48" selection-start-column="59" selection-end-line="48" selection-end-column="59" />
               <folding>
                 <element signature="e#88#107#0" expanded="true" />
@@ -151,7 +143,7 @@
       <file leaf-file-name="controlled_fall_node.cpp" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/controlled_fall_node.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="234">
+            <state relative-caret-position="774">
               <caret line="43" column="11" selection-start-line="43" selection-start-column="11" selection-end-line="43" selection-end-column="11" />
               <folding />
             </state>
@@ -161,8 +153,8 @@
       <file leaf-file-name="controlled_fall_mod.cpp" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/src/controlled_fall_mod.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="451">
-              <caret line="1390" column="45" selection-start-line="1390" selection-start-column="45" selection-end-line="1390" selection-end-column="45" />
+            <state relative-caret-position="-793">
+              <caret line="805" column="26" selection-start-line="805" selection-start-column="26" selection-end-line="805" selection-end-column="26" />
               <folding>
                 <element signature="e#20531#24548#0" expanded="false" />
                 <element signature="e#32873#33261#0" expanded="false" />
@@ -173,8 +165,6 @@
                 <element signature="e#41059#41832#0" expanded="false" />
                 <element signature="e#41834#42085#0" expanded="false" />
                 <element signature="e#42087#42702#0" expanded="false" />
-                <marker date="1500032897768" expanded="false" signature="16958:17844" ph="{...}" />
-                <marker date="1500032897768" expanded="false" signature="20026:20424" ph="{...}" />
               </folding>
             </state>
           </provider>
@@ -183,7 +173,7 @@
       <file leaf-file-name="Transpose.h" pinned="false" current-in-tab="false">
         <entry file="file:///usr/include/eigen3/Eigen/src/Core/Transpose.h">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="179">
+            <state relative-caret-position="2970">
               <caret line="165" column="20" selection-start-line="165" selection-start-column="20" selection-end-line="165" selection-end-column="20" />
               <folding />
             </state>
@@ -937,11 +927,12 @@
       <workItem from="1499927280530" duration="13404000" />
       <workItem from="1499943487796" duration="14292000" />
       <workItem from="1500014514175" duration="16119000" />
+      <workItem from="1500051558887" duration="124000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="502760000" />
+    <option name="totallyTimeSpent" value="502884000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="65" y="24" width="1301" height="744" extended-state="6" />
@@ -949,14 +940,14 @@
     <layout>
       <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.24980783" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
       <window_info id="TODO" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="6" side_tool="false" content_ui="tabs" />
-      <window_info id="Messages" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.25560537" sideWeight="0.49730977" order="7" side_tool="false" content_ui="tabs" />
-      <window_info id="CMake" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.1509716" sideWeight="0.49423522" order="7" side_tool="false" content_ui="tabs" />
+      <window_info id="CMake" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.1509716" sideWeight="0.49423522" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Event Log" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.245142" sideWeight="0.50269026" order="7" side_tool="true" content_ui="tabs" />
       <window_info id="Version Control" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Structure" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
       <window_info id="Terminal" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Favorites" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="2" side_tool="true" content_ui="tabs" />
       <window_info id="Cvs" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="4" side_tool="false" content_ui="tabs" />
+      <window_info id="Messages" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.25560537" sideWeight="0.49730977" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Message" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="0" side_tool="false" content_ui="tabs" />
       <window_info id="Commander" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="0" side_tool="false" content_ui="tabs" />
       <window_info id="Inspection" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="5" side_tool="false" content_ui="tabs" />
@@ -1006,8 +997,6 @@
             <element signature="e#41059#41832#0" expanded="false" />
             <element signature="e#41834#42085#0" expanded="false" />
             <element signature="e#42087#42702#0" expanded="false" />
-            <marker date="1500032897768" expanded="false" signature="16958:17844" ph="{...}" />
-            <marker date="1500032897768" expanded="false" signature="20026:20424" ph="{...}" />
           </folding>
         </state>
       </provider>
@@ -1054,8 +1043,6 @@
             <element signature="e#41059#41832#0" expanded="false" />
             <element signature="e#41834#42085#0" expanded="false" />
             <element signature="e#42087#42702#0" expanded="false" />
-            <marker date="1500032897768" expanded="false" signature="16958:17844" ph="{...}" />
-            <marker date="1500032897768" expanded="false" signature="20026:20424" ph="{...}" />
           </folding>
         </state>
       </provider>
@@ -1074,8 +1061,6 @@
             <element signature="e#41059#41832#0" expanded="false" />
             <element signature="e#41834#42085#0" expanded="false" />
             <element signature="e#42087#42702#0" expanded="false" />
-            <marker date="1500032897768" expanded="false" signature="16958:17844" ph="{...}" />
-            <marker date="1500032897768" expanded="false" signature="20026:20424" ph="{...}" />
           </folding>
         </state>
       </provider>
@@ -1136,8 +1121,6 @@
             <element signature="e#41059#41832#0" expanded="false" />
             <element signature="e#41834#42085#0" expanded="false" />
             <element signature="e#42087#42702#0" expanded="false" />
-            <marker date="1500032897768" expanded="false" signature="16958:17844" ph="{...}" />
-            <marker date="1500032897768" expanded="false" signature="20026:20424" ph="{...}" />
           </folding>
         </state>
       </provider>
@@ -1352,7 +1335,7 @@
     </entry>
     <entry file="file:///usr/include/eigen3/Eigen/src/Core/Transpose.h">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="179">
+        <state relative-caret-position="2970">
           <caret line="165" column="20" selection-start-line="165" selection-start-column="20" selection-end-line="165" selection-end-column="20" />
           <folding />
         </state>
@@ -1360,7 +1343,7 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/include/controlled_fall_mod.h">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="197">
+        <state relative-caret-position="3564">
           <caret line="198" column="55" selection-start-line="198" selection-start-column="55" selection-end-line="198" selection-end-column="55" />
           <folding>
             <element signature="e#63#82#0" expanded="true" />
@@ -1370,7 +1353,7 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/src/controlled_fall_node.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="234">
+        <state relative-caret-position="774">
           <caret line="43" column="11" selection-start-line="43" selection-start-column="11" selection-end-line="43" selection-end-column="11" />
           <folding />
         </state>
@@ -1378,7 +1361,7 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/include/Robot_Model.h">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="234">
+        <state relative-caret-position="864">
           <caret line="48" column="59" selection-start-line="48" selection-start-column="59" selection-end-line="48" selection-end-column="59" />
           <folding>
             <element signature="e#88#107#0" expanded="true" />
@@ -1388,7 +1371,7 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/src/Robot_Model.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="1128">
+        <state relative-caret-position="3780">
           <caret line="210" column="1" selection-start-line="210" selection-start-column="1" selection-end-line="210" selection-end-column="1" />
           <folding>
             <element signature="e#41#65#0" expanded="true" />
@@ -1398,8 +1381,8 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/src/controlled_fall_mod.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="451">
-          <caret line="1390" column="45" selection-start-line="1390" selection-start-column="45" selection-end-line="1390" selection-end-column="45" />
+        <state relative-caret-position="-793">
+          <caret line="805" column="26" selection-start-line="805" selection-start-column="26" selection-end-line="805" selection-end-column="26" />
           <folding>
             <element signature="e#20531#24548#0" expanded="false" />
             <element signature="e#32873#33261#0" expanded="false" />
@@ -1410,8 +1393,6 @@
             <element signature="e#41059#41832#0" expanded="false" />
             <element signature="e#41834#42085#0" expanded="false" />
             <element signature="e#42087#42702#0" expanded="false" />
-            <marker date="1500032897768" expanded="false" signature="16958:17844" ph="{...}" />
-            <marker date="1500032897768" expanded="false" signature="20026:20424" ph="{...}" />
           </folding>
         </state>
       </provider>
