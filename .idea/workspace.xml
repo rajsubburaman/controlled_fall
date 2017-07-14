@@ -87,12 +87,8 @@
   <component name="ChangeListManager">
     <list default="true" id="3d98974f-5570-4b22-8a12-f3d7923d7686" name="Default" comment="">
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/.idea/workspace.xml" afterPath="$PROJECT_DIR$/.idea/workspace.xml" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/config/cfall_param.txt" afterPath="$PROJECT_DIR$/config/cfall_param.txt" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/Robot_Model.h" afterPath="$PROJECT_DIR$/include/Robot_Model.h" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/controlled_fall_mod.h" afterPath="$PROJECT_DIR$/include/controlled_fall_mod.h" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/Robot_Model.cpp" afterPath="$PROJECT_DIR$/src/Robot_Model.cpp" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/controlled_fall_mod.cpp" afterPath="$PROJECT_DIR$/src/controlled_fall_mod.cpp" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/controlled_fall_node.cpp" afterPath="$PROJECT_DIR$/src/controlled_fall_node.cpp" />
     </list>
     <ignored path="controlled_fall.iws" />
     <ignored path=".idea/workspace.xml" />
@@ -115,8 +111,8 @@
       <file leaf-file-name="controlled_fall_mod.h" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/include/controlled_fall_mod.h">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="197">
-              <caret line="198" column="55" selection-start-line="198" selection-start-column="55" selection-end-line="198" selection-end-column="55" />
+            <state relative-caret-position="192">
+              <caret line="198" column="19" selection-start-line="198" selection-start-column="19" selection-end-line="198" selection-end-column="19" />
               <folding>
                 <element signature="e#63#82#0" expanded="true" />
               </folding>
@@ -161,31 +157,22 @@
       <file leaf-file-name="controlled_fall_mod.cpp" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/src/controlled_fall_mod.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="451">
-              <caret line="1390" column="45" selection-start-line="1390" selection-start-column="45" selection-end-line="1390" selection-end-column="45" />
+            <state relative-caret-position="298">
+              <caret line="1313" column="16" selection-start-line="1313" selection-start-column="16" selection-end-line="1313" selection-end-column="16" />
               <folding>
                 <element signature="e#20531#24548#0" expanded="false" />
-                <element signature="e#32873#33261#0" expanded="false" />
-                <element signature="e#33520#34518#0" expanded="false" />
-                <element signature="e#34520#35867#0" expanded="false" />
-                <element signature="e#35869#38086#0" expanded="false" />
-                <element signature="e#38088#41057#0" expanded="false" />
-                <element signature="e#41059#41832#0" expanded="false" />
-                <element signature="e#41834#42085#0" expanded="false" />
-                <element signature="e#42087#42702#0" expanded="false" />
-                <marker date="1500032897768" expanded="false" signature="16958:17844" ph="{...}" />
-                <marker date="1500032897768" expanded="false" signature="20026:20424" ph="{...}" />
+                <element signature="e#32292#32697#0" expanded="false" />
+                <element signature="e#33121#33509#0" expanded="false" />
+                <element signature="e#33768#34766#0" expanded="false" />
+                <element signature="e#34768#36115#0" expanded="false" />
+                <element signature="e#36117#38334#0" expanded="false" />
+                <element signature="e#38336#41305#0" expanded="false" />
+                <element signature="e#41307#42080#0" expanded="false" />
+                <element signature="e#42082#42333#0" expanded="false" />
+                <element signature="e#42335#42950#0" expanded="false" />
+                <marker date="1500049481723" expanded="false" signature="16958:17844" ph="{...}" />
+                <marker date="1500049481723" expanded="false" signature="20026:20424" ph="{...}" />
               </folding>
-            </state>
-          </provider>
-        </entry>
-      </file>
-      <file leaf-file-name="Transpose.h" pinned="false" current-in-tab="false">
-        <entry file="file:///usr/include/eigen3/Eigen/src/Core/Transpose.h">
-          <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="179">
-              <caret line="165" column="20" selection-start-line="165" selection-start-column="20" selection-end-line="165" selection-end-column="20" />
-              <folding />
             </state>
           </provider>
         </entry>
@@ -200,9 +187,9 @@
       <list>
         <option value="$PROJECT_DIR$/CMakeLists.txt" />
         <option value="$PROJECT_DIR$/src/controlled_fall_node.cpp" />
-        <option value="$PROJECT_DIR$/include/controlled_fall_mod.h" />
         <option value="$PROJECT_DIR$/include/Robot_Model.h" />
         <option value="$PROJECT_DIR$/src/Robot_Model.cpp" />
+        <option value="$PROJECT_DIR$/include/controlled_fall_mod.h" />
         <option value="$PROJECT_DIR$/src/controlled_fall_mod.cpp" />
       </list>
     </option>
@@ -936,12 +923,12 @@
       <workItem from="1499841792773" duration="35258000" />
       <workItem from="1499927280530" duration="13404000" />
       <workItem from="1499943487796" duration="14292000" />
-      <workItem from="1500014514175" duration="16119000" />
+      <workItem from="1500014514175" duration="28719000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="502760000" />
+    <option name="totallyTimeSpent" value="515360000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="65" y="24" width="1301" height="744" extended-state="6" />
@@ -949,22 +936,22 @@
     <layout>
       <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.24980783" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
       <window_info id="TODO" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="6" side_tool="false" content_ui="tabs" />
-      <window_info id="Messages" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.25560537" sideWeight="0.49730977" order="7" side_tool="false" content_ui="tabs" />
+      <window_info id="Messages" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25560537" sideWeight="0.49730977" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="CMake" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.1509716" sideWeight="0.49423522" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Event Log" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.245142" sideWeight="0.50269026" order="7" side_tool="true" content_ui="tabs" />
+      <window_info id="Find" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.23019432" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
       <window_info id="Version Control" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
+      <window_info id="Run" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.10164425" sideWeight="0.5" order="2" side_tool="false" content_ui="tabs" />
       <window_info id="Structure" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
       <window_info id="Terminal" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Favorites" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="2" side_tool="true" content_ui="tabs" />
+      <window_info id="Debug" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.21823618" sideWeight="0.49730977" order="3" side_tool="false" content_ui="tabs" />
       <window_info id="Cvs" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="4" side_tool="false" content_ui="tabs" />
       <window_info id="Message" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="0" side_tool="false" content_ui="tabs" />
       <window_info id="Commander" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="0" side_tool="false" content_ui="tabs" />
       <window_info id="Inspection" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="5" side_tool="false" content_ui="tabs" />
-      <window_info id="Run" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.10164425" sideWeight="0.5" order="2" side_tool="false" content_ui="tabs" />
       <window_info id="Hierarchy" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="2" side_tool="false" content_ui="combo" />
-      <window_info id="Find" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.23019432" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
       <window_info id="Ant Build" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
-      <window_info id="Debug" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.21823618" sideWeight="0.49730977" order="3" side_tool="false" content_ui="tabs" />
     </layout>
   </component>
   <component name="Vcs.Log.UiProperties">
@@ -983,7 +970,7 @@
       <breakpoints-dialog>
         <breakpoints-dialog />
       </breakpoints-dialog>
-      <option name="time" value="39" />
+      <option name="time" value="43" />
     </breakpoint-manager>
     <watches-manager>
       <configuration name="CMakeRunConfiguration">
@@ -998,16 +985,17 @@
           <caret line="21" column="0" selection-start-line="21" selection-start-column="0" selection-end-line="21" selection-end-column="0" />
           <folding>
             <element signature="e#20531#24548#0" expanded="false" />
-            <element signature="e#32873#33261#0" expanded="false" />
-            <element signature="e#33520#34518#0" expanded="false" />
-            <element signature="e#34520#35867#0" expanded="false" />
-            <element signature="e#35869#38086#0" expanded="false" />
-            <element signature="e#38088#41057#0" expanded="false" />
-            <element signature="e#41059#41832#0" expanded="false" />
-            <element signature="e#41834#42085#0" expanded="false" />
-            <element signature="e#42087#42702#0" expanded="false" />
-            <marker date="1500032897768" expanded="false" signature="16958:17844" ph="{...}" />
-            <marker date="1500032897768" expanded="false" signature="20026:20424" ph="{...}" />
+            <element signature="e#32292#32697#0" expanded="false" />
+            <element signature="e#33121#33509#0" expanded="false" />
+            <element signature="e#33768#34766#0" expanded="false" />
+            <element signature="e#34768#36115#0" expanded="false" />
+            <element signature="e#36117#38334#0" expanded="false" />
+            <element signature="e#38336#41305#0" expanded="false" />
+            <element signature="e#41307#42080#0" expanded="false" />
+            <element signature="e#42082#42333#0" expanded="false" />
+            <element signature="e#42335#42950#0" expanded="false" />
+            <marker date="1500049481723" expanded="false" signature="16958:17844" ph="{...}" />
+            <marker date="1500049481723" expanded="false" signature="20026:20424" ph="{...}" />
           </folding>
         </state>
       </provider>
@@ -1046,16 +1034,17 @@
           <caret line="0" column="0" selection-start-line="0" selection-start-column="0" selection-end-line="0" selection-end-column="0" />
           <folding>
             <element signature="e#20531#24548#0" expanded="false" />
-            <element signature="e#32873#33261#0" expanded="false" />
-            <element signature="e#33520#34518#0" expanded="false" />
-            <element signature="e#34520#35867#0" expanded="false" />
-            <element signature="e#35869#38086#0" expanded="false" />
-            <element signature="e#38088#41057#0" expanded="false" />
-            <element signature="e#41059#41832#0" expanded="false" />
-            <element signature="e#41834#42085#0" expanded="false" />
-            <element signature="e#42087#42702#0" expanded="false" />
-            <marker date="1500032897768" expanded="false" signature="16958:17844" ph="{...}" />
-            <marker date="1500032897768" expanded="false" signature="20026:20424" ph="{...}" />
+            <element signature="e#32292#32697#0" expanded="false" />
+            <element signature="e#33121#33509#0" expanded="false" />
+            <element signature="e#33768#34766#0" expanded="false" />
+            <element signature="e#34768#36115#0" expanded="false" />
+            <element signature="e#36117#38334#0" expanded="false" />
+            <element signature="e#38336#41305#0" expanded="false" />
+            <element signature="e#41307#42080#0" expanded="false" />
+            <element signature="e#42082#42333#0" expanded="false" />
+            <element signature="e#42335#42950#0" expanded="false" />
+            <marker date="1500049481723" expanded="false" signature="16958:17844" ph="{...}" />
+            <marker date="1500049481723" expanded="false" signature="20026:20424" ph="{...}" />
           </folding>
         </state>
       </provider>
@@ -1066,16 +1055,17 @@
           <caret line="0" column="0" selection-start-line="0" selection-start-column="0" selection-end-line="0" selection-end-column="0" />
           <folding>
             <element signature="e#20531#24548#0" expanded="false" />
-            <element signature="e#32873#33261#0" expanded="false" />
-            <element signature="e#33520#34518#0" expanded="false" />
-            <element signature="e#34520#35867#0" expanded="false" />
-            <element signature="e#35869#38086#0" expanded="false" />
-            <element signature="e#38088#41057#0" expanded="false" />
-            <element signature="e#41059#41832#0" expanded="false" />
-            <element signature="e#41834#42085#0" expanded="false" />
-            <element signature="e#42087#42702#0" expanded="false" />
-            <marker date="1500032897768" expanded="false" signature="16958:17844" ph="{...}" />
-            <marker date="1500032897768" expanded="false" signature="20026:20424" ph="{...}" />
+            <element signature="e#32292#32697#0" expanded="false" />
+            <element signature="e#33121#33509#0" expanded="false" />
+            <element signature="e#33768#34766#0" expanded="false" />
+            <element signature="e#34768#36115#0" expanded="false" />
+            <element signature="e#36117#38334#0" expanded="false" />
+            <element signature="e#38336#41305#0" expanded="false" />
+            <element signature="e#41307#42080#0" expanded="false" />
+            <element signature="e#42082#42333#0" expanded="false" />
+            <element signature="e#42335#42950#0" expanded="false" />
+            <marker date="1500049481723" expanded="false" signature="16958:17844" ph="{...}" />
+            <marker date="1500049481723" expanded="false" signature="20026:20424" ph="{...}" />
           </folding>
         </state>
       </provider>
@@ -1128,16 +1118,17 @@
           <caret line="146" column="0" selection-start-line="146" selection-start-column="0" selection-end-line="146" selection-end-column="0" />
           <folding>
             <element signature="e#20531#24548#0" expanded="false" />
-            <element signature="e#32873#33261#0" expanded="false" />
-            <element signature="e#33520#34518#0" expanded="false" />
-            <element signature="e#34520#35867#0" expanded="false" />
-            <element signature="e#35869#38086#0" expanded="false" />
-            <element signature="e#38088#41057#0" expanded="false" />
-            <element signature="e#41059#41832#0" expanded="false" />
-            <element signature="e#41834#42085#0" expanded="false" />
-            <element signature="e#42087#42702#0" expanded="false" />
-            <marker date="1500032897768" expanded="false" signature="16958:17844" ph="{...}" />
-            <marker date="1500032897768" expanded="false" signature="20026:20424" ph="{...}" />
+            <element signature="e#32292#32697#0" expanded="false" />
+            <element signature="e#33121#33509#0" expanded="false" />
+            <element signature="e#33768#34766#0" expanded="false" />
+            <element signature="e#34768#36115#0" expanded="false" />
+            <element signature="e#36117#38334#0" expanded="false" />
+            <element signature="e#38336#41305#0" expanded="false" />
+            <element signature="e#41307#42080#0" expanded="false" />
+            <element signature="e#42082#42333#0" expanded="false" />
+            <element signature="e#42335#42950#0" expanded="false" />
+            <marker date="1500049481723" expanded="false" signature="16958:17844" ph="{...}" />
+            <marker date="1500049481723" expanded="false" signature="20026:20424" ph="{...}" />
           </folding>
         </state>
       </provider>
@@ -1201,13 +1192,6 @@
       </provider>
     </entry>
     <entry file="file:///usr/include/eigen3/Eigen/src/Core/Functors.h" />
-    <entry file="file:///usr/include/eigen3/Eigen/src/Core/util/XprHelper.h">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="124">
-          <caret line="31" column="0" selection-start-line="31" selection-start-column="0" selection-end-line="31" selection-end-column="0" />
-        </state>
-      </provider>
-    </entry>
     <entry file="file:///usr/include/eigen3/Eigen/src/Core/MatrixBase.h">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="124">
@@ -1315,13 +1299,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file:///usr/include/eigen3/Eigen/src/Core/Block.h">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="199">
-          <caret line="148" column="5" selection-start-line="148" selection-start-column="5" selection-end-line="148" selection-end-column="5" />
-        </state>
-      </provider>
-    </entry>
     <entry file="file:///usr/include/eigen3/Eigen/src/Geometry/EulerAngles.h">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="648">
@@ -1358,16 +1335,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/include/controlled_fall_mod.h">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="197">
-          <caret line="198" column="55" selection-start-line="198" selection-start-column="55" selection-end-line="198" selection-end-column="55" />
-          <folding>
-            <element signature="e#63#82#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/src/controlled_fall_node.cpp">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="234">
@@ -1396,22 +1363,49 @@
         </state>
       </provider>
     </entry>
+    <entry file="file://$PROJECT_DIR$/include/controlled_fall_mod.h">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="192">
+          <caret line="198" column="19" selection-start-line="198" selection-start-column="19" selection-end-line="198" selection-end-column="19" />
+          <folding>
+            <element signature="e#63#82#0" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file:///usr/include/eigen3/Eigen/src/Core/util/XprHelper.h">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="164">
+          <caret line="69" column="0" selection-start-line="69" selection-start-column="0" selection-end-line="69" selection-end-column="0" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file:///usr/include/eigen3/Eigen/src/Core/Block.h">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="164">
+          <caret line="146" column="0" selection-start-line="146" selection-start-column="0" selection-end-line="146" selection-end-column="0" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
     <entry file="file://$PROJECT_DIR$/src/controlled_fall_mod.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="451">
-          <caret line="1390" column="45" selection-start-line="1390" selection-start-column="45" selection-end-line="1390" selection-end-column="45" />
+        <state relative-caret-position="298">
+          <caret line="1313" column="16" selection-start-line="1313" selection-start-column="16" selection-end-line="1313" selection-end-column="16" />
           <folding>
             <element signature="e#20531#24548#0" expanded="false" />
-            <element signature="e#32873#33261#0" expanded="false" />
-            <element signature="e#33520#34518#0" expanded="false" />
-            <element signature="e#34520#35867#0" expanded="false" />
-            <element signature="e#35869#38086#0" expanded="false" />
-            <element signature="e#38088#41057#0" expanded="false" />
-            <element signature="e#41059#41832#0" expanded="false" />
-            <element signature="e#41834#42085#0" expanded="false" />
-            <element signature="e#42087#42702#0" expanded="false" />
-            <marker date="1500032897768" expanded="false" signature="16958:17844" ph="{...}" />
-            <marker date="1500032897768" expanded="false" signature="20026:20424" ph="{...}" />
+            <element signature="e#32292#32697#0" expanded="false" />
+            <element signature="e#33121#33509#0" expanded="false" />
+            <element signature="e#33768#34766#0" expanded="false" />
+            <element signature="e#34768#36115#0" expanded="false" />
+            <element signature="e#36117#38334#0" expanded="false" />
+            <element signature="e#38336#41305#0" expanded="false" />
+            <element signature="e#41307#42080#0" expanded="false" />
+            <element signature="e#42082#42333#0" expanded="false" />
+            <element signature="e#42335#42950#0" expanded="false" />
+            <marker date="1500049481723" expanded="false" signature="16958:17844" ph="{...}" />
+            <marker date="1500049481723" expanded="false" signature="20026:20424" ph="{...}" />
           </folding>
         </state>
       </provider>
