@@ -34,6 +34,7 @@
 #include "kdl/frames.hpp"
 #include <custom_srvs/InitCtrlFall.h>
 #include <custom_srvs/onlineGainModf.h>
+#include <controlled_fall/CtrlFall_Strategies.h>
 #include <random>
 #include <geometry_msgs/Pose.h>
 #include <geometry_msgs/Twist.h>
@@ -84,6 +85,7 @@ private:
     ros::ServiceClient pause_Sim;
     ros::ServiceServer Cfall_service;
     ros::ServiceServer Modify_Gain;
+    ros::ServiceServer CtrlStrategy_Server;
 
     // Sensor msgs
     sensor_msgs::JointState sen_jnt;
@@ -101,7 +103,8 @@ private:
     double poly_a, poly_b, poly_c;
     double ke,pe,te,Kp,Kd;
     double res_LHforce, res_RHforce;
-    unsigned int execute_pose, prev_Ind, n_endEff;
+    unsigned int execute_pose, prev_Ind, n_endEff,
+                 act_eshaping, act_effctrl, act_impellip;
 
     bool homing_pose, cntrlF_pose;
 
@@ -142,6 +145,9 @@ public:
 
     bool gain_call(custom_srvs::onlineGainModf::Request &req,
                    custom_srvs::onlineGainModf::Response &res);
+
+    bool strategy_call(controlled_fall::CtrlFall_Strategies::Request &req,
+                       controlled_fall::CtrlFall_Strategies::Response &res);
 
     void read_ParamFile(const char *filename);
 
@@ -193,7 +199,9 @@ public:
 
     void get_traj(const double &_dt, const char *pName, VectorXd &_delta_q);
 
-    void control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, VectorXd &qd_endEff);
+    void sel_Ort(std::vector<unsigned int> &eff_Ort, const Vector3d &Ort_seq);
+
+    void control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, VectorXd &des_endEff_vel, VectorXd &qd_endEff);
 
     void grad_impF(const double &impF_inst, const VectorXd &endEff_vel, const double &e, const VectorXd &normVec,
                    VectorXd &gradVec);
@@ -216,7 +224,7 @@ public:
     void control_input(const Vector3d &x_inst, const double &mass_pend, const double &rd,
                        const double &umax, double &ctrl_u);
 
-    void endEff_desPos(const Vector3d &waist_cur, const Vector3d &Lhand_cur, const Vector3d &Rhand_cur,
-                       VectorXd &vel_cmd);
+    void endEff_desPos(const Vector3d &waist_cur, const Vector3d &endEff_cur,
+                       Vector3d &endEff_tgt, Vector3d &vel_cmd);
 };
 #endif

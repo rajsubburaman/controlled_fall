@@ -97,18 +97,18 @@ void controlled_fall_mod::init_Param()
             -1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, -0.25, 0.0, -1.0,
             0.0, 0.0, 0.0;
     Ref_hpose = VectorXd::Zero(rob_mod.dof_count-6);
-    /*Ref_hpose << -0.038, -0.002, -0.30, 0.579, -0.279, 0.039,
+    Ref_hpose << -0.038, -0.002, -0.30, 0.579, -0.279, 0.039,
             0.038, 0.002, -0.30, 0.579, -0.279, -0.039,
             0.0, 0.0, 0.0, 0.51, 0.174, 0.09,
             -1.919, -1.57, -0.0, 1.48, 0.0, 0.0, 0.51, -0.174, 0.09, -1.919,
-            1.57, -0.0, -1.57;*/
-    Ref_hpose <<-0.05, 0.0, -0.50, 1.0, -0.45, 0.05,
+            1.57, -0.0, -1.57;
+    /*Ref_hpose <<-0.05, 0.0, -0.50, 1.0, -0.45, 0.05,
             0.05, 0.0, -0.50, 1.0, -0.45, -0.05,
             0.0, 0.0, 0.0, 1.047, 0.174, -0.349,
             -1.919, 0.0, -0.523, 0.0, 0.0, 0.0, 1.047, -0.174, 0.349, -1.919,
-            0.0, -0.523, 0.0;
+            0.0, -0.523, 0.0;*/
     Q_comp = Ref_pose;
-    Q_cur.tail(rob_mod.dof_count-6) = Ref_hpose;
+    Q_cur.tail(rob_mod.dof_count-6) = Ref_pose;
     pRef_pose = Ref_pose;
     execute_pose = 0;
     count = 0;
@@ -119,8 +119,9 @@ void controlled_fall_mod::init_Param()
     d_impF << 0.0,0.0;
     u_dt = 0;
     ini_time = 0;
-    n_endEff = 1;
+    n_endEff = 2;
     Kp = 2.0; Kd = 0.0;
+    act_eshaping = 0; act_effctrl = 0; act_impellip = 0;
     len_torso = 0.657; len_upperArm = 0.338; len_lowerArm = 0.434;
     homing_pose = false;
     cntrlF_pose = false;
@@ -189,6 +190,7 @@ void controlled_fall_mod::init_Srvs()
     pause_Sim = n.serviceClient<std_srvs::Empty>("gazebo/pause_physics");
     Cfall_service = n.advertiseService("Activate_CtrlFall",&controlled_fall_mod::cfall_call,this);
     Modify_Gain = n.advertiseService("Change_Gain",&controlled_fall_mod::gain_call,this);
+    CtrlStrategy_Server = n.advertiseService("activate_cfall_strategy",&controlled_fall_mod::strategy_call,this);
 }
 
 // Read data from file
@@ -549,7 +551,17 @@ void controlled_fall_mod::get_traj(const double &_dt, const char *pName, VectorX
     std::cout<<"Enters generate trajectory !"<<std::endl;
 }
 
-void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, VectorXd &qd_endEff)
+void controlled_fall_mod::sel_Ort(std::vector<unsigned int> &eff_Ort, const Vector3d &Ort_seq)
+{
+    for(unsigned int k=0;k<3;k++)
+    {
+        if(Ort_seq(k)==1)
+        eff_Ort.push_back(k);
+    }
+}
+
+void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, VectorXd &des_endEff_vel,
+                                         VectorXd &qd_endEff)
 {
     /*Vector3d Lh_cur(0.0,0.0,0.0);
     Vector3d body_loc_pos(0.0,0.0,0.0);
@@ -666,11 +678,12 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
     std::cout<<"Computed qd: "<<std::endl;
     std::cout<<qd_endEff.transpose()<<std::endl;*/
     start_block("END EFFECTOR CONTROL");
+    std::cout<<"Activate end-effector control: "<<act_effctrl<<std::endl;
     std::cout<<endEff_cData.size()<<std::endl;
     MatrixXd J_eff, pi_J_eff, tempJ;
     Matrix3d tempM3, eff_Ort_cur;
     Vector3d body_loc_pos(0.0,0.0,0.0), eff_ort_err, eff_pos_cur;
-    VectorXd eff_pose_desVel, eff_pose_err, eff_vel_cur, eff_vel_ref, eff_vel_err, tempP, tempV;
+    VectorXd eff_pose_err, eff_vel_cur, eff_vel_ref, eff_vel_err, tempP, tempV;
 
     VectorXd tempK,tempD;
     tempK = VectorXd::Ones(6*n_endEff);
@@ -681,8 +694,6 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
     tempD = tempD*Kd;
     MatrixXd Dgain;
     Dgain = tempD.asDiagonal();
-    //std::cout<<"Dgain matrix: "<<std::endl;
-    //std::cout<<Dgain<<std::endl;
 
     unsigned int nOrt = endEff_cData[0].Ort_ind_ctrl.size();
 
@@ -692,7 +703,6 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
     pi_J_eff = MatrixXd::Zero(rob_mod.dof_count,(3+nOrt)*n_endEff);
     _pi_Jeff = MatrixXd::Zero(rob_mod.dof_count,(3+nOrt)*n_endEff);
     eff_ort_err = VectorXd::Zero(3);
-    eff_pose_desVel = VectorXd::Zero((3+nOrt)*n_endEff);
     eff_vel_ref = VectorXd::Zero((3+nOrt)*n_endEff);
     eff_pose_err = VectorXd::Zero((3+nOrt)*n_endEff);
     eff_vel_err = VectorXd::Zero((3+nOrt)*n_endEff);
@@ -717,7 +727,7 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
         std::cout<<"Current Position: "<<std::endl;
         std::cout<<eff_pos_cur.transpose()<<std::endl;
         std::cout<<"Desired Position: "<<std::endl;
-        std::cout<<endEff_cData[j].pos_ref<<std::endl;
+        std::cout<<endEff_cData[j].pos_ref.transpose()<<std::endl;
 
         eff_ort_err = 0.5*((eff_Ort_cur.col(0).cross(endEff_cData[j].ort_ref.col(0))) + (eff_Ort_cur.col(1).cross(endEff_cData[j].ort_ref.col(1))) +
                                           (eff_Ort_cur.col(2).cross(endEff_cData[j].ort_ref.col(2))));
@@ -758,8 +768,8 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
 
     }
     pi_J_eff = robot1->Get_pseudoInverse(J_eff);
-
-    std::cout<<"eff desired velocity: "<<eff_pose_desVel.transpose()<<std::endl;
+    //eff_pose_desVel << 0.05,0.05,0.1,0.1,0.1,0.05,0.05,0.1,0.1,0.1;
+    std::cout<<"eff desired velocity: "<<des_endEff_vel.transpose()<<std::endl;
     std::cout<<"eff pose error: "<<eff_pose_err.transpose()<<std::endl;
     std::cout<<"eff vel error: "<<eff_vel_err.transpose()<<std::endl;
     //std::cout<<"pseudo inverse of J:"<<std::endl;
@@ -767,9 +777,10 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
     _pi_Jeff = pi_J_eff;
     _Jeff = J_eff;
 
-    if(resCF==1)
+    if((resCF==1)&&(act_effctrl==1))
     {
-        qd_endEff = pi_J_eff*(eff_pose_desVel + ((Kgain.topRows((3+nOrt)*n_endEff))*eff_pose_err) + ((Dgain.topRows((3+nOrt)*n_endEff))*eff_vel_err));
+        qd_endEff = pi_J_eff*((des_endEff_vel*5) + ((Kgain.topRows((3+nOrt)*n_endEff))*eff_pose_err) + ((Dgain.topRows((3+nOrt)*n_endEff))*eff_vel_err));
+        std::cout<<qd_endEff.transpose()<<std::endl;
     }
     end_block(" ");
 }
@@ -778,7 +789,7 @@ void controlled_fall_mod::grad_impF(const double &impF_inst, const VectorXd &end
                                     const VectorXd &normVec, VectorXd &gradVec)
 {
     double epsilon = 0.025;
-    MatrixXd Cmat_g, Imat_g, Jeff_g, tempJ;
+    MatrixXd Cmat_g, Imat_g, Jeff_g, tempJ, Zmat_g;
     VectorXd q_vec, q_vec_eps;
     Vector3d body_loc_pos(0.0,0.0,0.0);
 
@@ -787,6 +798,7 @@ void controlled_fall_mod::grad_impF(const double &impF_inst, const VectorXd &end
     Imat_g = MatrixXd::Zero(rob_mod.dof_count,rob_mod.dof_count);
     Cmat_g = MatrixXd::Zero(3*n_endEff,3*n_endEff);
     Jeff_g = MatrixXd::Zero(3*n_endEff,rob_mod.dof_count);
+    Zmat_g = MatrixXd::Zero(3,3);
     q_vec = VectorXd::Zero(Q_sense.size());
     q_vec = Q_sense;
     std::cout<<"Norm vector: "<<normVec.transpose()<<std::endl;
@@ -800,17 +812,24 @@ void controlled_fall_mod::grad_impF(const double &impF_inst, const VectorXd &end
         Imat_g = MatrixXd::Zero(rob_mod.dof_count,rob_mod.dof_count);
         CompositeRigidBodyAlgorithm(rob_mod,q_vec_eps,Imat_g,true);
         Jeff_g = MatrixXd::Zero(3*n_endEff,rob_mod.dof_count);
-        tempJ = MatrixXd::Zero(3,rob_mod.dof_count);
+
         for(unsigned int k=0;k<n_endEff;k++)
         {
+            tempJ = MatrixXd::Zero(3,rob_mod.dof_count);
             CalcPointJacobian(rob_mod,q_vec_eps,endEff_cData[k].body_ID,body_loc_pos,tempJ,true);
             Jeff_g.block(k*3,0,3,rob_mod.dof_count) = tempJ;
         }
-
         Cmat_g = MatrixXd::Zero(3*n_endEff,3*n_endEff);
         Cmat_g = Jeff_g*(Imat_g.inverse())*Jeff_g.transpose();
+        //std::cout<<"Cmat_g: "<<std::endl;
+        //std::cout<<Cmat_g<<std::endl;
+        /*Cmat_g.block(0,3,3,3) = Zmat_g;
+        Cmat_g.block(3,0,3,3) = Zmat_g;
+        std::cout<<"Cmat_g(after modification): "<<std::endl;
+        std::cout<<Cmat_g<<std::endl;*/
         gradVec(i) = -((1+e)*endEff_vel.dot(normVec))/(normVec.dot(Cmat_g*normVec));
         gradVec(i) = (gradVec(i) - impF_inst)/epsilon;
+        //std::cout<<"gradVec: "<<i<<" "<<gradVec(i)<<std::endl;
     }
 }
 
@@ -827,7 +846,7 @@ void controlled_fall_mod::control_impEff(VectorXd &qd_impEff)
     Vector3d body_loc_pos(0.0,0.0,0.0);
     VectorXd eff_vel, g_impF, normV;
     double e,impF;
-    MatrixXd Cmat;
+    MatrixXd Cmat, Zmat;
     MatrixXd Jeff_gF,Jeff,pi_Jeff,tempC, tempJ;
     unsigned int nOrt = endEff_cData[0].Ort_ind_ctrl.size();
     e = 0.2;
@@ -848,6 +867,8 @@ void controlled_fall_mod::control_impEff(VectorXd &qd_impEff)
         std::cout<<"End Effector: "<<endEff_cData[i].lnk_name<<std::endl;
         eff_vel.segment(i*3,3) = CalcPointVelocity(rob_mod,Q_sense,Qd_sense,endEff_cData[i].body_ID,
                                                    body_loc_pos,true);
+        /*if(std::abs(eff_vel(0)) >= 0.01)
+            std::cout<<"check the force !!"<<std::endl;*/
         tempJ = MatrixXd::Zero(6,rob_mod.dof_count);
         CalcPointJacobian6D(rob_mod,Q_sense,endEff_cData[i].body_ID,body_loc_pos,tempJ,true);
         Jeff_gF.block(i*3,0,3,rob_mod.dof_count) = tempJ.bottomRows(3);
@@ -868,13 +889,19 @@ void controlled_fall_mod::control_impEff(VectorXd &qd_impEff)
     }
 
     Cmat = Jeff_gF*inv_Mq*Jeff_gF.transpose();
-    std::cout<<"Cmat: "<<std::endl;
-    std::cout<<Cmat<<std::endl;
+    //std::cout<<"Cmat: "<<std::endl;
+    //std::cout<<Cmat<<std::endl;
+    /*Zmat = MatrixXd::Zero(3,3);
+    Cmat.block(0,3,3,3) = Zmat;
+    Cmat.block(3,0,3,3) = Zmat;
+    std::cout<<"Cmat(after modification): "<<std::endl;
+    std::cout<<Cmat<<std::endl;*/
     impF = (-((1+e)*eff_vel.dot(normV))/(normV.dot(Cmat*normV)));
+    std::cout<<"impact force: "<<impF<<std::endl;
     grad_impF(impF,eff_vel,e,normV,g_impF);
 
-    if(resCF==1)
-    qd_impEff = g_impF;
+    if((resCF==1)&&(act_impellip==1))
+    qd_impEff = g_impF*25;
 
     std::cout<<"grad_impF: "<<std::endl;
     std::cout<<g_impF.transpose()<<std::endl;
@@ -905,6 +932,14 @@ bool controlled_fall_mod::gain_call(custom_srvs::onlineGainModf::Request &req,
     Kp = req.kp;
     Kd = req.kd;
     std::cout<<"Gain changed successfully !!!"<<std::endl;
+}
+
+bool controlled_fall_mod::strategy_call(controlled_fall::CtrlFall_Strategies::Request &req,
+                                        controlled_fall::CtrlFall_Strategies::Response &res)
+{
+    act_eshaping = req.EShaping;
+    act_effctrl = req.EffCtrl;
+    act_impellip = req.ImpEllip;
 }
 
 void controlled_fall_mod::read_ParamFile(const char *filename)
@@ -1260,6 +1295,7 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
 {
     std::cout<<"Enters energy shaping function !!!"<<std::endl;
     double mass_pend, ctrl_u, rd;
+    unsigned int nOrt;
     mass_pend = rob_mass;
     ctrl_u = 0;
     rd = 0;
@@ -1270,7 +1306,8 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     Vector3d xd_inst(0.0,0.0,0.0);
     Vector3d cg_upd(0.0,0.0,0.0);
     Vector3d cg_vel (0.0,0.0,0.0);
-    VectorXd ref_vel;
+    VectorXd ref_vel, end_Eff_refVel;
+
 
     x_inst(0) = qd_inst(4); x_inst(1) = q_inst(4); x_inst(2) = cg_inst(2);
 
@@ -1292,6 +1329,7 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
 
     cg_upd(0) = cg_inst(2)*cos(M_PI-x_inst(1));
     cg_upd(2) = cg_inst(2)*sin(M_PI-x_inst(1));
+    if(act_eshaping!=1)
     ctrl_u = 0;
     //cg_vel(2) = ctrl_u;
     cg_vel(2) = ctrl_u*cos(x_inst(1));
@@ -1300,40 +1338,71 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
 
     //End-Effector control
     std::cout<<"resCF: "<<resCF<<std::endl;
+
+    Vector3d eff_curPos(0.0,0.0,0.0), waist_curPos(0.0,0.0,0.0), eff_tgtPos(0.0,0.0,0.0);
+    Vector3d eff_loc_Pos(0.0,0.0,0.0), eff_vel_cmd(0.0,0.0,0.0);
+    Vector3d rpy;
+    Matrix3d eff_curOrt;
+
     if(resCF==2)
     {
         endEff_cData.clear();
         for(unsigned int i=0;i<n_endEff;i++)
         {
-            endEff_cData.push_back(endEff());
-            if(i==0)
-            {
-                endEff_cData[i].lnk_name = "RSoftHand";
-                endEff_cData[i].body_ID = rob_mod.GetBodyId("RSoftHand");
-            }
-            else
-            {
-                endEff_cData[i].lnk_name = "RSoftHand";
-                endEff_cData[i].body_ID = rob_mod.GetBodyId("RSoftHand");
-            }
-            Vector3d eff_curPos(0.0,0.0,0.0);
-            Vector3d eff_loc_Pos(0.0,0.0,0.0);
-            Vector3d rpy;
-            Matrix3d eff_curOrt;
-            eff_curOrt.setZero();
+
+
+                endEff_cData.push_back(endEff());
+                if(i==0)
+                {
+                    endEff_cData[i].lnk_name = "LSoftHand";
+                    endEff_cData[i].body_ID = rob_mod.GetBodyId("LSoftHand");
+                }
+                else
+                {
+                    endEff_cData[i].lnk_name = "RSoftHand";
+                    endEff_cData[i].body_ID = rob_mod.GetBodyId("RSoftHand");
+                }
+
+                eff_curOrt.setZero();
+
+                eff_curOrt = CalcBodyWorldOrientation(rob_mod,q_inst,endEff_cData[i].body_ID,true).transpose();
+                rpy<<0.0,0.0,0.0;
+                endEff_cData[i].ort_ref = robot1->Get_des_Orientation(eff_curOrt,rpy);
+                std::cout<<"Orientation reference: "<<endEff_cData[i].ort_ref<<std::endl;
+                Vector3d _Ort_seq(1.0,0,1.0);
+                sel_Ort(endEff_cData[i].Ort_ind_ctrl,_Ort_seq);
+                nOrt = endEff_cData[i].Ort_ind_ctrl.size();
 
             eff_curPos = CalcBodyToBaseCoordinates(rob_mod,q_inst,endEff_cData[i].body_ID,eff_loc_Pos,true);
-            eff_curOrt = CalcBodyWorldOrientation(rob_mod,q_inst,endEff_cData[i].body_ID,true).transpose();
-            rpy<<0.0,0.0,0.0;
-            endEff_cData[i].ort_ref = robot1->Get_des_Orientation(eff_curOrt,rpy);
-            std::cout<<"Orientation reference: "<<endEff_cData[i].ort_ref<<std::endl;
-            endEff_cData[i].pos_ref = eff_curPos;
-            endEff_cData[i].pos_ref(0) = eff_curPos(0) + 0.3;
-            endEff_cData[i].pos_ref(2) = eff_curPos(2) + 0.3;
-            endEff_cData[i].Ort_ind_ctrl.push_back(0);
-            //endEff_cData[i].Ort_ind_ctrl.push_back(1);
-            endEff_cData[i].Ort_ind_ctrl.push_back(2);
+            waist_curPos = CalcBodyToBaseCoordinates(rob_mod,q_inst,rob_mod.GetBodyId("Waist"),eff_loc_Pos,true);
+            endEff_desPos(waist_curPos,eff_curPos,eff_tgtPos,eff_vel_cmd);
+            endEff_cData[i].pos_ref = eff_tgtPos;
+            if(end_Eff_refVel.size()==0)
+            end_Eff_refVel = VectorXd::Zero((3+nOrt)*n_endEff);
+
+            end_Eff_refVel.segment(i*(3+nOrt)+nOrt,3) = eff_vel_cmd;
         }
+        std::cout<<"end effector ref velocity: "<<std::endl;
+        std::cout<<end_Eff_refVel.transpose()<<std::endl;
+    }
+    else if((resCF==1)&&(act_effctrl==1))
+    {
+        for(unsigned int i=0;i<n_endEff;i++)
+        {
+            eff_curPos = CalcBodyToBaseCoordinates(rob_mod,q_inst,endEff_cData[i].body_ID,eff_loc_Pos,true);
+            waist_curPos = CalcBodyToBaseCoordinates(rob_mod,q_inst,rob_mod.GetBodyId("Waist"),eff_loc_Pos,true);
+            endEff_desPos(waist_curPos,eff_curPos,eff_tgtPos,eff_vel_cmd);
+            endEff_cData[i].pos_ref = eff_tgtPos;
+            nOrt = endEff_cData[i].Ort_ind_ctrl.size();
+            if(end_Eff_refVel.size()==0)
+                end_Eff_refVel = VectorXd::Zero((3+nOrt)*n_endEff);
+
+            end_Eff_refVel.segment(i*(3+nOrt)+nOrt,3) = eff_vel_cmd;
+
+        }
+        std::cout<<"end effector ref velocity: "<<std::endl;
+        std::cout<<end_Eff_refVel.transpose()<<std::endl;
+
     }
 
 
@@ -1347,7 +1416,7 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     qd_ref = VectorXd::Zero(rob_mod.dof_count-6);
 
     // Desired end-effector position control
-    control_endEff(Jeff,pJeff,qd_endEff);
+    control_endEff(Jeff,pJeff,end_Eff_refVel,qd_endEff);
 
     // Impact Manipulability
     control_impEff(qd_impEllip);
@@ -1518,43 +1587,40 @@ void controlled_fall_mod::control_input(const Vector3d &x_inst, const double &ma
     //print_Vec("energy_shaping_ctrlU.txt",comp_input);
 }
 
-void controlled_fall_mod::endEff_desPos(const Vector3d &waist_cur, const Vector3d &Lhand_cur,
-                                        const Vector3d &Rhand_cur, VectorXd &vel_cmd)
+void controlled_fall_mod::endEff_desPos(const Vector3d &waist_cur, const Vector3d &endEff_cur,
+                                        Vector3d &endEff_tgt, Vector3d &vel_cmd)
 {
    //Vector3d vel_limit(1.5,0.0,0.15);
    Vector3d vel_limit(0.1,0.1,0.1);
    Vector3d des_Lhpos(0.7,0.33,1.13);
    Vector3d des_Rhpos(0.7,-0.33,1.13);
 
-   Vector3d effPos_max(3*len_upperArm,0.4,(len_torso+len_lowerArm));
+    Vector3d rel_effpos(0.0,0.0,0.0), rel_effvel(0.0,0.0,0.0);
+
+   Vector3d effPos_max(1.5*len_upperArm,0.35,(len_torso+len_lowerArm));
    std::cout<<"PITCH: "<<Q_sense(4)<<std::endl;
+   std::cout<<"waist cur: "<<waist_cur.transpose()<<std::endl;
    Matrix3d Roty;
    Roty << cos(Q_sense(4)), 0, sin(Q_sense(4)),
-            0, 1, 0,
-            -sin(Q_sense(4)), 0, cos(Q_sense(4));
+           0, 1, 0,
+           -sin(Q_sense(4)), 0, cos(Q_sense(4));
 
-    std::cout<<"effector position max: "<<effPos_max.transpose()<<std::endl;
-
+   std::cout<<"effector position max: "<<effPos_max.transpose()<<std::endl;
 
    Vector3d rot_effPos_max(0.0,0.0,0.0);
    rot_effPos_max = Roty*effPos_max;
 
-    std::cout<<"effector position max (rotated): "<<rot_effPos_max.transpose()<<std::endl;
+   std::cout<<"effector position max (rotated): "<<rot_effPos_max.transpose()<<std::endl;
 
-   Vector3d rel_Lhpos, rel_Rhpos;
+   for(unsigned int j=0;j<n_endEff;j++)
+   {
+     rel_effpos = waist_cur + rot_effPos_max;
+     rel_effpos(1) = endEff_cur(1);
+     endEff_tgt = rel_effpos;
+     vel_cmd = (endEff_tgt-endEff_cur);
+   }
 
-    rel_Lhpos = Lhand_cur - waist_cur;
-    rel_Rhpos = Rhand_cur - waist_cur;
-    rel_Rhpos(1) = -(std::abs(Rhand_cur(1)) - waist_cur(1));
-
-   vel_cmd = VectorXd::Zero(6);
-
-    /*vel_cmd.head(3) = (rot_effPos_max - rel_Lhpos)/0.2;
-    vel_cmd.tail(3) = (rot_effPos_max - rel_Rhpos)/0.2;*/
-    vel_cmd.head(3) = des_Lhpos - Lhand_cur;
-    vel_cmd.tail(3) = des_Rhpos - Rhand_cur;
-
-    for(unsigned int k=0;k<vel_cmd.size();k++)
+   /* for(unsigned int k=0;k<vel_cmd.size();k++)
     {
         if((k==0)||(k==3))
         {
@@ -1571,11 +1637,5 @@ void controlled_fall_mod::endEff_desPos(const Vector3d &waist_cur, const Vector3
             if(std::abs(vel_cmd(k))>vel_limit(2))
                 vel_cmd(k) = signVal(vel_cmd(k))*vel_limit(2);
         }
-    }
-
-    vel_cmd(2) = vel_cmd(2); vel_cmd(5) = vel_cmd(5);
-    vel_cmd << 0.1,0.0,0.0,0.1,0.0,0.0;
-    std::cout<<"Commanded end-effector velocity: "<<std::endl;
-    std::cout<<vel_cmd.transpose()<<std::endl;
-
+    }*/
 }
