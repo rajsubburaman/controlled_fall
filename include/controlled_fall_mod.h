@@ -195,7 +195,7 @@ public:
 
     void control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, VectorXd &qd_endEff);
 
-    void grad_impF(const double &impF_inst, const VectorXd &endEff_vel, const double &e, const VectorXd &normVec,
+    void grad_impF(const std::vector<double> &impF_inst, const std::vector<Vector3d> &endEff_vel, const double &e, const VectorXd &normVec,
                    VectorXd &gradVec);
 
     void control_impEff(VectorXd &qd_impEff);

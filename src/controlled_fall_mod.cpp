@@ -119,7 +119,7 @@ void controlled_fall_mod::init_Param()
     d_impF << 0.0,0.0;
     u_dt = 0;
     ini_time = 0;
-    n_endEff = 1;
+    n_endEff = 2;
     Kp = 2.0; Kd = 0.0;
     len_torso = 0.657; len_upperArm = 0.338; len_lowerArm = 0.434;
     homing_pose = false;
@@ -774,23 +774,25 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
     end_block(" ");
 }
 
-void controlled_fall_mod::grad_impF(const double &impF_inst, const VectorXd &endEff_vel, const double &e,
-                                    const VectorXd &normVec, VectorXd &gradVec)
+void controlled_fall_mod::grad_impF(const std::vector<double> &impF_inst, const std::vector<Vector3d> &endEff_vel,
+                                    const double &e, const VectorXd &normVec, VectorXd &gradVec)
 {
     double epsilon = 0.025;
-    MatrixXd Cmat_g, Imat_g, Jeff_g, tempJ;
+    MatrixXd Cmat_g, Imat_g, inv_Imat_g, Jeff_g, g_impF_LR;
     VectorXd q_vec, q_vec_eps;
     Vector3d body_loc_pos(0.0,0.0,0.0);
 
     if(gradVec.size()!=rob_mod.dof_count);
     gradVec = VectorXd::Zero(rob_mod.dof_count);
+
     Imat_g = MatrixXd::Zero(rob_mod.dof_count,rob_mod.dof_count);
-    Cmat_g = MatrixXd::Zero(3*n_endEff,3*n_endEff);
-    Jeff_g = MatrixXd::Zero(3*n_endEff,rob_mod.dof_count);
+    inv_Imat_g = MatrixXd::Zero(rob_mod.dof_count,rob_mod.dof_count);
+    Cmat_g = MatrixXd::Zero(3,3);
+    Jeff_g = MatrixXd::Zero(3,rob_mod.dof_count);
+    g_impF_LR = MatrixXd::Zero(rob_mod.dof_count,n_endEff);
     q_vec = VectorXd::Zero(Q_sense.size());
     q_vec = Q_sense;
     std::cout<<"Norm vector: "<<normVec.transpose()<<std::endl;
-    std::cout<<"End effector velocity: "<<endEff_vel.transpose()<<std::endl;
 
     for(unsigned int i=6;i<q_vec.size();i++)
     {
@@ -799,19 +801,49 @@ void controlled_fall_mod::grad_impF(const double &impF_inst, const VectorXd &end
 
         Imat_g = MatrixXd::Zero(rob_mod.dof_count,rob_mod.dof_count);
         CompositeRigidBodyAlgorithm(rob_mod,q_vec_eps,Imat_g,true);
-        Jeff_g = MatrixXd::Zero(3*n_endEff,rob_mod.dof_count);
-        tempJ = MatrixXd::Zero(3,rob_mod.dof_count);
+        inv_Imat_g = MatrixXd::Zero(rob_mod.dof_count,rob_mod.dof_count);
+        inv_Imat_g = Imat_g.inverse();
+
+
         for(unsigned int k=0;k<n_endEff;k++)
         {
-            CalcPointJacobian(rob_mod,q_vec_eps,endEff_cData[k].body_ID,body_loc_pos,tempJ,true);
-            Jeff_g.block(k*3,0,3,rob_mod.dof_count) = tempJ;
-        }
+            Jeff_g = MatrixXd::Zero(3,rob_mod.dof_count);
+            CalcPointJacobian(rob_mod,q_vec_eps,endEff_cData[k].body_ID,body_loc_pos,Jeff_g,true);
+            Cmat_g = MatrixXd::Zero(3,3);
+            Cmat_g = Jeff_g*(Imat_g.inverse())*Jeff_g.transpose();
+            g_impF_LR(i,k) = -((1+e)*endEff_vel[k].dot(normVec))/(normVec.dot(Cmat_g*normVec));
+            g_impF_LR(i,k) = (g_impF_LR(i,k) - impF_inst[k])/epsilon;
 
-        Cmat_g = MatrixXd::Zero(3*n_endEff,3*n_endEff);
-        Cmat_g = Jeff_g*(Imat_g.inverse())*Jeff_g.transpose();
-        gradVec(i) = -((1+e)*endEff_vel.dot(normVec))/(normVec.dot(Cmat_g*normVec));
-        gradVec(i) = (gradVec(i) - impF_inst)/epsilon;
+            gradVec(i) = gradVec(i) + g_impF_LR(i,k);
+        }
     }
+    if(n_endEff==2)
+    {
+        /*MatrixXd Iden1 = MatrixXd::Zero(rob_mod.dof_count,rob_mod.dof_count);
+        Jeff_g =  MatrixXd::Zero(3,rob_mod.dof_count);
+        CalcPointJacobian(rob_mod,q_vec_eps,endEff_cData[0].body_ID,body_loc_pos,Jeff_g,true);
+        MatrixXd N0 = MatrixXd::Zero(rob_mod.dof_count,rob_mod.dof_count);
+        N0 = Iden1 - robot1->Get_pseudoInverse(Jeff_g)*Jeff_g;
+        std::cout<<"null space projection: "<<std::endl;
+        g_impF_LR.col(1) = (N0*g_impF_LR.col(1));*/
+        for(unsigned int k=18;k<21;k++)
+        {
+            //if(std::abs(g_impF_LR(k,0)) > std::abs(g_impF_LR(k,1)))
+                gradVec(k) = g_impF_LR(k,0);
+            //else
+            //    gradVec(k) = g_impF_LR(k,1);
+        }
+       /* VectorXd temp1, temp2;
+        temp1 = VectorXd::Zero(rob_mod.dof_count);
+        temp2 = VectorXd::Zero(rob_mod.dof_count);
+        temp1 = g_impF_LR.col(0);
+        temp2 = g_impF_LR.col(1);*/
+
+
+    }
+
+    std::cout<<"gradient impact force: "<<std::endl;
+    std::cout<<gradVec.transpose()<<std::endl;
 }
 
 void controlled_fall_mod::control_impEff(VectorXd &qd_impEff)
@@ -824,33 +856,32 @@ void controlled_fall_mod::control_impEff(VectorXd &qd_impEff)
     CompositeRigidBodyAlgorithm(rob_mod,Q_sense,Mq,true);
 
     // Impact force calculation
-    Vector3d body_loc_pos(0.0,0.0,0.0);
-    VectorXd eff_vel, g_impF, normV;
-    double e,impF;
+    Vector3d body_loc_pos(0.0,0.0,0.0), eff_vel(0.0,0.0,0.0);
+    VectorXd g_impF, normV;
+    double e;
     MatrixXd Cmat;
     MatrixXd Jeff_gF,Jeff,pi_Jeff,tempC, tempJ;
+    std::vector<double> impF;
+    std::vector<Vector3d> Eff_Vel;
     unsigned int nOrt = endEff_cData[0].Ort_ind_ctrl.size();
     e = 0.2;
 
+    Jeff_gF = MatrixXd::Zero(3,rob_mod.dof_count);
+    Cmat = MatrixXd::Zero(3,3);
 
-    Jeff_gF = MatrixXd::Zero(3*n_endEff,rob_mod.dof_count);
-    Jeff = MatrixXd::Zero((3+nOrt)*n_endEff,rob_mod.dof_count);
-    pi_Jeff = MatrixXd::Zero(rob_mod.dof_count,(3+nOrt)*n_endEff);
-    Cmat = MatrixXd::Zero(3*n_endEff,3*n_endEff);
 
-    eff_vel = VectorXd::Zero(3*n_endEff);
-    normV = VectorXd::Zero(3*n_endEff);
+    normV = VectorXd::Zero(3);
     g_impF = VectorXd::Zero(rob_mod.dof_count);
     inv_Mq = Mq.inverse();
 
     for(unsigned int i=0;i<n_endEff;i++)
     {
         std::cout<<"End Effector: "<<endEff_cData[i].lnk_name<<std::endl;
-        eff_vel.segment(i*3,3) = CalcPointVelocity(rob_mod,Q_sense,Qd_sense,endEff_cData[i].body_ID,
+        eff_vel = CalcPointVelocity(rob_mod,Q_sense,Qd_sense,endEff_cData[i].body_ID,
                                                    body_loc_pos,true);
-        tempJ = MatrixXd::Zero(6,rob_mod.dof_count);
-        CalcPointJacobian6D(rob_mod,Q_sense,endEff_cData[i].body_ID,body_loc_pos,tempJ,true);
-        Jeff_gF.block(i*3,0,3,rob_mod.dof_count) = tempJ.bottomRows(3);
+        Eff_Vel.push_back(eff_vel);
+        Jeff_gF = MatrixXd::Zero(3,rob_mod.dof_count);
+        CalcPointJacobian(rob_mod,Q_sense,endEff_cData[i].body_ID,body_loc_pos,Jeff_gF,true);
 
         /*if(nOrt==3)
         {
@@ -864,14 +895,12 @@ void controlled_fall_mod::control_impEff(VectorXd &qd_impEff)
             }
             Jeff.block(nOrt+(i*(3+nOrt)),0,3,rob_mod.dof_count) = tempJ.block(3,0,3,rob_mod.dof_count);
         }*/
-        normV.segment(i*3,3) = nVec;
+        normV = nVec;
+        Cmat = Jeff_gF*inv_Mq*Jeff_gF.transpose();
+        impF.push_back(-((1+e)*eff_vel.dot(normV))/(normV.dot(Cmat*normV)));
     }
 
-    Cmat = Jeff_gF*inv_Mq*Jeff_gF.transpose();
-    std::cout<<"Cmat: "<<std::endl;
-    std::cout<<Cmat<<std::endl;
-    impF = (-((1+e)*eff_vel.dot(normV))/(normV.dot(Cmat*normV)));
-    grad_impF(impF,eff_vel,e,normV,g_impF);
+    grad_impF(impF,Eff_Vel,e,normV,g_impF);
 
     if(resCF==1)
     qd_impEff = g_impF;
@@ -1297,7 +1326,6 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     cg_vel(2) = ctrl_u*cos(x_inst(1));
     cg_vel(0) = ctrl_u*sin(x_inst(1));
 
-
     //End-Effector control
     std::cout<<"resCF: "<<resCF<<std::endl;
     if(resCF==2)
@@ -1308,8 +1336,8 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
             endEff_cData.push_back(endEff());
             if(i==0)
             {
-                endEff_cData[i].lnk_name = "RSoftHand";
-                endEff_cData[i].body_ID = rob_mod.GetBodyId("RSoftHand");
+                endEff_cData[i].lnk_name = "LSoftHand";
+                endEff_cData[i].body_ID = rob_mod.GetBodyId("LSoftHand");
             }
             else
             {
