@@ -779,7 +779,7 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
 
     if((resCF==1)&&(act_effctrl==1))
     {
-        qd_endEff = pi_J_eff*((des_endEff_vel*5) + ((Kgain.topRows((3+nOrt)*n_endEff))*eff_pose_err) + ((Dgain.topRows((3+nOrt)*n_endEff))*eff_vel_err));
+        qd_endEff = pi_J_eff*((des_endEff_vel*Keff) + ((Kgain.topRows((3+nOrt)*n_endEff))*eff_pose_err) + ((Dgain.topRows((3+nOrt)*n_endEff))*eff_vel_err));
         std::cout<<qd_endEff.transpose()<<std::endl;
     }
     end_block(" ");
@@ -851,6 +851,11 @@ void controlled_fall_mod::control_impEff(VectorXd &qd_impEff)
     unsigned int nOrt = endEff_cData[0].Ort_ind_ctrl.size();
     e = 0.2;
 
+    Matrix3d Roty;
+    Roty << cos(Q_sense(4)), 0, sin(Q_sense(4)),
+            0, 1, 0,
+            -sin(Q_sense(4)), 0, cos(Q_sense(4));
+
 
     Jeff_gF = MatrixXd::Zero(3*n_endEff,rob_mod.dof_count);
     Jeff = MatrixXd::Zero((3+nOrt)*n_endEff,rob_mod.dof_count);
@@ -885,7 +890,9 @@ void controlled_fall_mod::control_impEff(VectorXd &qd_impEff)
             }
             Jeff.block(nOrt+(i*(3+nOrt)),0,3,rob_mod.dof_count) = tempJ.block(3,0,3,rob_mod.dof_count);
         }*/
-        normV.segment(i*3,3) = nVec;
+        Vector3d temp(0.0,0.0,0.0);
+        temp = Roty*nVec;
+        normV.segment(i*3,3) = temp;
     }
 
     Cmat = Jeff_gF*inv_Mq*Jeff_gF.transpose();
@@ -901,7 +908,10 @@ void controlled_fall_mod::control_impEff(VectorXd &qd_impEff)
     grad_impF(impF,eff_vel,e,normV,g_impF);
 
     if((resCF==1)&&(act_impellip==1))
-    qd_impEff = g_impF*25;
+    qd_impEff = g_impF*Kellip;
+
+    std::cout<<"Norm vector: "<<nVec.transpose()<<std::endl;
+    std::cout<<"Norm vector (rotated): "<<Roty*nVec<<std::endl;
 
     std::cout<<"grad_impF: "<<std::endl;
     std::cout<<g_impF.transpose()<<std::endl;
@@ -1316,7 +1326,7 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
             ((std::abs(qd_inst(3))>=0.15)&&(std::abs(q_inst(3))>=0.1)&&(resCF!=0)))
         resCF = 1;*/
 
-    if((res_LHforce >=500)||(res_RHforce >=500))
+    if((res_LHforce >=1500)||(res_RHforce >=1500))
         resCF = 0;
 
     // Initial Conditions
@@ -1597,7 +1607,7 @@ void controlled_fall_mod::endEff_desPos(const Vector3d &waist_cur, const Vector3
 
     Vector3d rel_effpos(0.0,0.0,0.0), rel_effvel(0.0,0.0,0.0);
 
-   Vector3d effPos_max(1.5*len_upperArm,0.35,(len_torso+len_lowerArm));
+   Vector3d effPos_max(2*len_upperArm,0.35,(len_torso));
    std::cout<<"PITCH: "<<Q_sense(4)<<std::endl;
    std::cout<<"waist cur: "<<waist_cur.transpose()<<std::endl;
    Matrix3d Roty;
