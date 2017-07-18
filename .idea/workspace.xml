@@ -24,9 +24,9 @@
       <config projectName="controlled_fall" targetName="controlled_fall_generate_messages_eus" />
       <config projectName="controlled_fall" targetName="controlled_fall_geneus" />
       <config projectName="controlled_fall" targetName="sensor_msgs_generate_messages_eus" />
-      <config projectName="controlled_fall" targetName="sensor_msgs_generate_messages_lisp" />
       <config projectName="controlled_fall" targetName="custom_msg_generate_messages_cpp" />
       <config projectName="controlled_fall" targetName="download_extra_data" />
+      <config projectName="controlled_fall" targetName="sensor_msgs_generate_messages_lisp" />
       <config projectName="controlled_fall" targetName="geometry_msgs_generate_messages_py" />
       <config projectName="controlled_fall" targetName="custom_srvs_generate_messages_lisp" />
       <config projectName="controlled_fall" targetName="_controlled_fall_generate_messages_check_deps_energyState" />
@@ -41,8 +41,8 @@
       <config projectName="controlled_fall" targetName="actionlib_msgs_generate_messages_lisp" />
       <config projectName="controlled_fall" targetName="std_msgs_generate_messages_eus" />
       <config projectName="controlled_fall" targetName="tf2_msgs_generate_messages_nodejs" />
-      <config projectName="controlled_fall" targetName="std_msgs_generate_messages_py" />
       <config projectName="controlled_fall" targetName="actionlib_generate_messages_py" />
+      <config projectName="controlled_fall" targetName="std_msgs_generate_messages_py" />
       <config projectName="controlled_fall" targetName="roscpp_generate_messages_nodejs" />
       <config projectName="controlled_fall" targetName="controlled_fall_gencpp" />
       <config projectName="controlled_fall" targetName="rosgraph_msgs_generate_messages_eus" />
@@ -53,22 +53,22 @@
       <config projectName="controlled_fall" targetName="custom_msg_generate_messages_eus" />
       <config projectName="controlled_fall" targetName="controlled_fall_generate_messages_lisp" />
       <config projectName="controlled_fall" targetName="custom_srvs_generate_messages_cpp" />
-      <config projectName="controlled_fall" targetName="doxygen" />
       <config projectName="controlled_fall" targetName="controlled_fall_generate_messages" />
+      <config projectName="controlled_fall" targetName="doxygen" />
       <config projectName="controlled_fall" targetName="tf2_msgs_generate_messages_eus" />
       <config projectName="controlled_fall" targetName="controlled_fall_genlisp" />
       <config projectName="controlled_fall" targetName="tf2_msgs_generate_messages_py" />
       <config projectName="controlled_fall" targetName="controlled_fall_generate_messages_nodejs" />
       <config projectName="controlled_fall" targetName="rosgraph_msgs_generate_messages_cpp" />
       <config projectName="controlled_fall" targetName="actionlib_generate_messages_cpp" />
-      <config projectName="controlled_fall" targetName="run_tests" />
       <config projectName="controlled_fall" targetName="geometry_msgs_generate_messages_eus" />
       <config projectName="controlled_fall" targetName="tf_generate_messages_eus" />
+      <config projectName="controlled_fall" targetName="run_tests" />
       <config projectName="controlled_fall" targetName="rosgraph_msgs_generate_messages_lisp" />
       <config projectName="controlled_fall" targetName="actionlib_msgs_generate_messages_nodejs" />
       <config projectName="controlled_fall" targetName="custom_srvs_generate_messages_eus" />
-      <config projectName="controlled_fall" targetName="roscpp_generate_messages_cpp" />
       <config projectName="controlled_fall" targetName="actionlib_msgs_generate_messages_py" />
+      <config projectName="controlled_fall" targetName="roscpp_generate_messages_cpp" />
       <config projectName="controlled_fall" targetName="actionlib_msgs_generate_messages_cpp" />
       <config projectName="controlled_fall" targetName="sensor_msgs_generate_messages_nodejs" />
       <config projectName="controlled_fall" targetName="tf_generate_messages_nodejs" />
@@ -112,8 +112,8 @@
       <file leaf-file-name="controlled_fall_mod.h" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/include/controlled_fall_mod.h">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="156">
-              <caret line="124" column="13" selection-start-line="124" selection-start-column="13" selection-end-line="124" selection-end-column="13" />
+            <state relative-caret-position="378">
+              <caret line="84" column="33" selection-start-line="84" selection-start-column="33" selection-end-line="84" selection-end-column="33" />
               <folding>
                 <element signature="e#63#82#0" expanded="true" />
               </folding>
@@ -158,20 +158,19 @@
       <file leaf-file-name="controlled_fall_mod.cpp" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/src/controlled_fall_mod.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="163">
-              <caret line="1609" column="24" selection-start-line="1609" selection-start-column="24" selection-end-line="1609" selection-end-column="24" />
+            <state relative-caret-position="1007">
+              <caret line="1351" column="4" selection-start-line="1351" selection-start-column="4" selection-end-line="1351" selection-end-column="4" />
               <folding>
                 <element signature="e#20970#24987#0" expanded="false" />
-                <element signature="e#33435#33840#0" expanded="false" />
-                <element signature="e#34722#35110#0" expanded="false" />
-                <element signature="e#35656#36654#0" expanded="false" />
-                <element signature="e#36656#38003#0" expanded="false" />
-                <element signature="e#38005#40222#0" expanded="false" />
-                <element signature="e#40224#43193#0" expanded="false" />
-                <element signature="e#43195#43968#0" expanded="false" />
-                <element signature="e#43970#44221#0" expanded="false" />
-                <element signature="e#44223#44838#0" expanded="false" />
-                <element signature="e#56409#56939#0" expanded="false" />
+                <element signature="e#33536#33941#0" expanded="false" />
+                <element signature="e#34823#35211#0" expanded="false" />
+                <element signature="e#35757#36755#0" expanded="false" />
+                <element signature="e#36757#38104#0" expanded="false" />
+                <element signature="e#38106#40323#0" expanded="false" />
+                <element signature="e#40325#43294#0" expanded="false" />
+                <element signature="e#43296#44069#0" expanded="false" />
+                <element signature="e#44071#44322#0" expanded="false" />
+                <element signature="e#44324#44939#0" expanded="false" />
               </folding>
             </state>
           </provider>
@@ -932,35 +931,36 @@
       <workItem from="1500185776790" duration="25472000" />
       <workItem from="1500219135088" duration="6443000" />
       <workItem from="1500295773715" duration="11000" />
-      <workItem from="1500308026262" duration="3692000" />
+      <workItem from="1500308026262" duration="4103000" />
+      <workItem from="1500397245328" duration="6569000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="550978000" />
+    <option name="totallyTimeSpent" value="557958000" />
   </component>
   <component name="ToolWindowManager">
-    <frame x="65" y="24" width="1301" height="744" extended-state="7" />
+    <frame x="65" y="24" width="1301" height="744" extended-state="6" />
     <editor active="true" />
     <layout>
       <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.24980783" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
       <window_info id="TODO" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="6" side_tool="false" content_ui="tabs" />
-      <window_info id="Messages" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.25560537" sideWeight="0.49730977" order="7" side_tool="false" content_ui="tabs" />
-      <window_info id="CMake" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.1509716" sideWeight="0.49423522" order="7" side_tool="false" content_ui="tabs" />
+      <window_info id="CMake" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.1509716" sideWeight="0.49423522" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Event Log" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.245142" sideWeight="0.50269026" order="7" side_tool="true" content_ui="tabs" />
       <window_info id="Version Control" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
-      <window_info id="Run" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.10164425" sideWeight="0.5" order="2" side_tool="false" content_ui="tabs" />
       <window_info id="Structure" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
       <window_info id="Terminal" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Favorites" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="2" side_tool="true" content_ui="tabs" />
-      <window_info id="Debug" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.29147983" sideWeight="0.49730977" order="3" side_tool="false" content_ui="tabs" />
       <window_info id="Cvs" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="4" side_tool="false" content_ui="tabs" />
+      <window_info id="Messages" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.25560537" sideWeight="0.49730977" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Message" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="0" side_tool="false" content_ui="tabs" />
       <window_info id="Commander" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="0" side_tool="false" content_ui="tabs" />
       <window_info id="Inspection" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="5" side_tool="false" content_ui="tabs" />
+      <window_info id="Run" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.10164425" sideWeight="0.5" order="2" side_tool="false" content_ui="tabs" />
       <window_info id="Hierarchy" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="2" side_tool="false" content_ui="combo" />
       <window_info id="Find" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.23019432" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
       <window_info id="Ant Build" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
+      <window_info id="Debug" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.29147983" sideWeight="0.49730977" order="3" side_tool="false" content_ui="tabs" />
     </layout>
   </component>
   <component name="Vcs.Log.UiProperties">
@@ -994,16 +994,15 @@
           <caret line="21" column="0" selection-start-line="21" selection-start-column="0" selection-end-line="21" selection-end-column="0" />
           <folding>
             <element signature="e#20970#24987#0" expanded="false" />
-            <element signature="e#33435#33840#0" expanded="false" />
-            <element signature="e#34722#35110#0" expanded="false" />
-            <element signature="e#35656#36654#0" expanded="false" />
-            <element signature="e#36656#38003#0" expanded="false" />
-            <element signature="e#38005#40222#0" expanded="false" />
-            <element signature="e#40224#43193#0" expanded="false" />
-            <element signature="e#43195#43968#0" expanded="false" />
-            <element signature="e#43970#44221#0" expanded="false" />
-            <element signature="e#44223#44838#0" expanded="false" />
-            <element signature="e#56409#56939#0" expanded="false" />
+            <element signature="e#33536#33941#0" expanded="false" />
+            <element signature="e#34823#35211#0" expanded="false" />
+            <element signature="e#35757#36755#0" expanded="false" />
+            <element signature="e#36757#38104#0" expanded="false" />
+            <element signature="e#38106#40323#0" expanded="false" />
+            <element signature="e#40325#43294#0" expanded="false" />
+            <element signature="e#43296#44069#0" expanded="false" />
+            <element signature="e#44071#44322#0" expanded="false" />
+            <element signature="e#44324#44939#0" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -1042,16 +1041,15 @@
           <caret line="0" column="0" selection-start-line="0" selection-start-column="0" selection-end-line="0" selection-end-column="0" />
           <folding>
             <element signature="e#20970#24987#0" expanded="false" />
-            <element signature="e#33435#33840#0" expanded="false" />
-            <element signature="e#34722#35110#0" expanded="false" />
-            <element signature="e#35656#36654#0" expanded="false" />
-            <element signature="e#36656#38003#0" expanded="false" />
-            <element signature="e#38005#40222#0" expanded="false" />
-            <element signature="e#40224#43193#0" expanded="false" />
-            <element signature="e#43195#43968#0" expanded="false" />
-            <element signature="e#43970#44221#0" expanded="false" />
-            <element signature="e#44223#44838#0" expanded="false" />
-            <element signature="e#56409#56939#0" expanded="false" />
+            <element signature="e#33536#33941#0" expanded="false" />
+            <element signature="e#34823#35211#0" expanded="false" />
+            <element signature="e#35757#36755#0" expanded="false" />
+            <element signature="e#36757#38104#0" expanded="false" />
+            <element signature="e#38106#40323#0" expanded="false" />
+            <element signature="e#40325#43294#0" expanded="false" />
+            <element signature="e#43296#44069#0" expanded="false" />
+            <element signature="e#44071#44322#0" expanded="false" />
+            <element signature="e#44324#44939#0" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -1062,16 +1060,15 @@
           <caret line="0" column="0" selection-start-line="0" selection-start-column="0" selection-end-line="0" selection-end-column="0" />
           <folding>
             <element signature="e#20970#24987#0" expanded="false" />
-            <element signature="e#33435#33840#0" expanded="false" />
-            <element signature="e#34722#35110#0" expanded="false" />
-            <element signature="e#35656#36654#0" expanded="false" />
-            <element signature="e#36656#38003#0" expanded="false" />
-            <element signature="e#38005#40222#0" expanded="false" />
-            <element signature="e#40224#43193#0" expanded="false" />
-            <element signature="e#43195#43968#0" expanded="false" />
-            <element signature="e#43970#44221#0" expanded="false" />
-            <element signature="e#44223#44838#0" expanded="false" />
-            <element signature="e#56409#56939#0" expanded="false" />
+            <element signature="e#33536#33941#0" expanded="false" />
+            <element signature="e#34823#35211#0" expanded="false" />
+            <element signature="e#35757#36755#0" expanded="false" />
+            <element signature="e#36757#38104#0" expanded="false" />
+            <element signature="e#38106#40323#0" expanded="false" />
+            <element signature="e#40325#43294#0" expanded="false" />
+            <element signature="e#43296#44069#0" expanded="false" />
+            <element signature="e#44071#44322#0" expanded="false" />
+            <element signature="e#44324#44939#0" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -1124,16 +1121,15 @@
           <caret line="146" column="0" selection-start-line="146" selection-start-column="0" selection-end-line="146" selection-end-column="0" />
           <folding>
             <element signature="e#20970#24987#0" expanded="false" />
-            <element signature="e#33435#33840#0" expanded="false" />
-            <element signature="e#34722#35110#0" expanded="false" />
-            <element signature="e#35656#36654#0" expanded="false" />
-            <element signature="e#36656#38003#0" expanded="false" />
-            <element signature="e#38005#40222#0" expanded="false" />
-            <element signature="e#40224#43193#0" expanded="false" />
-            <element signature="e#43195#43968#0" expanded="false" />
-            <element signature="e#43970#44221#0" expanded="false" />
-            <element signature="e#44223#44838#0" expanded="false" />
-            <element signature="e#56409#56939#0" expanded="false" />
+            <element signature="e#33536#33941#0" expanded="false" />
+            <element signature="e#34823#35211#0" expanded="false" />
+            <element signature="e#35757#36755#0" expanded="false" />
+            <element signature="e#36757#38104#0" expanded="false" />
+            <element signature="e#38106#40323#0" expanded="false" />
+            <element signature="e#40325#43294#0" expanded="false" />
+            <element signature="e#43296#44069#0" expanded="false" />
+            <element signature="e#44071#44322#0" expanded="false" />
+            <element signature="e#44324#44939#0" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -1383,8 +1379,8 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/include/controlled_fall_mod.h">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="156">
-          <caret line="124" column="13" selection-start-line="124" selection-start-column="13" selection-end-line="124" selection-end-column="13" />
+        <state relative-caret-position="378">
+          <caret line="84" column="33" selection-start-line="84" selection-start-column="33" selection-end-line="84" selection-end-column="33" />
           <folding>
             <element signature="e#63#82#0" expanded="true" />
           </folding>
@@ -1393,20 +1389,19 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/src/controlled_fall_mod.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="163">
-          <caret line="1609" column="24" selection-start-line="1609" selection-start-column="24" selection-end-line="1609" selection-end-column="24" />
+        <state relative-caret-position="1007">
+          <caret line="1351" column="4" selection-start-line="1351" selection-start-column="4" selection-end-line="1351" selection-end-column="4" />
           <folding>
             <element signature="e#20970#24987#0" expanded="false" />
-            <element signature="e#33435#33840#0" expanded="false" />
-            <element signature="e#34722#35110#0" expanded="false" />
-            <element signature="e#35656#36654#0" expanded="false" />
-            <element signature="e#36656#38003#0" expanded="false" />
-            <element signature="e#38005#40222#0" expanded="false" />
-            <element signature="e#40224#43193#0" expanded="false" />
-            <element signature="e#43195#43968#0" expanded="false" />
-            <element signature="e#43970#44221#0" expanded="false" />
-            <element signature="e#44223#44838#0" expanded="false" />
-            <element signature="e#56409#56939#0" expanded="false" />
+            <element signature="e#33536#33941#0" expanded="false" />
+            <element signature="e#34823#35211#0" expanded="false" />
+            <element signature="e#35757#36755#0" expanded="false" />
+            <element signature="e#36757#38104#0" expanded="false" />
+            <element signature="e#38106#40323#0" expanded="false" />
+            <element signature="e#40325#43294#0" expanded="false" />
+            <element signature="e#43296#44069#0" expanded="false" />
+            <element signature="e#44071#44322#0" expanded="false" />
+            <element signature="e#44324#44939#0" expanded="false" />
           </folding>
         </state>
       </provider>

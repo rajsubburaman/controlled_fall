@@ -852,9 +852,12 @@ void controlled_fall_mod::control_impEff(VectorXd &qd_impEff)
     e = 0.2;
 
     Matrix3d Roty;
-    Roty << cos(Q_sense(4)), 0, sin(Q_sense(4)),
+    /*Roty << cos(std::abs(Q_sense(4))), 0, sin(std::abs(Q_sense(4))),
             0, 1, 0,
-            -sin(Q_sense(4)), 0, cos(Q_sense(4));
+            -sin(std::abs(Q_sense(4))), 0, cos(std::abs(Q_sense(4)));*/
+    Roty << 1,0,0,
+            0,1,0,
+            0,0,1;
 
 
     Jeff_gF = MatrixXd::Zero(3*n_endEff,rob_mod.dof_count);
@@ -1326,8 +1329,13 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
             ((std::abs(qd_inst(3))>=0.15)&&(std::abs(q_inst(3))>=0.1)&&(resCF!=0)))
         resCF = 1;*/
 
-    if((res_LHforce >=1500)||(res_RHforce >=1500))
+    std_srvs::Empty srv;
+    if((res_LHforce >=750)||(res_RHforce >=750))
+    {
         resCF = 0;
+        //pause_Sim.call(srv);
+    }
+
 
     // Initial Conditions
     q_update = VectorXd::Zero(rob_mod.dof_count);
@@ -1341,9 +1349,9 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     cg_upd(2) = cg_inst(2)*sin(M_PI-x_inst(1));
     if(act_eshaping!=1)
     ctrl_u = 0;
-    //cg_vel(2) = ctrl_u;
-    cg_vel(2) = ctrl_u*cos(x_inst(1));
-    cg_vel(0) = ctrl_u*sin(x_inst(1));
+    cg_vel(2) = ctrl_u;
+    //cg_vel(2) = ctrl_u*cos(x_inst(1));
+    //cg_vel(0) = ctrl_u*sin(x_inst(1));
 
 
     //End-Effector control
@@ -1607,7 +1615,7 @@ void controlled_fall_mod::endEff_desPos(const Vector3d &waist_cur, const Vector3
 
     Vector3d rel_effpos(0.0,0.0,0.0), rel_effvel(0.0,0.0,0.0);
 
-   Vector3d effPos_max(2*len_upperArm,0.35,(len_torso));
+   Vector3d effPos_max(2*len_upperArm,0.35,(len_torso+len_lowerArm));
    std::cout<<"PITCH: "<<Q_sense(4)<<std::endl;
    std::cout<<"waist cur: "<<waist_cur.transpose()<<std::endl;
    Matrix3d Roty;
