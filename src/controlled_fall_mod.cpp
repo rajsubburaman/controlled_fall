@@ -777,6 +777,8 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
     _pi_Jeff = pi_J_eff;
     _Jeff = J_eff;
 
+    des_endEff_vel = des_endEff_vel*((-1.2*current_time)/(-1.2-current_time+1));
+
     if((resCF==1)&&(act_effctrl==1))
     {
         qd_endEff = pi_J_eff*((des_endEff_vel*Keff) + ((Kgain.topRows((3+nOrt)*n_endEff))*eff_pose_err) + ((Dgain.topRows((3+nOrt)*n_endEff))*eff_vel_err));
@@ -910,8 +912,10 @@ void controlled_fall_mod::control_impEff(VectorXd &qd_impEff)
     std::cout<<"impact force: "<<impF<<std::endl;
     grad_impF(impF,eff_vel,e,normV,g_impF);
 
+    double tempK = Kellip;
+    tempK = tempK*((-1.2*current_time)/(-1.2-current_time+1));
     if((resCF==1)&&(act_impellip==1))
-    qd_impEff = g_impF*Kellip;
+    qd_impEff = g_impF*tempK;
 
     std::cout<<"Norm vector: "<<nVec.transpose()<<std::endl;
     std::cout<<"Norm vector (rotated): "<<Roty*nVec<<std::endl;
@@ -1333,6 +1337,13 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     if((res_LHforce >=750)||(res_RHforce >=750))
     {
         resCF = 0;
+        double temp = 0;
+
+        /*Keff = 0.01*Keff;
+        Kellip = 0.01*Kellip;
+        Kp = 0.01*Kp;
+        Kd = 0.01*Kd;
+        ctrl_u  = 0.1*ctrl_u;*/
         //pause_Sim.call(srv);
     }
 
@@ -1353,7 +1364,6 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     //cg_vel(2) = ctrl_u*cos(x_inst(1));
     //cg_vel(0) = ctrl_u*sin(x_inst(1));
 
-
     //End-Effector control
     std::cout<<"resCF: "<<resCF<<std::endl;
 
@@ -1367,8 +1377,6 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
         endEff_cData.clear();
         for(unsigned int i=0;i<n_endEff;i++)
         {
-
-
                 endEff_cData.push_back(endEff());
                 if(i==0)
                 {
@@ -1615,7 +1623,7 @@ void controlled_fall_mod::endEff_desPos(const Vector3d &waist_cur, const Vector3
 
     Vector3d rel_effpos(0.0,0.0,0.0), rel_effvel(0.0,0.0,0.0);
 
-   Vector3d effPos_max(2*len_upperArm,0.35,(len_torso+len_lowerArm));
+   Vector3d effPos_max(2*len_upperArm,0.35,1.5*(len_torso+len_lowerArm));
    std::cout<<"PITCH: "<<Q_sense(4)<<std::endl;
    std::cout<<"waist cur: "<<waist_cur.transpose()<<std::endl;
    Matrix3d Roty;
