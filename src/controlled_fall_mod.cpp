@@ -182,7 +182,8 @@ void controlled_fall_mod::init_Pubs() {
     cg_velZ = n.advertise<std_msgs::Float64>("bigman/cg_velZ",1);
     l_sole_accZ = n.advertise<std_msgs::Float64>("bigman/l_sole_accZ",1);
 
-    pub_energy = n.advertise<controlled_fall::energyState>("bigman/energy",1);
+    //pub_energy = n.advertise<controlled_fall::energyState>("bigman/energy",1);
+    pub_energy = n.advertise<custom_msg::energyCState>("bigman/energy",1);
 }
 // ROS Service initialization
 void controlled_fall_mod::init_Srvs()
@@ -432,7 +433,7 @@ void controlled_fall_mod::Extract_data()
     tfScalar r,p,y;
     tf::Matrix3x3(tfQt).getRPY(r,p,y,1);
     _Eul[0] = -r; _Eul[1] = -p; _Eul[2] = y;
-
+    std::cout<<"IMU orientation: "<<_Eul.transpose()<<std::endl;
     // Computation of Qdd
     Qdd_sense = (Qd_sense-Qd_prev)/dt;
 
@@ -1334,10 +1335,12 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
         resCF = 1;*/
 
     std_srvs::Empty srv;
-    if((res_LHforce >=750)||(res_RHforce >=750))
+    if((res_LHforce >=1500)||(res_RHforce >=1500))
     {
         resCF = 0;
+        //act_eshaping = 0;
         double temp = 0;
+        //ctrl_u = 0;
 
         /*Keff = 0.01*Keff;
         Kellip = 0.01*Kellip;
@@ -1466,7 +1469,7 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     //qd_endEff = temp_pJeff*temp_vel*Keff;
     qd_endEff = Na*qd_endEff;
 
-    qd_impEllip = Nab*qd_impEllip;
+    qd_impEllip = Na*qd_impEllip;
     std::cout<<"Impact ellipsoid qd after projection: "<<std::endl;
     std::cout<<qd_impEllip.transpose()<<std::endl;
 
@@ -1478,7 +1481,7 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     Smat.block(0,6,rob_mod.dof_count-6,rob_mod.dof_count-6) = Iden1;
 
     ref_vel = VectorXd::Zero(Ja.rows());
-    ref_vel.tail(3) = cg_vel;
+    ref_vel(ref_vel.size()-1) = cg_vel(2);
     std::cout<<"ref_vel: "<<ref_vel.transpose()<<std::endl;
     qd_ref = Smat*((robot1->Get_pseudoInverse(Ja)*ref_vel)+(qd_endEff + qd_impEllip));
 
@@ -1492,6 +1495,9 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
             qd_ref(indVec[i]) = abs(qd_ref(indVec[i]))*signVal(qd_ref(indVec[i]));
         }
     }
+    /*qd_ref(12) = qd_ref(12)*0.75;
+    qd_ref(13) = qd_ref(13)*0.75;
+    qd_ref(14) = qd_ref(14)*0.75;*/
     std::cout<<"qd_ref: "<<std::endl;
     std::cout<<qd_ref.transpose()<<std::endl;
     qd_update.tail(rob_mod.dof_count-6) = qd_ref;
@@ -1623,7 +1629,9 @@ void controlled_fall_mod::endEff_desPos(const Vector3d &waist_cur, const Vector3
 
     Vector3d rel_effpos(0.0,0.0,0.0), rel_effvel(0.0,0.0,0.0);
 
-   Vector3d effPos_max(2*len_upperArm,0.35,1.5*(len_torso+len_lowerArm));
+   //Vector3d effPos_max(2*len_upperArm,0.35,1.5*(len_torso+len_lowerArm));
+   //Vector3d effPos_max(1.5,0.35,0.25);
+   Vector3d effPos_max(0.75,0.35,0.5);
    std::cout<<"PITCH: "<<Q_sense(4)<<std::endl;
    std::cout<<"waist cur: "<<waist_cur.transpose()<<std::endl;
    Matrix3d Roty;

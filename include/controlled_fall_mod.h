@@ -124,7 +124,8 @@ private:
     double len_torso, len_upperArm, len_lowerArm;
     Vector3d nVec, eff_des_vel, vel_limit;
 
-    controlled_fall::energyState energyData;
+    //controlled_fall::energyState energyData;
+    custom_msg::energyCState energyData;
 
     std::vector<endEff> endEff_cData;
 

@@ -129,6 +129,7 @@ std::vector<unsigned int> Robot_Model::Extract_indices(const VectorXd &Ang_vec, 
 void Robot_Model::Get_COG_Jacobian(const VectorXd &q0, MatrixXd &_G)
 {
     VectorXd qd0 = VectorXd::Zero(q0.size());
+    VectorXd tempV = VectorXd::Zero(q0.size());
     UpdateKinematicsCustom(Robot1,&q0,&qd0,NULL);
     unsigned int nBody = Robot1.mBodies.size();
     _G = MatrixXd::Zero(3,Robot1.dof_count);
@@ -172,9 +173,9 @@ void Robot_Model::Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, c
     UpdateKinematicsCustom(Robot1,&q0,&qd0,NULL);
 
     unsigned int nID = fbody_id.size();
-    MatrixXd temp_pGF = MatrixXd::Zero(6*(nID-1)+Ort_ind.size()+3,Robot1.dof_count);
+    MatrixXd temp_pGF = MatrixXd::Zero(6*(nID-1)+Ort_ind.size()+2,Robot1.dof_count);
     MatrixXd tempG = MatrixXd::Zero(6,Robot1.dof_count);
-    _Jc = MatrixXd::Zero(6*(nID-1)+Ort_ind.size()+3,Robot1.dof_count);
+    _Jc = MatrixXd::Zero(6*(nID-1)+Ort_ind.size()+2,Robot1.dof_count);
 
     for(unsigned int i=0;i<nID;i++)
     {
@@ -205,7 +206,7 @@ void Robot_Model::Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, c
 
     tempG = MatrixXd::Zero(3,Robot1.dof_count);
     Get_COG_Jacobian(q0,tempG);
-    temp_pGF.block(6*(nID-1)+Ort_ind.size(),0,3,Robot1.dof_count) = tempG;
+    temp_pGF.block(6*(nID-1)+Ort_ind.size(),0,2,Robot1.dof_count) = tempG.block(1,0,2,Robot1.dof_count);
     _Jc = temp_pGF;
     _pGF = pseudoInverse(temp_pGF);
 }
