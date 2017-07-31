@@ -125,7 +125,7 @@ void controlled_fall_mod::init_Param()
     len_torso = 0.657; len_upperArm = 0.338; len_lowerArm = 0.434;
     homing_pose = false;
     cntrlF_pose = false;
-
+    Ort_dt.setZero();
     j_Llimit = VectorXd::Zero(rob_mod.dof_count);
     j_Ulimit = VectorXd::Zero(rob_mod.dof_count);
     robot1->GetLimits("/home/rajesh/catkin_ws/src/controlled_fall/config/Walkman_Jlimits.txt",j_Llimit,j_Ulimit);
@@ -301,7 +301,7 @@ void controlled_fall_mod::UpdateSim_timestep()
     std::cout<<"time step: "<<dt<<std::endl;
 }
 
-double controlled_fall_mod::signVal(double &val)
+double controlled_fall_mod::signVal(const double &val)
 {
     if(val>0)
         return (1.0);
@@ -377,10 +377,11 @@ void controlled_fall_mod::Extract_data()
         Qd_sense[3] = BOdata.angular.x; Qd_sense[4] = BOdata.angular.y; Qd_sense[5] = BOdata.angular.z;
 
         std::cout<<"Q values: "<<Q_sense.transpose()<<std::endl;
-        //std::cout<<"Qd values: "<<Qd_sense.transpose()<<std::endl;
+        std::cout<<"Qd values: "<<Qd_sense.transpose()<<std::endl;
         robot1->Get_COG(Q_sense,Qd_sense,rob_mass,robCOM);
         std::cout<<"Robot COM: "<<robCOM.transpose()<<std::endl;
-
+        std::cout<<"Orientation rate (diff): "<<(Ort_dt(0)-Q_sense[3])/dt<<" "<<(Ort_dt(1)-Q_sense[4])/dt<<" "<<(Ort_dt(2)-Q_sense[5])/dt<<std::endl;
+        Ort_dt = Q_sense.segment(3,3);
         robot1->Get_COG_Velocity(Q_sense,Qd_sense,CoG_vel);
 
         CoG_Acc.setZero(3);
@@ -434,6 +435,8 @@ void controlled_fall_mod::Extract_data()
     tf::Matrix3x3(tfQt).getRPY(r,p,y,1);
     _Eul[0] = -r; _Eul[1] = -p; _Eul[2] = y;
     std::cout<<"IMU orientation: "<<_Eul.transpose()<<std::endl;
+    std::cout<<"IMU angular velocity: "<<_IMU_angVel.transpose()<<std::endl;
+
     // Computation of Qdd
     Qdd_sense = (Qd_sense-Qd_prev)/dt;
 
@@ -1326,8 +1329,12 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     Vector3d cg_vel (0.0,0.0,0.0);
     VectorXd ref_vel, end_Eff_refVel;
 
+    /*if(std::abs(qd_inst(4))>=2.75)
+        x_inst(0) = signVal(qd_inst(4))*2.75;
+    else*/
+        x_inst(0) = qd_inst(4);
 
-    x_inst(0) = qd_inst(4); x_inst(1) = q_inst(4); x_inst(2) = cg_inst(2);
+    x_inst(1) = q_inst(4); x_inst(2) = cg_inst(2);
 
     // To be used for bypassing the fall prediction module
     /*if(((std::abs(qd_inst(4))>=0.15)&&(std::abs(q_inst(4))>=0.1)&&(resCF!=0))||
@@ -1359,6 +1366,14 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     TIP_dynamics(x_inst,ctrl_u,xd_inst,rd);
     x_inst = x_inst + xd_inst*dt;
 
+    if((resCF==1)&&(ctrl_u>0.01))
+    {
+        //pause_Sim.call(srv);
+        if(std::abs(x_inst(1))<=1.1)
+        ctrl_u = -1*ctrl_u;
+    }
+
+
     cg_upd(0) = cg_inst(2)*cos(M_PI-x_inst(1));
     cg_upd(2) = cg_inst(2)*sin(M_PI-x_inst(1));
     if(act_eshaping!=1)
@@ -1366,7 +1381,7 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     cg_vel(2) = ctrl_u;
     //cg_vel(2) = ctrl_u*cos(x_inst(1));
     //cg_vel(0) = ctrl_u*sin(x_inst(1));
-
+    std::cout<<"CG updated: "<<cg_upd.transpose()<<std::endl;
     //End-Effector control
     std::cout<<"resCF: "<<resCF<<std::endl;
 
@@ -1515,10 +1530,10 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     Vector3d relPos(0.0,0.0,0.0);
     Vector3d lsole_acc(0.0,0.0,0.0);
     robot1->Get_COG_Velocity(q_inst,qd_inst,robCoG_vel);
-    std::cout<<"RBDL CoG velocity: "<<robCoG_vel.transpose()<<std::endl;
+    //std::cout<<"RBDL CoG velocity: "<<robCoG_vel.transpose()<<std::endl;
     lsole_acc = CalcPointAcceleration(rob_mod,q_inst,qd_inst,Qdd_sense,rob_mod.GetBodyId("l_sole"),
                                       relPos,false);
-    std::cout<<"l_sole acceleration: "<<lsole_acc.transpose()<<std::endl;
+    //std::cout<<"l_sole acceleration: "<<lsole_acc.transpose()<<std::endl;
     std_msgs::Float64 msg;
     msg.data = robCoG_vel(2);
     cg_velZ.publish(msg);
@@ -1581,9 +1596,11 @@ void controlled_fall_mod::control_input(const Vector3d &x_inst, const double &ma
     A = 2*mass_pend*r*x_inst(0)*g*sin(M_PI-x_inst(1));
 
     B = mass_pend*r*pow(x_inst(0),2.0) + mass_pend*g*cos(M_PI-x_inst(1));
+    std::cout<<"A: "<<A<<std::endl;
+    std::cout<<"B: "<<B<<std::endl;
     K = 0.05;
     E_tilda = (0.5*mass_pend*pow(x_inst(2),2.0)*pow(x_inst(0),2.0) + (0.5*mass_pend*pow(rd,2.0)) - (mass_pend*g*x_inst(2)*cos(M_PI-x_inst(1))));
-
+    std::cout<<"Etilda: "<<E_tilda<<std::endl;
     if((resCF!=1))
     {
         ctrl_u = 0;
@@ -1596,23 +1613,28 @@ void controlled_fall_mod::control_input(const Vector3d &x_inst, const double &ma
         current_time = ros::Time::now().toSec() - ini_time;
 
         ctrl_u = ((K * B * E_tilda) + (A / B));
+        std::cout<<"control input velocity (computed): "<<ctrl_u<<std::endl;
         if (abs(ctrl_u) > umax)
             ctrl_u = signVal(ctrl_u) * umax;
-        acc_u = (ctrl_u-u_dt)/dt;
-        if(abs(acc_u)>9)
-            ctrl_u = u_dt + acc_u*dt;
+        //acc_u = (ctrl_u-u_dt)/dt;
+        //if(abs(acc_u)>9)
+        //    ctrl_u = u_dt + acc_u*dt;
+
+
         std::cout<<"control input velocity: "<<ctrl_u<<std::endl;
         std::cout<<"control input acceleration:"<<acc_u<<std::endl;
         std::cout<<"ini_time: "<<ini_time<<std::endl;
         std::cout<<"current_time: "<<current_time<<std::endl;
-        u_dt = ctrl_u;
+
 
         comp_input(0) = ctrl_u;
-
         ctrl_u = ctrl_u*((-1.2*current_time)/(-1.2-current_time+1));
         std::cout<<"control input velocity: "<<ctrl_u<<std::endl;
+
         comp_input(1) = ctrl_u;
+        u_dt = ctrl_u;
     }
+
     if((resCF==1)&&(abs(x_inst(1))>1.3))
         ctrl_u = 0;
 

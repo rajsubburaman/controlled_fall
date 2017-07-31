@@ -113,7 +113,7 @@ private:
 
     VectorXd Q, Qd, Qdd, Q_comp, Q_ini, Q_cur, delta_q, Ref_pose, Ref_hpose, pRef_pose;
     VectorXd Q_sense, Qd_sense, Qdd_sense, Qd_prev, IMU_sense, j_Ulimit, j_Llimit;
-    Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc, Lh_des;
+    Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc, Lh_des, Ort_dt;
     Matrix3d Lh_ort_des;
 
     std::vector<Vector3d> pend_rdat;
@@ -185,7 +185,7 @@ public:
 
     void UpdateSim_timestep();
 
-    double signVal(double &val);
+    double signVal(const double &val);
 
     void compute_fTime(VectorXd &q_desired, VectorXd &q_initial);
 
