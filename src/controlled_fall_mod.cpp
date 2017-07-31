@@ -1342,7 +1342,7 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
         resCF = 1;*/
 
     std_srvs::Empty srv;
-    if((res_LHforce >=1500)||(res_RHforce >=1500))
+    if((res_LHforce >=2500)||(res_RHforce >=2500))
     {
         resCF = 0;
         //act_eshaping = 0;
@@ -1652,8 +1652,8 @@ void controlled_fall_mod::endEff_desPos(const Vector3d &waist_cur, const Vector3
     Vector3d rel_effpos(0.0,0.0,0.0), rel_effvel(0.0,0.0,0.0);
 
    //Vector3d effPos_max(2*len_upperArm,0.35,1.5*(len_torso+len_lowerArm));
-   //Vector3d effPos_max(1.5,0.35,0.25);
-   Vector3d effPos_max(0.75,0.35,0.5);
+   //Vector3d effPos_max(-1.0,0.35,0.5);
+   Vector3d effPos_max(-0.75,0.35,0.25);
    std::cout<<"PITCH: "<<Q_sense(4)<<std::endl;
    std::cout<<"waist cur: "<<waist_cur.transpose()<<std::endl;
    Matrix3d Roty;

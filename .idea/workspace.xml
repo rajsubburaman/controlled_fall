@@ -88,7 +88,7 @@
   <component name="ChangeListManager">
     <list default="true" id="3d98974f-5570-4b22-8a12-f3d7923d7686" name="Default" comment="">
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/.idea/workspace.xml" afterPath="$PROJECT_DIR$/.idea/workspace.xml" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/controlled_fall_mod.h" afterPath="$PROJECT_DIR$/include/controlled_fall_mod.h" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/config/cfall_param.txt" afterPath="$PROJECT_DIR$/config/cfall_param.txt" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/controlled_fall_mod.cpp" afterPath="$PROJECT_DIR$/src/controlled_fall_mod.cpp" />
     </list>
     <ignored path="controlled_fall.iws" />
@@ -154,8 +154,8 @@
       <file leaf-file-name="controlled_fall_mod.cpp" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/src/controlled_fall_mod.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="289">
-              <caret line="1333" column="10" selection-start-line="1333" selection-start-column="10" selection-end-line="1333" selection-end-column="10" />
+            <state relative-caret-position="361">
+              <caret line="1655" column="37" selection-start-line="1655" selection-start-column="37" selection-end-line="1655" selection-end-column="37" />
               <folding>
                 <element signature="e#0#32#0" expanded="true" />
                 <element signature="e#21402#25419#0" expanded="false" />
@@ -826,15 +826,15 @@
       <workItem from="1501086974645" duration="594000" />
       <workItem from="1501136732396" duration="14110000" />
       <workItem from="1501431260806" duration="5509000" />
-      <workItem from="1501480612817" duration="13023000" />
+      <workItem from="1501480612817" duration="18201000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="632261000" />
+    <option name="totallyTimeSpent" value="637439000" />
   </component>
   <component name="ToolWindowManager">
-    <frame x="65" y="24" width="1301" height="744" extended-state="6" />
+    <frame x="65" y="24" width="1301" height="744" extended-state="7" />
     <editor active="true" />
     <layout>
       <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.24980783" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
@@ -1245,8 +1245,8 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/src/controlled_fall_mod.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="289">
-          <caret line="1333" column="10" selection-start-line="1333" selection-start-column="10" selection-end-line="1333" selection-end-column="10" />
+        <state relative-caret-position="361">
+          <caret line="1655" column="37" selection-start-line="1655" selection-start-column="37" selection-end-line="1655" selection-end-column="37" />
           <folding>
             <element signature="e#0#32#0" expanded="true" />
             <element signature="e#21402#25419#0" expanded="false" />
