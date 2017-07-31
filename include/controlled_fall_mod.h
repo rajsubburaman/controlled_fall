@@ -225,7 +225,7 @@ public:
     void control_input(const Vector3d &x_inst, const double &mass_pend, const double &rd,
                        const double &umax, double &ctrl_u);
 
-    void endEff_desPos(const Vector3d &waist_cur, const Vector3d &endEff_cur,
+    void endEff_desPos(const Vector3d &waist_cur, const Vector3d &endEff_cur, const std::string &eff_name,
                        Vector3d &endEff_tgt, Vector3d &vel_cmd);
 };
 #endif
