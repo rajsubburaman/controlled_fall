@@ -112,9 +112,9 @@ private:
     std::map<std::string, double> jnt_vels;
 
     VectorXd Q, Qd, Qdd, Q_comp, Q_ini, Q_cur, delta_q, Ref_pose, Ref_hpose, pRef_pose;
-    VectorXd Q_sense, Qd_sense, Qdd_sense, Qd_prev, IMU_sense, j_Ulimit, j_Llimit;
+    VectorXd Q_sense, Qd_sense, Qdd_sense, Qd_prev, IMU_sense, j_Ulimit, j_Llimit, Q_quat;
     Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc, Lh_des, Ort_dt;
-    Matrix3d Lh_ort_des;
+    Matrix3d Lh_ort_des, Base_Ort_Mat;
 
     std::vector<Vector3d> pend_rdat;
     VectorXd pend_state;

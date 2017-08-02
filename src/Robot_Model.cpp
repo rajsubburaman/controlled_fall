@@ -270,18 +270,44 @@ void Robot_Model::Get_COG(const VectorXd &q0, const VectorXd &qd0, double &_tot_
 
 void Robot_Model::Quat_Eul(const Vector4d &Quat, Vector3d &Eul)
 {
+    double heading, attitude, bank;
+
     double x = Quat[0];
     double y = Quat[1];
     double z = Quat[2];
     double w = Quat[3];
 
-    Eul[2] = atan2(2.0 * (y * z + w * x), w * w - x * x - y * y + z * z);
-    Eul[1] = asin(-2.0 * (x * z - w * y));
-    Eul[0] = atan2(2.0 * (x * y + w * z), w * w + x * x - y * y - z * z);
+    double sqx = std::pow(x,2.0);
+    double sqy = std::pow(y,2.0);
+    double sqz = std::pow(z,2.0);
+    double sqw = std::pow(w,2.0);
 
-    Eul[0] = (Eul[0] * (180 / M_PI));
-    Eul[1] = (Eul[1] * (180 / M_PI))*-1;
-    Eul[2] = Eul[2] * (180 / M_PI);
+    double unitN = Quat.norm();
+    double test =  (x*y)+(z*w);
+
+    if(test > 0.499*unitN)
+    {
+        heading = 2 * atan2(x,w);
+        attitude = M_PI/2;
+        bank = 0;
+        Eul << bank,heading,attitude;
+        return;
+    }
+
+    if(test < -0.499*unitN)
+    {
+        heading = -2 * atan2(x,w);
+        attitude = -M_PI/2;
+        bank = 0;
+        Eul << bank,heading,attitude;
+        return;
+    }
+
+    heading = atan2((2*y*w)-(2*x*z) , sqx - sqy - sqz + sqw);
+    attitude = asin(2*test/unitN);
+    bank = atan2((2*x*w)-(2*y*z) , -sqx + sqy - sqz + sqw);
+
+    Eul << bank,heading,attitude;
 }
 
 void Robot_Model::Get_COG_Velocity(const VectorXd &q0, const VectorXd &qd0, Vector3d &_cogVel)
