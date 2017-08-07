@@ -96,7 +96,7 @@ void controlled_fall_mod::init_Param()
             0.05, 0.0, -0.50, 1.0, -0.45, -0.05,
             0.0, 0.1, 0.0, 0.5, 0.25, 0.0,
             -1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, -0.25, 0.0, -1.0,
-            0.0, 0.0, 0.0;
+            0.25, 0.0, 0.0;
     Ref_hpose = VectorXd::Zero(rob_mod.dof_count-6);
     Ref_hpose << -0.038, -0.002, -0.30, 0.579, -0.279, 0.039,
             0.038, 0.002, -0.30, 0.579, -0.279, -0.039,
@@ -369,6 +369,7 @@ void controlled_fall_mod::Extract_data()
         tfScalar r,p,y;
         tf::Matrix3x3 tfMat;
         tfMat = tf::Matrix3x3(tfQt);
+
         //tf::Matrix3x3(tfQt).getRPY(r,p,y,1);
 
         // Base orientation matrix
@@ -639,6 +640,7 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
     {
         Lh_des = Lh_cur;
         Lh_des(0) = Lh_cur(0) + 0.25;
+        Lh_des(2) = Lh_cur(2) + 0.35;
         Lh_ort_des = Lh_ort_cur;
 
 
@@ -646,7 +648,7 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
         tfOrt_des.setRPY(-0.7854,-1.5704,0);
 
         tfOrt_int.setIdentity();
-        tfOrt_int.setRPY(-0.7854,0.0,0.0);
+        tfOrt_int.setRPY(0.0,0.0,0.7854);
 
         std::vector<tf::Vector3> tempCol;
 
@@ -663,7 +665,8 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
         //std::cout<<"Intermediate rotation: "<<std::endl;
         //std::cout<<Lh_ort_int<<std::endl;
 
-        Lh_ort_des = Lh_ort_int*Lh_ort_cur;
+        //Lh_ort_des = Lh_ort_int*Lh_ort_cur;
+        Lh_ort_des = endEff_cData[0].ort_ref;
         tempCol.clear();
     }
 
@@ -712,11 +715,12 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
 
     std::cout<<"Computed qd: "<<std::endl;
     std::cout<<qd_endEff.transpose()<<std::endl;*/
+
     start_block("END EFFECTOR CONTROL");
     std::cout<<"Activate end-effector control: "<<act_effctrl<<std::endl;
     unsigned int nOrt = endEff_cData[0].Ort_ind_ctrl.size();
     std::cout<<endEff_cData.size()<<std::endl;
-    MatrixXd J_eff, pi_J_eff, tempJ;
+    MatrixXd J_eff, pi_J_eff, tempJ, tempJ_B;
     Matrix3d tempM3, eff_Ort_cur;
     Vector3d body_loc_pos(0.0,0.0,0.0), eff_ort_err, eff_pos_cur;
     VectorXd eff_pose_err, eff_vel_cur, eff_vel_ref, eff_vel_err, tempP, tempV;
@@ -777,6 +781,9 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
 
         tempJ = MatrixXd::Zero(6,rob_mod.dof_count);
         CalcPointJacobian6D(rob_mod,Q_sense,endEff_cData[j].body_ID,body_loc_pos,tempJ,true);
+        tempJ_B = MatrixXd::Zero(6,rob_mod.dof_count);
+        CalcBodySpatialJacobian(rob_mod,Q_sense,endEff_cData[j].body_ID,tempJ_B,true);
+        tempJ.topRows(3) = tempJ_B.topRows(3);
         if(nOrt==3)
         {
           tempP = VectorXd::Zero(6);
@@ -1433,6 +1440,10 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     Vector3d rpy;
     Matrix3d eff_curOrt;
 
+    VectorXd _qd_Ort = VectorXd::Zero(rob_mod.dof_count);
+
+
+
     if(resCF==2)
     {
         endEff_cData.clear();
@@ -1444,21 +1455,23 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
                 {
                     endEff_cData[i].lnk_name = "RSoftHand";
                     endEff_cData[i].body_ID = rob_mod.GetBodyId("RSoftHand");
-                    _Ort_seq<<1.0,0.0,0.0;
-                    //_Ort_seq<<0.0,1.0,0.0;
+                    //_Ort_seq<<1.0,0.0,0.0;
+                    _Ort_seq<<1.0,1.0,1.0;
                 }
                 else
                 {
                     endEff_cData[i].lnk_name = "RSoftHand";
                     endEff_cData[i].body_ID = rob_mod.GetBodyId("RSoftHand");
-                    _Ort_seq<<0.0,0.0,1.0;
+                    //_Ort_seq<<0.0,0.0,1.0;
+                    _Ort_seq<<1.0,1.0,1.0;
                 }
 
                 eff_curOrt.setZero();
 
                 eff_curOrt = CalcBodyWorldOrientation(rob_mod,q_inst,endEff_cData[i].body_ID,true).transpose();
                 rpy<<0.0,0.0,0.0;
-                endEff_cData[i].ort_ref = robot1->Get_des_Orientation(eff_curOrt,rpy);
+                //endEff_cData[i].ort_ref = robot1->Get_des_Orientation(eff_curOrt,rpy);
+                endEff_OrtCtrl();
                 std::cout<<"Orientation reference: "<<endEff_cData[i].ort_ref<<std::endl;
                 sel_Ort(endEff_cData[i].Ort_ind_ctrl,_Ort_seq);
                 nOrt = endEff_cData[i].Ort_ind_ctrl.size();
@@ -1507,7 +1520,6 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
 
     // Desired end-effector position control
     control_endEff(Jeff,pJeff,end_Eff_refVel,qd_endEff);
-
     // Impact Manipulability
     control_impEff(qd_impEllip);
 
@@ -1693,8 +1705,9 @@ void controlled_fall_mod::endEff_desPos(const Vector3d &waist_cur, const Vector3
    Vector3d rel_effpos(0.0,0.0,0.0), rel_effvel(0.0,0.0,0.0);
 
    Vector3d effPos_max(0.0,0.0,0.0);
+    //effPos_max<<1.5*len_lowerArm,-1*(len_lowerArm+len_upperArm),0.25;
    if(eff_name=="RSoftHand")
-    effPos_max<<1.5*len_lowerArm,-1*(len_lowerArm+len_upperArm),0.25;
+       effPos_max<<1.5*len_lowerArm,-1*(len_lowerArm+len_upperArm),0.05;
    else
     effPos_max<<0.75,0.15,0.25;
 
@@ -1737,4 +1750,68 @@ void controlled_fall_mod::endEff_desPos(const Vector3d &waist_cur, const Vector3
                 vel_cmd(k) = signVal(vel_cmd(k))*vel_limit(2);
         }
     }*/
+}
+
+void controlled_fall_mod::endEff_OrtCtrl()
+{
+    double Angle = 0.0;
+    Vector3d des_normV(0.0,0.0,1.0),des_normV2(0.0,1.0,0.0), cur_normV(0.0,0.0,0.0), axisV(0.0,0.0,0.0);
+
+    unsigned int linkId;
+
+    Vector3d curr_effPos(0.0,0.0,0.0), loc_Pos(0.0,0.0,0.0), loc_PosX, loc_PosY;
+    loc_PosX = loc_Pos;
+    loc_PosX(0) = loc_PosX(0) + 0.2;
+    loc_PosY = loc_Pos;
+    loc_PosY(1) = loc_PosY(1) + 0.2;
+
+
+
+     for(unsigned int i=0;i<endEff_cData.size();i++)
+     {
+             linkId = endEff_cData[i].body_ID;
+
+             curr_effPos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,linkId,loc_Pos,true);
+             Matrix3d curr_Rot;
+             curr_Rot = CalcBodyWorldOrientation(rob_mod,Q_sense,linkId,true);
+
+             cur_normV = CalcBodyToBaseCoordinates(rob_mod, Q_sense, linkId, loc_PosX, true) - curr_effPos;
+             std::cout << "current norm vector: " << cur_normV / cur_normV.norm() << std::endl;
+             cur_normV = cur_normV/cur_normV.norm();
+
+             axisV = (cur_normV.cross(des_normV));
+             Angle = atan2((cur_normV.cross(des_normV)).norm(), cur_normV.dot(des_normV));
+
+             std::cout << "Axis: " << axisV.transpose() << std::endl;
+             std::cout << "Angle: " << Angle << std::endl;
+             tfScalar ang = Angle;
+             tf::Vector3 axis;
+             axis = tf::Vector3(axisV[0], axisV[1], axisV[2]);
+             tf::Quaternion ortQt;
+             ortQt = tf::Quaternion(axis, ang);
+
+             tf::Matrix3x3 tfMat;
+             tfMat = tf::Matrix3x3(ortQt);
+
+             // Orientation matrix
+             std::vector <tf::Vector3> tempCol;
+
+             tempCol.push_back(tfMat.getColumn(0));
+             tempCol.push_back(tfMat.getColumn(1));
+             tempCol.push_back(tfMat.getColumn(2));
+
+             Matrix3d des_RotMat = Matrix3d::Identity();
+             for (unsigned int j = 0; j < 3; j++) {
+                 des_RotMat(0, j) = tempCol[j].x();
+                 des_RotMat(1, j) = tempCol[j].y();
+                 des_RotMat(2, j) = tempCol[j].z();
+             }
+             std::cout << "desired rotation matrix X:" << std::endl;
+             std::cout << des_RotMat << std::endl;
+
+             std::cout << "desired rotation mat (rotated)" << std::endl;
+             std::cout << (curr_Rot.transpose())* des_RotMat << std::endl;
+             endEff_cData[i].ort_ref = (curr_Rot.transpose())*des_RotMat;
+             tempCol.clear();
+     }
 }

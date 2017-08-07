@@ -227,5 +227,7 @@ public:
 
     void endEff_desPos(const Vector3d &waist_cur, const Vector3d &endEff_cur, const std::string &eff_name,
                        Vector3d &endEff_tgt, Vector3d &vel_cmd);
+    void endEff_OrtCtrl();
+
 };
 #endif

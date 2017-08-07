@@ -167,15 +167,16 @@ void Robot_Model::Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, c
     fbody_id.push_back(Robot1.GetBodyId("r_sole"));
     fbody_id.push_back(Robot1.GetBodyId("torso"));
     Vector3d relPos(0.0,0.0,0.0);
+    unsigned int CG_ctrl = 3;
     //std::cout<<"torso id: "<<Robot1.GetBodyId("torso")<<std::endl;
     //std::cout<<"body name: "<<Robot1.GetBodyName(fbody_id[2])<<std::endl;
     //std::cout<<"torso position: "<<CalcBodyToBaseCoordinates(Robot1,q0,fbody_id[2],relPos,true).transpose()<<std::endl;
     UpdateKinematicsCustom(Robot1,&q0,&qd0,NULL);
 
     unsigned int nID = fbody_id.size();
-    MatrixXd temp_pGF = MatrixXd::Zero(6*(nID-1)+Ort_ind.size()+2,Robot1.dof_count);
+    MatrixXd temp_pGF = MatrixXd::Zero(6*(nID-1)+Ort_ind.size()+CG_ctrl,Robot1.dof_count);
     MatrixXd tempG = MatrixXd::Zero(6,Robot1.dof_count);
-    _Jc = MatrixXd::Zero(6*(nID-1)+Ort_ind.size()+2,Robot1.dof_count);
+    _Jc = MatrixXd::Zero(6*(nID-1)+Ort_ind.size()+CG_ctrl,Robot1.dof_count);
 
     for(unsigned int i=0;i<nID;i++)
     {
@@ -206,7 +207,7 @@ void Robot_Model::Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, c
 
     tempG = MatrixXd::Zero(3,Robot1.dof_count);
     Get_COG_Jacobian(q0,tempG);
-    temp_pGF.block(6*(nID-1)+Ort_ind.size(),0,2,Robot1.dof_count) = tempG.block(1,0,2,Robot1.dof_count);
+    temp_pGF.block(6*(nID-1)+Ort_ind.size(),0,CG_ctrl,Robot1.dof_count) = tempG.block(0,0,CG_ctrl,Robot1.dof_count);
     _Jc = temp_pGF;
     _pGF = pseudoInverse(temp_pGF);
 }
