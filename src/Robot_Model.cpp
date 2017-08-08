@@ -58,6 +58,37 @@ void Robot_Model::GetLimits(const char *filename, VectorXd &Ll, VectorXd &Ul)
     }
 }
 
+void Robot_Model::eucl_distance(const Vector3d &V1, const Vector3d &V2, double &dist)
+{
+    Vector3d tempV(0.0,0.0,0.0);
+    tempV = V1-V2;
+    dist = sqrt(pow(tempV(0),2) + pow(tempV(1),2) + pow(tempV(2),2));
+}
+
+int Robot_Model::Sign(const double &x)
+{
+    if (x >= 0) return 1;
+    if (x < 0) return -1;
+    return 0;
+}
+
+void Robot_Model::Planar_angle(const Vector3d &v1, const Vector3d &v2, const Vector3d &vn,
+                               const unsigned int &plane, double &Angle)
+{
+    Vector3d V1(0.0,0.0,0.0), V2(0.0,0.0,0.0);
+    V1 = v1; V2 = v2;
+    if(!(plane==0))
+    {
+        V1(plane)=0;
+        V2(plane)=0;
+    }
+    int sgn;
+    Angle = atan2((V1.cross(V2)).norm(),V1.dot(V2));
+    //Angle = (180/PI)*Angle;
+    sgn = Sign(vn.dot(V1.cross(V2)));
+    Angle = sgn*Angle;
+}
+
 void Robot_Model::BodySpatialJacobian_Base(Model &model,const Math::VectorNd &Q, unsigned int body_id,
                                            Math::MatrixNd &G, bool update_kinematics)
 {

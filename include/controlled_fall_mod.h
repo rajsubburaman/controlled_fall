@@ -121,7 +121,7 @@ private:
     std::vector<double> traj_t;
 
     double umax, u_dt, Keff, Kellip, qd_limit, K;
-    double len_torso, len_upperArm, len_lowerArm;
+    double len_torso, len_upperArm, len_lowerArm, rarm_len, larm_len;
     Vector3d nVec, eff_des_vel, vel_limit;
 
     //controlled_fall::energyState energyData;
@@ -217,6 +217,8 @@ public:
 
     bool pose_check();
 
+    void max_endEffPos();
+
     void energy_shaping_CG(const VectorXd &q_inst, const VectorXd &qd_inst, const Vector3d &cg_inst,
                            VectorXd &q_update);
 
@@ -228,6 +230,7 @@ public:
     void endEff_desPos(const Vector3d &waist_cur, const Vector3d &endEff_cur, const std::string &eff_name,
                        Vector3d &endEff_tgt, Vector3d &vel_cmd);
     void endEff_OrtCtrl();
+    void endEff_PosRef(Vector3d &Pos_ref);
 
 };
 #endif

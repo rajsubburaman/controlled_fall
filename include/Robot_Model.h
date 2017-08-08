@@ -29,6 +29,13 @@ public:
 
     void GetLimits(const char *filename,VectorXd &Ll,VectorXd &Ul);
 
+    void eucl_distance(const Vector3d &V1, const Vector3d &V2, double &dist);
+
+    int Sign(const double &x);
+
+    void Planar_angle(const Vector3d &v1, const Vector3d &v2, const Vector3d &vn,
+                      const unsigned int &plane, double &Angle);
+
     void BodySpatialJacobian_Base(Model &model, const Math::VectorNd &Q, unsigned int body_id,
                                   Math::MatrixNd &G, bool update_kinematics);
 
