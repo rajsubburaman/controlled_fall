@@ -58,6 +58,37 @@ void Robot_Model::GetLimits(const char *filename, VectorXd &Ll, VectorXd &Ul)
     }
 }
 
+void Robot_Model::eucl_distance(const Vector3d &V1, const Vector3d &V2, double &dist)
+{
+    Vector3d tempV(0.0,0.0,0.0);
+    tempV = V1-V2;
+    dist = sqrt(pow(tempV(0),2) + pow(tempV(1),2) + pow(tempV(2),2));
+}
+
+int Robot_Model::Sign(const double &x)
+{
+    if (x >= 0) return 1;
+    if (x < 0) return -1;
+    return 0;
+}
+
+void Robot_Model::Planar_angle(const Vector3d &v1, const Vector3d &v2, const Vector3d &vn,
+                               const unsigned int &plane, double &Angle)
+{
+    Vector3d V1(0.0,0.0,0.0), V2(0.0,0.0,0.0);
+    V1 = v1; V2 = v2;
+    if(!(plane==0))
+    {
+        V1(plane)=0;
+        V2(plane)=0;
+    }
+    int sgn;
+    Angle = atan2((V1.cross(V2)).norm(),V1.dot(V2));
+    //Angle = (180/PI)*Angle;
+    sgn = Sign(vn.dot(V1.cross(V2)));
+    Angle = sgn*Angle;
+}
+
 void Robot_Model::BodySpatialJacobian_Base(Model &model,const Math::VectorNd &Q, unsigned int body_id,
                                            Math::MatrixNd &G, bool update_kinematics)
 {
@@ -167,15 +198,16 @@ void Robot_Model::Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, c
     fbody_id.push_back(Robot1.GetBodyId("r_sole"));
     fbody_id.push_back(Robot1.GetBodyId("torso"));
     Vector3d relPos(0.0,0.0,0.0);
+    unsigned int CG_ctrl = 3;
     //std::cout<<"torso id: "<<Robot1.GetBodyId("torso")<<std::endl;
     //std::cout<<"body name: "<<Robot1.GetBodyName(fbody_id[2])<<std::endl;
     //std::cout<<"torso position: "<<CalcBodyToBaseCoordinates(Robot1,q0,fbody_id[2],relPos,true).transpose()<<std::endl;
     UpdateKinematicsCustom(Robot1,&q0,&qd0,NULL);
 
     unsigned int nID = fbody_id.size();
-    MatrixXd temp_pGF = MatrixXd::Zero(6*(nID-1)+Ort_ind.size()+2,Robot1.dof_count);
+    MatrixXd temp_pGF = MatrixXd::Zero(6*(nID-1)+Ort_ind.size()+CG_ctrl,Robot1.dof_count);
     MatrixXd tempG = MatrixXd::Zero(6,Robot1.dof_count);
-    _Jc = MatrixXd::Zero(6*(nID-1)+Ort_ind.size()+2,Robot1.dof_count);
+    _Jc = MatrixXd::Zero(6*(nID-1)+Ort_ind.size()+CG_ctrl,Robot1.dof_count);
 
     for(unsigned int i=0;i<nID;i++)
     {
@@ -206,7 +238,7 @@ void Robot_Model::Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, c
 
     tempG = MatrixXd::Zero(3,Robot1.dof_count);
     Get_COG_Jacobian(q0,tempG);
-    temp_pGF.block(6*(nID-1)+Ort_ind.size(),0,2,Robot1.dof_count) = tempG.block(1,0,2,Robot1.dof_count);
+    temp_pGF.block(6*(nID-1)+Ort_ind.size(),0,CG_ctrl,Robot1.dof_count) = tempG.block(0,0,CG_ctrl,Robot1.dof_count);
     _Jc = temp_pGF;
     _pGF = pseudoInverse(temp_pGF);
 }
@@ -270,18 +302,44 @@ void Robot_Model::Get_COG(const VectorXd &q0, const VectorXd &qd0, double &_tot_
 
 void Robot_Model::Quat_Eul(const Vector4d &Quat, Vector3d &Eul)
 {
+    double heading, attitude, bank;
+
     double x = Quat[0];
     double y = Quat[1];
     double z = Quat[2];
     double w = Quat[3];
 
-    Eul[2] = atan2(2.0 * (y * z + w * x), w * w - x * x - y * y + z * z);
-    Eul[1] = asin(-2.0 * (x * z - w * y));
-    Eul[0] = atan2(2.0 * (x * y + w * z), w * w + x * x - y * y - z * z);
+    double sqx = std::pow(x,2.0);
+    double sqy = std::pow(y,2.0);
+    double sqz = std::pow(z,2.0);
+    double sqw = std::pow(w,2.0);
 
-    Eul[0] = (Eul[0] * (180 / M_PI));
-    Eul[1] = (Eul[1] * (180 / M_PI))*-1;
-    Eul[2] = Eul[2] * (180 / M_PI);
+    double unitN = Quat.norm();
+    double test =  (x*y)+(z*w);
+
+    if(test > 0.499*unitN)
+    {
+        heading = 2 * atan2(x,w);
+        attitude = M_PI/2;
+        bank = 0;
+        Eul << bank,heading,attitude;
+        return;
+    }
+
+    if(test < -0.499*unitN)
+    {
+        heading = -2 * atan2(x,w);
+        attitude = -M_PI/2;
+        bank = 0;
+        Eul << bank,heading,attitude;
+        return;
+    }
+
+    heading = atan2((2*y*w)-(2*x*z) , sqx - sqy - sqz + sqw);
+    attitude = asin(2*test/unitN);
+    bank = atan2((2*x*w)-(2*y*z) , -sqx + sqy - sqz + sqw);
+
+    Eul << bank,heading,attitude;
 }
 
 void Robot_Model::Get_COG_Velocity(const VectorXd &q0, const VectorXd &qd0, Vector3d &_cogVel)

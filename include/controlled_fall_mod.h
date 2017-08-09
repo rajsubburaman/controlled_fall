@@ -114,14 +114,14 @@ private:
     VectorXd Q, Qd, Qdd, Q_comp, Q_ini, Q_cur, delta_q, Ref_pose, Ref_hpose, pRef_pose;
     VectorXd Q_sense, Qd_sense, Qdd_sense, Qd_prev, IMU_sense, j_Ulimit, j_Llimit;
     Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc, Lh_des;
-    Matrix3d Lh_ort_des;
+    Matrix3d Lh_ort_des, Base_Ort_Mat;
 
     std::vector<Vector3d> pend_rdat;
     VectorXd pend_state;
     std::vector<double> traj_t;
 
     double umax, u_dt, Keff, Kellip, qd_limit, K;
-    double len_torso, len_upperArm, len_lowerArm;
+    double len_torso, len_upperArm, len_lowerArm,rarm_len, larm_len;
     Vector3d nVec, eff_des_vel, vel_limit;
 
     //controlled_fall::energyState energyData;
@@ -185,7 +185,7 @@ public:
 
     void UpdateSim_timestep();
 
-    double signVal(double &val);
+    double signVal(const double &val);
 
     void compute_fTime(VectorXd &q_desired, VectorXd &q_initial);
 
@@ -217,6 +217,9 @@ public:
 
     bool pose_check();
 
+
+    void max_endEffPos();
+
     void energy_shaping_CG(const VectorXd &q_inst, const VectorXd &qd_inst, const Vector3d &cg_inst,
                            VectorXd &q_update);
 
@@ -225,7 +228,10 @@ public:
     void control_input(const Vector3d &x_inst, const double &mass_pend, const double &rd,
                        const double &umax, double &ctrl_u);
 
-    void endEff_desPos(const Vector3d &waist_cur, const Vector3d &endEff_cur,
+    void endEff_desPos(const Vector3d &waist_cur, const Vector3d &endEff_cur, const std::string &eff_name,
                        Vector3d &endEff_tgt, Vector3d &vel_cmd);
+
+    void endEff_OrtCtrl();
+    void endEff_PosRef(const std::string &link_name, Vector3d &Pos_ref);
 };
 #endif
