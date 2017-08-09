@@ -789,9 +789,9 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
 
         tempJ = MatrixXd::Zero(6,rob_mod.dof_count);
         CalcPointJacobian6D(rob_mod,Q_sense,endEff_cData[j].body_ID,body_loc_pos,tempJ,true);
-        tempJ_B = MatrixXd::Zero(6,rob_mod.dof_count);
-        CalcBodySpatialJacobian(rob_mod,Q_sense,endEff_cData[j].body_ID,tempJ_B,true);
-        tempJ.topRows(3) = tempJ_B.topRows(3);
+        //tempJ_B = MatrixXd::Zero(6,rob_mod.dof_count);
+        //CalcBodySpatialJacobian(rob_mod,Q_sense,endEff_cData[j].body_ID,tempJ_B,true);
+        //tempJ.topRows(3) = tempJ_B.topRows(3);
         if(nOrt==3)
         {
           tempP = VectorXd::Zero(6);
