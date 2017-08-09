@@ -117,6 +117,7 @@ private:
     Matrix3d Lh_ort_des, Base_Ort_Mat;
 
     std::vector<Vector3d> pend_rdat;
+    std::vector<Vector3d> eff_MaxPos;
     VectorXd pend_state;
     std::vector<double> traj_t;
 
@@ -132,6 +133,7 @@ private:
 
 public:
     bool readSim = false;
+    bool eff_posref_set = false;
 
     unsigned int count, traj_count, resCF;
 
@@ -228,7 +230,7 @@ public:
     void control_input(const Vector3d &x_inst, const double &mass_pend, const double &rd,
                        const double &umax, double &ctrl_u);
 
-    void endEff_desPos(const Vector3d &waist_cur, const Vector3d &endEff_cur, const std::string &eff_name,
+    void endEff_desPos(const Vector3d &waist_cur, const Vector3d &endEff_cur, const unsigned int &eff_ID,
                        Vector3d &endEff_tgt, Vector3d &vel_cmd);
 
     void endEff_OrtCtrl();

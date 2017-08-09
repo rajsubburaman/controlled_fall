@@ -198,7 +198,7 @@ void Robot_Model::Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, c
     fbody_id.push_back(Robot1.GetBodyId("r_sole"));
     fbody_id.push_back(Robot1.GetBodyId("torso"));
     Vector3d relPos(0.0,0.0,0.0);
-    unsigned int CG_ctrl = 3;
+    unsigned int CG_ctrl = 2;
     //std::cout<<"torso id: "<<Robot1.GetBodyId("torso")<<std::endl;
     //std::cout<<"body name: "<<Robot1.GetBodyName(fbody_id[2])<<std::endl;
     //std::cout<<"torso position: "<<CalcBodyToBaseCoordinates(Robot1,q0,fbody_id[2],relPos,true).transpose()<<std::endl;
@@ -238,7 +238,7 @@ void Robot_Model::Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, c
 
     tempG = MatrixXd::Zero(3,Robot1.dof_count);
     Get_COG_Jacobian(q0,tempG);
-    temp_pGF.block(6*(nID-1)+Ort_ind.size(),0,CG_ctrl,Robot1.dof_count) = tempG.block(0,0,CG_ctrl,Robot1.dof_count);
+    temp_pGF.block(6*(nID-1)+Ort_ind.size(),0,CG_ctrl,Robot1.dof_count) = tempG.block(1,0,CG_ctrl,Robot1.dof_count);
     _Jc = temp_pGF;
     _pGF = pseudoInverse(temp_pGF);
 }
