@@ -122,7 +122,7 @@ private:
 
     double umax, u_dt, Keff, Kellip, qd_limit, K;
     double len_torso, len_upperArm, len_lowerArm, rarm_len, larm_len;
-    Vector3d nVec, eff_des_vel, vel_limit;
+    Vector3d nVec, eff_des_vel,eff_MaxPos,vel_limit;
 
     //controlled_fall::energyState energyData;
     custom_msg::energyCState energyData;
@@ -132,6 +132,7 @@ private:
 
 public:
     bool readSim = false;
+    bool eff_posref_set = false;
 
     unsigned int count, traj_count, resCF;
 
