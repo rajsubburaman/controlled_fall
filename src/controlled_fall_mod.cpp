@@ -728,7 +728,7 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
     tempK = tempK*(Kp*((-1.2*current_time)/(-1.2-current_time+1)));
     MatrixXd Kgain;
     Kgain = tempK.asDiagonal();
-    tempD = tempD*(Kd*((-1.2*current_time)/(-1.2-current_time+1)));
+    tempD = tempD*Kd;
     MatrixXd Dgain;
     Dgain = tempD.asDiagonal();
 
@@ -768,7 +768,7 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
         std::cout<<"Desired Position: "<<std::endl;
         std::cout<<endEff_cData[j].pos_ref.transpose()<<std::endl;
 
-        eff_ort_err = 0.5*((eff_Ort_cur.col(0).cross(endEff_cData[j].ort_ref.col(0))) + (eff_Ort_cur.col(1).cross(endEff_cData[j].ort_ref.col(1))) +
+        eff_ort_err = 1.5*0.5*((eff_Ort_cur.col(0).cross(endEff_cData[j].ort_ref.col(0))) + (eff_Ort_cur.col(1).cross(endEff_cData[j].ort_ref.col(1))) +
                                           (eff_Ort_cur.col(2).cross(endEff_cData[j].ort_ref.col(2))));
 
         tempJ = MatrixXd::Zero(6,rob_mod.dof_count);
@@ -819,7 +819,7 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
     _Jeff = J_eff;
 
     des_endEff_vel = des_endEff_vel*((-1.2*current_time)/(-1.2-current_time+1));
-    //eff_vel_err = eff_vel_err*((-1.2*current_time)/(-1.2-current_time+1));
+    eff_vel_err = eff_vel_err*((-1.2*current_time)/(-1.2-current_time+1));
 
     if((resCF==1)&&(act_effctrl==1))
     {
