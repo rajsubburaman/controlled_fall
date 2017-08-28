@@ -64,6 +64,7 @@ void controlled_fall_mod::init_Param()
     Q_ini = VectorXd::Zero(rob_mod.dof_count-6);
     Q_cur = VectorXd::Zero(rob_mod.dof_count);
     Qd_prev = VectorXd::Zero(rob_mod.dof_count);
+    Q_quat = VectorXd::Zero(rob_mod.dof_count+1);
 
     std::string temp_chain[] = {"LHipLat","LHipYaw","LHipSag","LKneeSag","LAnkSag","LAnkLat",
                                 "RHipLat","RHipYaw","RHipSag","RKneeSag","RAnkSag","RAnkLat",
@@ -96,6 +97,12 @@ void controlled_fall_mod::init_Param()
             0.0, 0.1, 0.0, 0.5, 0.25, 0.0,
             -1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, -0.25, 0.0, -1.0,
             0.0, 0.0, 0.0;
+    /*Ref_pose << -0.05, 0.0, -0.50, 1.0, -0.45, 0.05,
+                                0.05, 0.0, -0.50, 1.0, -0.45, -0.05,
+                                0.0, 0.0, 0.0,
+                                0.3, 0.15, -0.52, -2.6, 0.0, 0.0, 0.0,
+                                0.0, 0.0,
+                                0.3, -0.15, 0.52, -2.6, 0.0, 0.0, 0.0;*/
     Ref_hpose = VectorXd::Zero(rob_mod.dof_count-6);
     Ref_hpose << -0.038, -0.002, -0.30, 0.579, -0.279, 0.039,
             0.038, 0.002, -0.30, 0.579, -0.279, -0.039,
@@ -722,7 +729,7 @@ void controlled_fall_mod::control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, Ve
     tempK = VectorXd::Ones((3+nOrt)*n_endEff);
     tempD = tempK;
     tempKeff = tempK;
-    tempK = tempK*Kp;
+    tempK = tempK*(Kp*((-1.2*current_time)/(-1.2-current_time+1)));
     MatrixXd Kgain;
     Kgain = tempK.asDiagonal();
     tempD = tempD*Kd;
@@ -1396,8 +1403,11 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     Vector3d cg_vel (0.0,0.0,0.0);
     VectorXd ref_vel, end_Eff_refVel;
 
-
-    x_inst(0) = qd_inst(4); x_inst(1) = q_inst(4); x_inst(2) = cg_inst(2);
+    if(std::abs(qd_inst(4))>=2.5)
+        x_inst(0) = signVal(qd_inst(4))*2.5;
+    else
+        x_inst(0) = qd_inst(4);
+    x_inst(1) = q_inst(4); x_inst(2) = cg_inst(2);
 
     // To be used for bypassing the fall prediction module
     /*if(((std::abs(qd_inst(4))>=0.15)&&(std::abs(q_inst(4))>=0.1)&&(resCF!=0))||
