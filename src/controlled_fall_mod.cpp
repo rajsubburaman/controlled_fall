@@ -64,7 +64,6 @@ void controlled_fall_mod::init_Param()
     Q_ini = VectorXd::Zero(rob_mod.dof_count-6);
     Q_cur = VectorXd::Zero(rob_mod.dof_count);
     Qd_prev = VectorXd::Zero(rob_mod.dof_count);
-    Q_quat = VectorXd::Zero(rob_mod.dof_count+1);
 
     std::string temp_chain[] = {"LHipLat","LHipYaw","LHipSag","LKneeSag","LAnkSag","LAnkLat",
                                 "RHipLat","RHipYaw","RHipSag","RKneeSag","RAnkSag","RAnkLat",
