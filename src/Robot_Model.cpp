@@ -131,7 +131,7 @@ std::vector<unsigned int> Robot_Model::Extract_indices(const VectorXd &Ang_vec, 
     std::ptrdiff_t k=0;
     if(RelOp=="geq")
     {
-        result = ((Ang_vec.array())>=cutoff);
+        result = ((Ang_vec.array().abs())>=cutoff);
     }
     else if(RelOp=="leq")
     {

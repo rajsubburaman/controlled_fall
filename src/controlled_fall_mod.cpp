@@ -97,12 +97,12 @@ void controlled_fall_mod::init_Param()
             0.0, 0.1, 0.0, 0.5, 0.25, 0.0,
             -1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, -0.25, 0.0, -1.0,
             0.0, 0.0, 0.0;
-    Ref_pose << -0.05, 0.0, -0.50, 1.0, -0.45, 0.05,
+    /*Ref_pose << -0.05, 0.0, -0.50, 1.0, -0.45, 0.05,
             0.05, 0.0, -0.50, 1.0, -0.45, -0.05,
             0.0, 0.0, 0.0,
             0.3, 0.15, -0.52, -2.6, 0.0, 0.0, 0.0,
             0.0, 0.0,
-            0.3, -0.15, 0.52, -2.6, 0.0, 0.0, 0.0;
+            0.3, -0.15, 0.52, -2.6, 0.0, 0.0, 0.0;*/
     Ref_hpose = VectorXd::Zero(rob_mod.dof_count-6);
     Ref_hpose << -0.038, -0.002, -0.30, 0.579, -0.279, 0.039,
             0.038, 0.002, -0.30, 0.579, -0.279, -0.039,
@@ -1434,12 +1434,12 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
         resCF = 1;*/
 
     std_srvs::Empty srv;
-    if(std::abs(q_inst(3))>=0.95)
+    if(std::abs(q_inst(3))>=0.9)
     {
         freeze_posref = true;
     }
     //if((res_LHforce >=2500)||(res_RHforce >=2500))
-    if(std::abs(q_inst(3))>=1.0)
+    if(std::abs(q_inst(3))>=0.9)
     {
         // for es
         resCF = 0;
@@ -1608,17 +1608,35 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     ref_vel(ref_vel.size()-1) = cg_vel(2);
     std::cout<<"ref_vel: "<<ref_vel.transpose()<<std::endl;
     qd_ref = Smat*((robot1->Get_pseudoInverse(Ja)*ref_vel)+(qd_endEff + qd_impEllip));
-
+    std::cout<<"raw qd_ref: "<<qd_ref.transpose()<<std::endl;
     std::vector<unsigned int> indVec;
     indVec = robot1->Extract_indices(qd_ref,qd_limit,"geq");
+    /*std::vector<unsigned int> indVec2;
+    indVec2 = robot1->Extract_indices(qd_ref,-qd_limit,"leq");*/
     if(indVec.size()>0)
     {
         std::cout<<"greater than the limit !!!"<<std::endl;
+        std::cout<<"velocity limit: "<<qd_limit<<std::endl;
         for (unsigned int i=0;i<indVec.size();i++)
         {
-            qd_ref(indVec[i]) = abs(qd_ref(indVec[i]))*signVal(qd_ref(indVec[i]));
+            std::cout<<indVec[i]<<" ";
+            //qd_ref(indVec[i]) = abs(qd_ref(indVec[i]))*signVal(qd_ref(indVec[i]));
+            qd_ref(indVec[i]) = qd_limit*signVal(qd_ref(indVec[i]));
         }
+        indVec.clear();
     }
+    /*if(indVec2.size()>0)
+    {
+        std::cout<<"lesser than the negative limit !!!"<<std::endl;
+        std::cout<<"velocity limit: "<<qd_limit<<std::endl;
+        for (unsigned int i=0;i<indVec2.size();i++)
+        {
+            std::cout<<indVec2[i]<<" ";
+            //qd_ref(indVec[i]) = abs(qd_ref(indVec[i]))*signVal(qd_ref(indVec[i]));
+            qd_ref(indVec2[i]) = qd_limit*signVal(qd_ref(indVec2[i]));
+        }
+        indVec2.clear();
+    }*/
     //qd_ref(12) = qd_ref(12)*-2.0;
     /*qd_ref(12) = qd_ref(12)*0.75;
     qd_ref(13) = qd_ref(13)*0.75;
@@ -1884,14 +1902,18 @@ void controlled_fall_mod::endEff_OrtCtrl()
 
 void controlled_fall_mod::endEff_PosRef(Vector3d &Pos_ref)
 {
-    Vector3d pt_Shldr(0.0,0.0,0.0), pt_Hand(0.0,0.0,0.0), pt_Foot(0.0,0.0,0.0), loc_pos(0.0,0.0,0.0);
+    Vector3d pt_Shldr(0.0,0.0,0.0), pt_Hand(0.0,0.0,0.0), pt_Foot(0.0,0.0,0.0), loc_pos(0.0,0.0,0.0), pt_Waist(0.0,0.0,0.0);
     double ang1, ang2, max_len;
+    bool vel_cor = false;
+    std::cout<<"Selected hand: "<<endEff_cData[0].lnk_name<<std::endl;
     // right hand max length
     if(endEff_cData[0].lnk_name=="RSoftHand")
     {
         pt_Shldr = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("RShr"),loc_pos,true);
         pt_Hand = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("RSoftHand"),loc_pos,true);
         pt_Foot = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("r_foot_upper_left_link"),loc_pos,true);
+        pt_Waist = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("Waist"),loc_pos,true);
+        pt_Hand(0) = pt_Waist(0) + 0.1;
         max_len = rarm_len;
     }
     else if(endEff_cData[0].lnk_name=="LSoftHand")
@@ -1899,9 +1921,11 @@ void controlled_fall_mod::endEff_PosRef(Vector3d &Pos_ref)
         pt_Shldr = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LShr"),loc_pos,true);
         pt_Hand = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LSoftHand"),loc_pos,true);
         pt_Foot = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("l_foot_upper_left_link"),loc_pos,true);
+        pt_Waist = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("Waist"),loc_pos,true);
+        pt_Hand(0) = pt_Waist(0) + 0.1;
         max_len = larm_len;
     }
-
+    std::cout<<pt_Hand.transpose()<<std::endl;
     // Maximum Energy Reduction Contact
     Vector3d Sh_vec(0.0,0.0,0.0), norm_Sh(0.0,0.0,0.0), Sh_Ft_vec(0.0,0.0,0.0), Vel_vec(0.0,0.0,0.0), normal_Sh(0.0,0.0,0.0);
     Sh_vec = pt_Shldr - pt_Hand;
@@ -1915,7 +1939,7 @@ void controlled_fall_mod::endEff_PosRef(Vector3d &Pos_ref)
     double rot_ang = 0.0;
     if(ang1>0)
     {
-      rot_ang = -0.7854+ang1;
+      rot_ang = -0.7854-ang1;
       RotX << 1, 0, 0,
               0, cos(rot_ang), -sin(rot_ang),
               0, sin(rot_ang), cos(rot_ang);
@@ -1923,7 +1947,7 @@ void controlled_fall_mod::endEff_PosRef(Vector3d &Pos_ref)
     }
     else if(ang1<0)
     {
-        rot_ang = -0.7854+ang1;
+        rot_ang = -0.7854-ang1;
         RotX << 1, 0, 0,
                 0, cos(rot_ang), -sin(rot_ang),
                 0, sin(rot_ang), cos(rot_ang);
@@ -1943,6 +1967,7 @@ void controlled_fall_mod::endEff_PosRef(Vector3d &Pos_ref)
     std::cout<<"CoG vel: "<<CoG_vel.transpose()<<std::endl;
     normal_Vel = Vel_vec.cross(Sh_Ft_vec);
     robot1->Planar_angle(Vel_vec,Sh_Ft_vec,normal_Vel,0,ang2);
+    std::cout<<"Velocity vector to Sh_Ft_vec angle: "<<ang2<<std::endl;
     double alpha = 0.1;
     if((ang2>=0.7854)&&(std::abs(CoG_vel(1))>=0.15))
     {
@@ -1951,13 +1976,14 @@ void controlled_fall_mod::endEff_PosRef(Vector3d &Pos_ref)
                 0, cos(-rot_ang), -sin(-rot_ang),
                 0, sin(-rot_ang), cos(-rot_ang);
         norm_Sh = RotX*norm_Sh;
+        vel_cor = true;
     }
 
     Sh_vec = norm_Sh*max_len;
     pt_Hand = pt_Shldr - Sh_vec;
     Pos_ref = pt_Hand;
 
-    Pos_ref(0) = Pos_ref(0) - 0.2;
+   // Pos_ref(0) = 0.2;
 
     // Check the angle
     Vector3d H_Sh_vec(0.0,0.0,0.0), H_ft_vec(0.0,0.0,0.0), norm_h(0.0,0.0,0.0);
@@ -1968,7 +1994,7 @@ void controlled_fall_mod::endEff_PosRef(Vector3d &Pos_ref)
     robot1->Planar_angle(H_Sh_vec,H_ft_vec,norm_h,0,ang3);
     std::cout<<"hand angle after rolling prevention: "<<ang3<<std::endl;
     std::cout<<"Position reference: "<<Pos_ref.transpose()<<std::endl;
-    if(ang2<=0.7854)
+    if(!vel_cor)
     {
         if((ang3-1.5708)>=0.05)
         {
@@ -1994,6 +2020,6 @@ void controlled_fall_mod::endEff_PosRef(Vector3d &Pos_ref)
         Sh_vec = norm_Sh*max_len;
         pt_Hand = pt_Shldr - Sh_vec;
         Pos_ref = pt_Hand;
-        Pos_ref(0) = Pos_ref(0) - 0.2;
+        //Pos_ref(0) =  0.2;
     }
 }
