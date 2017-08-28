@@ -86,9 +86,7 @@
     </ADDITIONAL_GENERATION_ENVIRONMENT>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="3d98974f-5570-4b22-8a12-f3d7923d7686" name="Default" comment="">
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/controlled_fall_mod.cpp" afterPath="$PROJECT_DIR$/src/controlled_fall_mod.cpp" />
-    </list>
+    <list default="true" id="3d98974f-5570-4b22-8a12-f3d7923d7686" name="Default" comment="" />
     <ignored path="controlled_fall.iws" />
     <ignored path=".idea/workspace.xml" />
     <option name="EXCLUDED_CONVERTED_TO_IGNORED" value="true" />
@@ -814,12 +812,12 @@
       <workItem from="1502207856707" duration="6402000" />
       <workItem from="1502262037441" duration="1340000" />
       <workItem from="1502265070691" duration="24879000" />
-      <workItem from="1503904783539" duration="1474000" />
+      <workItem from="1503904783539" duration="1555000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="647824000" />
+    <option name="totallyTimeSpent" value="647905000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="65" y="24" width="1301" height="744" extended-state="6" />
