@@ -281,20 +281,6 @@ void controlled_fall_mod::readData_file(const char *filename, const unsigned int
 
 }
 
-void controlled_fall_mod::jnt_lmtCheck(VectorXd &_qVal)
-{
-    for(unsigned int i=0;i<_qVal.size()-6;i++)
-    {
-        if(_qVal(i+6)>j_Ulimit(i+6))
-            _qVal(i+6) = j_Ulimit(i+6);
-        else if(_qVal(i+6)<j_Llimit(i+6))
-            _qVal(i+6) = j_Llimit(i+6);
-        else
-            _qVal(i+6) = _qVal(i+6);
-
-    }
-}
-
 // Gets the joint values from the simulator
 void controlled_fall_mod::actJoints_Callback(const sensor_msgs::JointState &msg_Ajnt)
 {
@@ -1130,13 +1116,13 @@ void controlled_fall_mod::joint_control_leg(VectorXd &_qd_leg)
                 if ((i == 0)&&(j==0))
                 {
                     _tgt_pos(0) = _ini_pos(0) + 0.15;
-                    _tgt_pos(1) = _ini_pos(1) + 0.1;
-                    _tgt_pos(2) = _ini_pos(2) + 0.2;
+                    _tgt_pos(1) = _ini_pos(1) + 0.0;
+                    _tgt_pos(2) = _ini_pos(2) + 0.3;
                 }
                 else if((i == 0)&&(j==1))
                 {
-                    _tgt_pos(0) = _ini_pos(0) + 0.15;
-                    _tgt_pos(1) = _ini_pos(1) + 0.1;
+                    _tgt_pos(0) = _ini_pos(0) + 0.25;
+                    _tgt_pos(1) = _ini_pos(1) + 0.0;
                     _tgt_pos(2) = _ini_pos(2) + 0.2;
                 }
                 else
@@ -1146,12 +1132,11 @@ void controlled_fall_mod::joint_control_leg(VectorXd &_qd_leg)
                 _target_pos.push_back(_tgt_pos);
             }
             if(j==0)
-                inv_calc = InverseKinematics(rob_mod, Q_sense, _body_id, _body_pos, _target_pos, q_res1, 1.0e-12, 0.01, 100);
+                inv_calc = InverseKinematics(rob_mod, Q_sense, _body_id, _body_pos, _target_pos, q_res1, 1.0e-12, 0.1, 200);
             else
-                inv_calc = InverseKinematics(rob_mod, q_res1, _body_id, _body_pos, _target_pos, q_res2, 1.0e-12, 0.01, 100);
+                inv_calc = InverseKinematics(rob_mod, q_res1, _body_id, _body_pos, _target_pos, q_res2, 1.0e-12, 0.1, 200);
             _body_pos.clear();
             _target_pos.clear();
-            _body_id.clear();
 
             if(j==0)
             {
@@ -1163,9 +1148,8 @@ void controlled_fall_mod::joint_control_leg(VectorXd &_qd_leg)
                 Q_stack.push_back(q_res2);
                 time_stack.push_back(leg_traj_Dt);
             }
-
-            gen_cubic_joint_via(time_stack, Q_stack,"CoG");
         }
+        gen_cubic_joint_via(time_stack, Q_stack,"CoG");
         gen_traj = 1;
     }
     if(resCF == 1)
@@ -1182,6 +1166,7 @@ void controlled_fall_mod::joint_control_leg(VectorXd &_qd_leg)
     std::cout<<_qd_leg.transpose()<<std::endl;
     std::cout<<"Q_cur: "<<std::endl;
     std::cout<<Q_cur.transpose()<<std::endl;
+    _body_id.clear();
     end_block("joint control leg");
 }
 
@@ -1899,7 +1884,7 @@ void controlled_fall_mod::energy_shaping_CG(const VectorXd &q_inst, const Vector
     q_update = Q_cur + qd_update*dt;            // for inverse kinematics control
     //q_update = qd_update;                         // for direct joint control
 
-    jnt_lmtCheck(q_update);
+    robot1->jnt_lmtCheck(q_update);
     Q_cur = q_update;
     end_block("energy shaping");
 }

@@ -52,9 +52,25 @@ void Robot_Model::GetLimits(const char *filename, VectorXd &Ll, VectorXd &Ul)
         double a, b;
         if (!(iss >> a >> b)) { break; } // error
         Ll[i]=a;Ul[i]=b;
-        i++;
 
-        // process pair (a,b)
+        i++;
+    }
+    j_Ulimit = VectorXd::Zero(Ll.size());
+    j_Llimit = VectorXd::Zero(Ll.size());
+    j_Ulimit = Ul;
+    j_Llimit = Ll;
+}
+
+void Robot_Model::jnt_lmtCheck(VectorXd &_qVal)
+{
+    for(unsigned int i=0;i<_qVal.size()-6;i++)
+    {
+        if(_qVal(i+6)>j_Ulimit(i+6))
+            _qVal(i+6) = j_Ulimit(i+6);
+        else if(_qVal(i+6)<j_Llimit(i+6))
+            _qVal(i+6) = j_Llimit(i+6);
+        else
+            _qVal(i+6) = _qVal(i+6);
     }
 }
 
@@ -242,6 +258,13 @@ void Robot_Model::Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, c
     temp_pGF.block(6*(nID-1)+Ort_ind.size(),0,CG_ctrl,Robot1.dof_count) = tempG.block(0,0,CG_ctrl,Robot1.dof_count);
     _Jc = temp_pGF;
     _pGF = pseudoInverse(temp_pGF);
+}
+
+void Robot_Model::compute_capPoint(const Vector3d &CoG_vel, const double &rob_ht, Vector3d &cap_point)
+{
+    cap_point = CoG_vel*(sqrt(rob_ht/-Robot1.gravity(2)));
+    //std::cout<<"gravity: "<<-Robot1.gravity(2)<<std::endl;
+    //std::cout<<"Capture point computed: "<<cap_point.transpose()<<std::endl;
 }
 
 void Robot_Model::GetTau(const VectorXd &q0, const VectorXd &qd0, const VectorXd &qdd0,

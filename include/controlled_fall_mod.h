@@ -183,8 +183,6 @@ public:
     void print_Vec(const char* filename,
                    const VectorXd &vec);
 
-    void jnt_lmtCheck(VectorXd &_qVal);
-
     void readData_file(const char *filename, const unsigned int &dat_size, const char *VarName);
 
     void actJoints_Callback(const sensor_msgs::JointState &msg_Ajnt);
@@ -242,7 +240,6 @@ public:
     void pub_jntVal();
 
     bool pose_check();
-
 
     void max_endEffPos();
 

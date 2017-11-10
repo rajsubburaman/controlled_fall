@@ -20,7 +20,7 @@ using namespace Eigen;
 class Robot_Model {
 private:
     Model Robot1;
-    VectorXd q_ref, qd_ref, qdd_ref, tau_ref;
+    VectorXd q_ref, qd_ref, qdd_ref, tau_ref, j_Ulimit, j_Llimit;
 
 public:
     Robot_Model(Model model0, const VectorXd &q0, const VectorXd &qd0);
@@ -28,6 +28,8 @@ public:
     ~Robot_Model();
 
     void GetLimits(const char *filename,VectorXd &Ll,VectorXd &Ul);
+
+    void jnt_lmtCheck(VectorXd &_qVal);
 
     void eucl_distance(const Vector3d &V1, const Vector3d &V2, double &dist);
 
@@ -54,6 +56,8 @@ public:
     void Get_COG_Jacobian(const VectorXd &q0, MatrixXd &_G);
 
     void Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, const VectorXd &q0, MatrixXd &_Jc, MatrixXd &_pGF);
+
+    void compute_capPoint(const Vector3d &CoG_vel,const double &rob_ht, Vector3d &cap_point);
 
     Matrix3d Get_des_Orientation(const Matrix3d &cur_Ort, const Vector3d &rpy);
 
