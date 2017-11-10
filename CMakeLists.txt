@@ -62,6 +62,7 @@ find_package(ecl_geometry REQUIRED)
  add_message_files(
    FILES
    energyState.msg 
+   stateCtrl.msg
  )
 
 ## Generate services in the 'srv' folder

@@ -28,12 +28,13 @@ int main(int argc, char **argv)
     controlledFall_mod = new controlled_fall_mod(*_model);
     controlledFall_mod->Init();
 
-    ros::Rate rate(800);
+    ros::Rate rate(200);
     ros::Time last_time = ros::Time::now();
 
     while(ros::ok())
     {
-
+      double begin_time, end_time;
+        begin_time = ros::Time::now().toSec();
       //if((controlledFall_mod->count > 250)&&(controlledFall_mod->resCF==1))
       //{
           controlledFall_mod->Extract_data();
@@ -42,7 +43,9 @@ int main(int argc, char **argv)
               controlledFall_mod->compute_qd();
               controlledFall_mod->pub_jntVal();
           }
-
+        end_time = ros::Time::now().toSec();
+        std::cout<<"computation time: "<<end_time - begin_time<<std::endl;
+        controlledFall_mod->pub_control_state(end_time-begin_time);
       //}
       //  controlledFall_mod->count = controlledFall_mod->count + 1;
      ros::spinOnce();

@@ -131,7 +131,7 @@ std::vector<unsigned int> Robot_Model::Extract_indices(const VectorXd &Ang_vec, 
     std::ptrdiff_t k=0;
     if(RelOp=="geq")
     {
-        result = ((Ang_vec.array())>=cutoff);
+        result = ((Ang_vec.array().abs())>=cutoff);
     }
     else if(RelOp=="leq")
     {
@@ -194,11 +194,11 @@ void Robot_Model::Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, c
     VectorXd qd0;
     qd0 = VectorXd::Zero(q0.size());
     std::vector<unsigned int> fbody_id;
-    fbody_id.push_back(Robot1.GetBodyId("l_sole"));
+    //fbody_id.push_back(Robot1.GetBodyId("l_sole"));
     fbody_id.push_back(Robot1.GetBodyId("r_sole"));
     fbody_id.push_back(Robot1.GetBodyId("torso"));
     Vector3d relPos(0.0,0.0,0.0);
-    unsigned int CG_ctrl = 2;
+    unsigned int CG_ctrl = 3;
     //std::cout<<"torso id: "<<Robot1.GetBodyId("torso")<<std::endl;
     //std::cout<<"body name: "<<Robot1.GetBodyName(fbody_id[2])<<std::endl;
     //std::cout<<"torso position: "<<CalcBodyToBaseCoordinates(Robot1,q0,fbody_id[2],relPos,true).transpose()<<std::endl;
@@ -211,8 +211,8 @@ void Robot_Model::Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, c
 
     for(unsigned int i=0;i<nID;i++)
     {
-        BodySpatialJacobian_Base(Robot1,q0,fbody_id[i],tempG, true);
-        //CalcBodySpatialJacobian(Robot1,q0,fbody_id[i],tempG,true);
+        tempG = MatrixXd::Zero(6,Robot1.dof_count);
+        CalcPointJacobian6D(Robot1,q0,fbody_id[i],relPos,tempG,true);
         if(i<nID-1)
         {
             temp_pGF.block(i*6,0,6,Robot1.dof_count) = tempG;
@@ -238,7 +238,8 @@ void Robot_Model::Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, c
 
     tempG = MatrixXd::Zero(3,Robot1.dof_count);
     Get_COG_Jacobian(q0,tempG);
-    temp_pGF.block(6*(nID-1)+Ort_ind.size(),0,CG_ctrl,Robot1.dof_count) = tempG.block(1,0,CG_ctrl,Robot1.dof_count);
+    //CalcPointJacobian6D(Robot1,q0,Robot1.GetBodyId("Waist"),relPos,tempG,true);
+    temp_pGF.block(6*(nID-1)+Ort_ind.size(),0,CG_ctrl,Robot1.dof_count) = tempG.block(0,0,CG_ctrl,Robot1.dof_count);
     _Jc = temp_pGF;
     _pGF = pseudoInverse(temp_pGF);
 }
@@ -358,6 +359,7 @@ void Robot_Model::Get_COG_Velocity(const VectorXd &q0, const VectorXd &qd0, Vect
 MatrixXd Robot_Model::Get_pseudoInverse(const MatrixXd &Jmat)
 {
     MatrixXd pJmat;
+    pJmat = MatrixXd::Zero(Jmat.cols(),Jmat.rows());
     pJmat = Jmat.transpose()*((Jmat*Jmat.transpose()).inverse());
     //pJmat = pseudoInverse(Jmat);
     return(pJmat);

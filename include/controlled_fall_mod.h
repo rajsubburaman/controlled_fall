@@ -41,16 +41,26 @@
 #include <geometry_msgs/WrenchStamped.h>
 #include <controlled_fall/energyState.h>
 #include <custom_msg/energyCState.h>
+#include <controlled_fall/stateCtrl.h>
 
 using namespace RigidBodyDynamics;
 using namespace Eigen;
 using ecl::CubicSpline;
+using ecl::CubicPolynomial;
 
 struct cub_traj
 {
     double _ini_time, _end_time;
     double _iniQ, _endQ;
     CubicSpline cubic;
+};
+
+struct cub_cart_traj
+{
+    std::vector<double> t_vec;
+    std::vector<Vector3d> pos_vec;
+    CubicSpline cart_cubic;
+    CubicPolynomial cart_poly;
 };
 
 struct endEff
@@ -79,7 +89,7 @@ private:
             rleg_1, rleg_2, rleg_3, rleg_4, rleg_5, rleg_6,
             torso_1, torso_2, torso_3, neck_1, neck_2, pub_energy;
 
-    ros::Publisher cg_velZ, l_sole_accZ;
+    ros::Publisher cg_velZ, l_sole_accZ, pub_ctrl_state;
 
     // Services
     ros::ServiceClient pause_Sim;
@@ -96,6 +106,7 @@ private:
     Model rob_mod;
     Robot_Model *robot1 = NULL;
     cub_traj *wman_cub, *wman_hcub;
+    cub_cart_traj *wman_cart_cub, *wman_leg_cub;
 
     std::string rob_chain[31];
     double dt,t1,t2,rob_mass;
@@ -106,14 +117,14 @@ private:
     unsigned int execute_pose, prev_Ind, n_endEff,
                  act_eshaping, act_effctrl, act_impellip;
 
-    bool homing_pose, cntrlF_pose;
+    bool homing_pose, cntrlF_pose, gen_traj;
 
     std::map<std::string, double> jnt_angs;
     std::map<std::string, double> jnt_vels;
 
     VectorXd Q, Qd, Qdd, Q_comp, Q_ini, Q_cur, delta_q, Ref_pose, Ref_hpose, pRef_pose;
     VectorXd Q_sense, Qd_sense, Qdd_sense, Qd_prev, IMU_sense, j_Ulimit, j_Llimit;
-    Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc, Lh_des;
+    Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc, Lh_des, Lleg_ref, Lleg_cur;
     Matrix3d Lh_ort_des, Base_Ort_Mat;
 
     std::vector<Vector3d> pend_rdat;
@@ -127,6 +138,7 @@ private:
 
     //controlled_fall::energyState energyData;
     custom_msg::energyCState energyData;
+    controlled_fall::stateCtrl ctrlStateData;
 
     std::vector<endEff> endEff_cData;
 
@@ -169,7 +181,7 @@ public:
     void end_block(const char* block_name);
 
     void print_Vec(const char* filename,
-                   const Vector2d &vec);
+                   const VectorXd &vec);
 
     void jnt_lmtCheck(VectorXd &_qVal);
 
@@ -189,14 +201,20 @@ public:
 
     double signVal(const double &val);
 
+    void pub_control_state(const double &comp_time);
+
     void compute_fTime(VectorXd &q_desired, VectorXd &q_initial);
 
     double polynomial_interpolation(double value_f, double time, double t_f);
 
     void Extract_data();
 
-    void gen_cubic(const double &ini_Time, const double &end_Time, const VectorXd &iniQ, const VectorXd &endQ,
+    void gen_cubic_joint(const double &ini_Time, const double &end_Time, const VectorXd &iniQ, const VectorXd &endQ,
                    const char *pName);
+
+    void gen_cubic_joint_via(const std::vector<double> &_t_vec, const std::vector<VectorXd> &_pos_vec, const char *pName);
+
+    void gen_cubic_cart(const std::vector<double> &_t_vec, const std::vector<Vector3d> &_pos_vec, const char *pName);
 
     void update_cubic();
 
@@ -204,7 +222,13 @@ public:
 
     void sel_Ort(std::vector<unsigned int> &eff_Ort, const Vector3d &Ort_seq);
 
+    void compute_capPoint(Vector3d &cap_point);
+
     void control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, VectorXd &des_endEff_vel, VectorXd &qd_endEff);
+
+    void control_legs(MatrixXd &_Jleg, MatrixXd &_pi_Jeff, VectorXd &qd_endEff);
+
+    void joint_control_leg(VectorXd &_qd_leg);
 
     void grad_impF(const double &impF_inst, const VectorXd &endEff_vel, const double &e, const VectorXd &normVec,
                    VectorXd &gradVec);
@@ -224,6 +248,8 @@ public:
 
     void energy_shaping_CG(const VectorXd &q_inst, const VectorXd &qd_inst, const Vector3d &cg_inst,
                            VectorXd &q_update);
+
+    void CG_ctrl(const MatrixXd &_Jcog_p, const Vector3d &_waist_vel, VectorXd &qd_cog_ref);
 
     void TIP_dynamics(const Vector3d &x_inst, const double &ctrl_u, Vector3d &xd_inst, double &rd);
 
