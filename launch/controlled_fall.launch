@@ -1,0 +1,3 @@
+<launch>
+<node name="controlled_fall_node" pkg="controlled_fall" type="controlled_fall_node" launch-prefix="xterm -e"/>
+</launch>

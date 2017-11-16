@@ -173,6 +173,18 @@ std::vector<unsigned int> Robot_Model::Extract_indices(const VectorXd &Ang_vec, 
     return(indices);
 }
 
+MatrixXd Robot_Model::act_joint_sel()
+{
+    MatrixXd Zeros, Iden1, Smat;
+    Zeros = MatrixXd::Zero(Robot1.dof_count-6,6);
+    Iden1 = MatrixXd::Identity(Robot1.dof_count-6,Robot1.dof_count-6);
+    Smat = MatrixXd::Zero(Robot1.dof_count-6,Robot1.dof_count);
+    Smat.block(0,0,Robot1.dof_count-6,6) = Zeros;
+    Smat.block(0,6,Robot1.dof_count-6,Robot1.dof_count-6) = Iden1;
+
+    return(Smat);
+}
+
 void Robot_Model::Get_COG_Jacobian(const VectorXd &q0, MatrixXd &_G)
 {
     VectorXd qd0 = VectorXd::Zero(q0.size());
@@ -206,11 +218,12 @@ void Robot_Model::Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, c
 {
     std::cout<<"/*************************************** Enters pseudo footCoG *************************************/"<<std::endl;
     std::cout<<"q0 size: "<<q0.size()<<std::endl;
+    std::cout<<q0.transpose()<<std::endl;
     std::cout<<Robot1.dof_count<<std::endl;
     VectorXd qd0;
     qd0 = VectorXd::Zero(q0.size());
     std::vector<unsigned int> fbody_id;
-    //fbody_id.push_back(Robot1.GetBodyId("l_sole"));
+    fbody_id.push_back(Robot1.GetBodyId("l_sole"));
     fbody_id.push_back(Robot1.GetBodyId("r_sole"));
     fbody_id.push_back(Robot1.GetBodyId("torso"));
     Vector3d relPos(0.0,0.0,0.0);
@@ -263,8 +276,6 @@ void Robot_Model::Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, c
 void Robot_Model::compute_capPoint(const Vector3d &CoG_vel, const double &rob_ht, Vector3d &cap_point)
 {
     cap_point = CoG_vel*(sqrt(rob_ht/-Robot1.gravity(2)));
-    //std::cout<<"gravity: "<<-Robot1.gravity(2)<<std::endl;
-    //std::cout<<"Capture point computed: "<<cap_point.transpose()<<std::endl;
 }
 
 void Robot_Model::GetTau(const VectorXd &q0, const VectorXd &qd0, const VectorXd &qdd0,
@@ -324,6 +335,18 @@ void Robot_Model::Get_COG(const VectorXd &q0, const VectorXd &qd0, double &_tot_
     _tot_mass = mass;
 }
 
+void Robot_Model::Get_RPY(const Matrix3d &Ort_Mat, Vector3d &eul_ang)
+{
+    tfScalar r,p,y;
+    tf::Matrix3x3 tfOrt,tfOrt_des, tfOrt_int;
+    tfOrt.setValue(Ort_Mat(0,0),Ort_Mat(1,0),Ort_Mat(2,0),
+                   Ort_Mat(0,1),Ort_Mat(1,1),Ort_Mat(2,1),
+                   Ort_Mat(0,2),Ort_Mat(1,2),Ort_Mat(2,2));
+    tf::Matrix3x3(tfOrt).getRPY(r,p,y,1);
+    eul_ang.setZero(3);
+    eul_ang(0) = r; eul_ang(1) = p; eul_ang(2) = y;
+}
+
 void Robot_Model::Quat_Eul(const Vector4d &Quat, Vector3d &Eul)
 {
     double heading, attitude, bank;
@@ -364,6 +387,13 @@ void Robot_Model::Quat_Eul(const Vector4d &Quat, Vector3d &Eul)
     bank = atan2((2*x*w)-(2*y*z) , -sqx + sqy - sqz + sqw);
 
     Eul << bank,heading,attitude;
+}
+
+void Robot_Model::Get_Ort_err(const Matrix3d &_cur_Ort, const Matrix3d &_des_Ort, Vector3d &_ort_err)
+{
+    _ort_err.setZero(3);
+    _ort_err = 0.5*((_cur_Ort.col(0).cross(_des_Ort.col(0))) + (_cur_Ort.col(1).cross(_des_Ort.col(1))) +
+                      (_cur_Ort.col(2).cross(_des_Ort.col(2))));
 }
 
 void Robot_Model::Get_COG_Velocity(const VectorXd &q0, const VectorXd &qd0, Vector3d &_cogVel)

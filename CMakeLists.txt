@@ -133,7 +133,8 @@ include_directories( include
 ${RBDL_CONFIG_DIR} ${RBDL_URDFReader_INCLUDE_DIR}
 )
 
-add_executable(controlled_fall_node src/controlled_fall_node.cpp src/controlled_fall_mod.cpp src/Robot_Model.cpp)
+add_executable(controlled_fall_node src/controlled_fall_node.cpp src/controlled_fall_mod.cpp src/Robot_Model.cpp
+               src/TIP_Model.cpp src/General_Func.cpp src/Cubic_Func.cpp src/Energy_Stepping.cpp)
 target_link_libraries(controlled_fall_node ${catkin_LIBRARIES}
         ${RBDL_LIBRARY}
 	${RBDL_URDFReader_LIBRARY}

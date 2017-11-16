@@ -41,37 +41,37 @@
 #include <geometry_msgs/WrenchStamped.h>
 #include <controlled_fall/energyState.h>
 #include <custom_msg/energyCState.h>
+#include <custom_msg/robot_state.h>
 #include <controlled_fall/stateCtrl.h>
+#include <General_Func.h>
+#include <TIP_Model.h>
+#include <Cubic_Func.h>
+#include <Energy_Stepping.h>
 
 using namespace RigidBodyDynamics;
 using namespace Eigen;
-using ecl::CubicSpline;
-using ecl::CubicPolynomial;
 
-struct cub_traj
+struct ESh_Struct
 {
-    double _ini_time, _end_time;
-    double _iniQ, _endQ;
-    CubicSpline cubic;
+    bool enable;
+    unsigned int traj_count;
+    double umax, K;
+    Vector3d cmd_vel;
+    std::vector<unsigned int> torso_Ort;
+    std::vector<unsigned int> fxd_body;
+    VectorXd qd_ref;
 };
 
-struct cub_cart_traj
+struct Step_Struct
 {
-    std::vector<double> t_vec;
-    std::vector<Vector3d> pos_vec;
-    CubicSpline cart_cubic;
-    CubicPolynomial cart_poly;
+    bool enable;
+    unsigned int traj_count;
+    double Kp, Kd, step_time;
+    std::vector<unsigned int> fxd_body;
+    std::vector<unsigned int> mv_body;
+    std::vector<Vector3d> pos_ref;
+    VectorXd qd_ref;
 };
-
-struct endEff
-{
-    std::string lnk_name;
-    unsigned int body_ID;
-    Vector3d pos_ref;
-    Matrix3d ort_ref;
-    std::vector<unsigned int> Ort_ind_ctrl;
-};
-
 
 class controlled_fall_mod
 {
@@ -80,7 +80,7 @@ private:
     ros::NodeHandle n;
 
     // Subscribers
-    ros::Subscriber sub1, sub2, sub3, sub4, sub5;
+    ros::Subscriber sub1;
 
     // Publishers
     ros::Publisher larm_1, larm_2, larm_3, larm_4, larm_5, larm_6, larm_7,
@@ -97,166 +97,101 @@ private:
     ros::ServiceServer Modify_Gain;
     ros::ServiceServer CtrlStrategy_Server;
 
-    // Sensor msgs
-    sensor_msgs::JointState sen_jnt;
-    gazebo_msgs::ModelStates sen_baseSt;
-    sensor_msgs::Imu sen_IMU;
-    geometry_msgs::WrenchStamped sen_Lwrist, sen_Rwrist;
-
     Model rob_mod;
     Robot_Model *robot1 = NULL;
-    cub_traj *wman_cub, *wman_hcub;
-    cub_cart_traj *wman_cart_cub, *wman_leg_cub;
+    General_Func gen_func;
+    TIP_Model *tip_mod = NULL;
+    Cubic_Func *cubic_func = NULL;
+    Energy_Stepping *energy_step = NULL;
+    ESh_Struct *esh_struct;
+    Step_Struct *step_struct;
 
     std::string rob_chain[31];
-    double dt,t1,t2,rob_mass;
-    double ini_time, final_time, current_time, spline_dt;
-    double poly_a, poly_b, poly_c;
-    double ke,pe,te,Kp,Kd;
+    double dt,t1,t2,rob_mass, rob_ht;
+    double ini_time, current_time;
     double res_LHforce, res_RHforce;
-    unsigned int execute_pose, prev_Ind, n_endEff,
-                 act_eshaping, act_effctrl, act_impellip;
-
-    bool homing_pose, cntrlF_pose, gen_traj;
+    double umax, u_dt, Keff, Kellip, qd_limit, K;
 
     std::map<std::string, double> jnt_angs;
     std::map<std::string, double> jnt_vels;
 
-    VectorXd Q, Qd, Qdd, Q_comp, Q_ini, Q_cur, delta_q, Ref_pose, Ref_hpose, pRef_pose;
-    VectorXd Q_sense, Qd_sense, Qdd_sense, Qd_prev, IMU_sense, j_Ulimit, j_Llimit;
+    VectorXd Q, Qd, Qdd, Q_comp, Q_ini, Q_cur, delta_q, Ref_pose, Ref_hpose;
+    VectorXd Q_sense, Qd_sense, IMU_sense, j_Ulimit, j_Llimit;
     Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc, Lh_des, Lleg_ref, Lleg_cur;
-    Matrix3d Lh_ort_des, Base_Ort_Mat;
-
-    std::vector<Vector3d> pend_rdat;
-    std::vector<Vector3d> eff_MaxPos;
-    VectorXd pend_state;
-    std::vector<double> traj_t;
-
-    double umax, u_dt, Keff, Kellip, qd_limit, K;
-    double len_torso, len_upperArm, len_lowerArm,rarm_len, larm_len;
     Vector3d nVec, eff_des_vel, vel_limit;
 
     //controlled_fall::energyState energyData;
     custom_msg::energyCState energyData;
+    custom_msg::robot_state robState;
     controlled_fall::stateCtrl ctrlStateData;
-
-    std::vector<endEff> endEff_cData;
-
 
 public:
     bool readSim = false;
     bool eff_posref_set = false;
-
     unsigned int count, traj_count, resCF;
-
     Vector2d d_impF;
 
+    // constructor and destructor
     controlled_fall_mod(Model model0);
-
     ~controlled_fall_mod();
 
+    // service calls
     bool cfall_call(custom_srvs::InitCtrlFall::Request &req,
                     custom_srvs::InitCtrlFall::Response &res);
-
     bool gain_call(custom_srvs::onlineGainModf::Request &req,
                    custom_srvs::onlineGainModf::Response &res);
-
     bool strategy_call(controlled_fall::CtrlFall_Strategies::Request &req,
                        controlled_fall::CtrlFall_Strategies::Response &res);
 
-    void read_ParamFile(const char *filename);
-
+    // Initializing routines
     void init_Param();
-
     void init_Subs();
-
     void init_Pubs();
-
     void init_Srvs();
-
     void Init();
 
-    void start_block(const char* block_name);
+    // General functions
+    void read_ParamFile(const char *filename);
 
-    void end_block(const char* block_name);
+    // subscriber callback
+    void robot_state_Callback(const custom_msg::robot_state &msg_rob_state);
 
-    void print_Vec(const char* filename,
-                   const VectorXd &vec);
-
-    void readData_file(const char *filename, const unsigned int &dat_size, const char *VarName);
-
-    void actJoints_Callback(const sensor_msgs::JointState &msg_Ajnt);
-
-    void baseJoints_Callback(const gazebo_msgs::ModelStates &msg_Bjnt);
-
-    void IMU_Callback(const sensor_msgs::Imu &msg_Imu);
-
-    void ft_Lwrist_Callback(const geometry_msgs::WrenchStamped &msg_ft_Lw);
-
-    void ft_Rwrist_Callback(const geometry_msgs::WrenchStamped &msg_ft_Rw);
-
-    void UpdateSim_timestep();
-
-    double signVal(const double &val);
-
+    // publishers
     void pub_control_state(const double &comp_time);
 
-    void compute_fTime(VectorXd &q_desired, VectorXd &q_initial);
-
-    double polynomial_interpolation(double value_f, double time, double t_f);
+    // robot state
+    void UpdateSim_timestep();
 
     void Extract_data();
 
-    void gen_cubic_joint(const double &ini_Time, const double &end_Time, const VectorXd &iniQ, const VectorXd &endQ,
-                   const char *pName);
+    void fall_strategy_exec(VectorXd &q_update);
 
-    void gen_cubic_joint_via(const std::vector<double> &_t_vec, const std::vector<VectorXd> &_pos_vec, const char *pName);
+    // energy shaping related functions
+    void eshaping_TIP_ctrlU();
 
-    void gen_cubic_cart(const std::vector<double> &_t_vec, const std::vector<Vector3d> &_pos_vec, const char *pName);
+    void eshaping_ctrl_struct();
 
-    void update_cubic();
+    void eshaping_ctrl_update();
 
-    void get_traj(const double &_dt, const char *pName, VectorXd &_delta_q);
+    // stepping related functions
+    void stepping_input();
 
-    void sel_Ort(std::vector<unsigned int> &eff_Ort, const Vector3d &Ort_seq);
+    void stepping_ctrl_struct(const std::vector<Vector3d> &_pos_ref);
 
-    void compute_capPoint(Vector3d &cap_point);
+    void stepping_ctrl_update();
 
-    void control_endEff(MatrixXd &_Jeff, MatrixXd &_pi_Jeff, VectorXd &des_endEff_vel, VectorXd &qd_endEff);
+    void energy_shaping_CG(const VectorXd &q_inst, const VectorXd &qd_inst, const Vector3d &cg_inst,
+                           VectorXd &q_update);
 
     void control_legs(MatrixXd &_Jleg, MatrixXd &_pi_Jeff, VectorXd &qd_endEff);
 
     void joint_control_leg(VectorXd &_qd_leg);
 
-    void grad_impF(const double &impF_inst, const VectorXd &endEff_vel, const double &e, const VectorXd &normVec,
-                   VectorXd &gradVec);
-
-    void control_impEff(VectorXd &qd_impEff);
-
-    void pose_sel();
-
     void compute_qd();
+
+    void update_q(VectorXd &_qd_ref, VectorXd &q_update);
 
     void pub_jntVal();
 
-    bool pose_check();
-
-    void max_endEffPos();
-
-    void energy_shaping_CG(const VectorXd &q_inst, const VectorXd &qd_inst, const Vector3d &cg_inst,
-                           VectorXd &q_update);
-
-    void CG_ctrl(const MatrixXd &_Jcog_p, const Vector3d &_waist_vel, VectorXd &qd_cog_ref);
-
-    void TIP_dynamics(const Vector3d &x_inst, const double &ctrl_u, Vector3d &xd_inst, double &rd);
-
-    void control_input(const Vector3d &x_inst, const double &mass_pend, const double &rd,
-                       const double &umax, double &ctrl_u);
-
-    void endEff_desPos(const Vector3d &waist_cur, const Vector3d &endEff_cur, const unsigned int &eff_ID,
-                       Vector3d &endEff_tgt, Vector3d &vel_cmd);
-
-    void endEff_OrtCtrl();
-    void endEff_PosRef(const std::string &link_name, Vector3d &Pos_ref);
 };
 #endif

@@ -44,12 +44,20 @@ public:
     std::vector<unsigned int> Extract_indices(const VectorXd &Ang_vec,
                                               const double &cutoff, const char *RelOp);
 
+    VectorXd filter_qd(const VectorXd &qd_vec, const double &cutoff, const char *RelOp);
+
+    MatrixXd act_joint_sel();
+
     void GetTau(const VectorXd &q0, const VectorXd &qd0, const VectorXd &qdd0,
                 const std::vector<unsigned int> &_bodyID, VectorXd &tau0);
 
     void Get_COG(const VectorXd &q0, const VectorXd &qd0, double &_tot_mass, Vector3d &_CoM);
 
+    void Get_RPY(const Matrix3d &Ort_Mat, Vector3d &eul_ang);
+
     void Quat_Eul(const Vector4d &Quat, Vector3d &Eul);
+
+    void Get_Ort_err(const Matrix3d &_cur_Ort, const Matrix3d &_des_Ort, Vector3d &_ort_err);
 
     void Get_COG_Velocity(const VectorXd &q0, const VectorXd &qd0, Vector3d &_cogVel);
 

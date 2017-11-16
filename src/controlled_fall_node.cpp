@@ -37,9 +37,10 @@ int main(int argc, char **argv)
         begin_time = ros::Time::now().toSec();
       //if((controlledFall_mod->count > 250)&&(controlledFall_mod->resCF==1))
       //{
-          controlledFall_mod->Extract_data();
+
           if(controlledFall_mod->readSim==true)
           {
+              controlledFall_mod->Extract_data();
               controlledFall_mod->compute_qd();
               controlledFall_mod->pub_jntVal();
           }
