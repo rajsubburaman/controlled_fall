@@ -20,12 +20,15 @@ private:
 
 public:
     void read_ParamFile(const char *filename, std::vector<double> &_param_vec);
+    void read_File2Mat(const char *filename, MatrixXd &_param_Mat);
     void start_block(const char* block_name);
     void end_block(const char* block_name);
     void print_Vec(const char* filename,
                    const VectorXd &vec);
     void readData_file(const char *filename, const unsigned int &dat_size, const char *VarName);
     double signVal(const double &val);
+    Matrix3d Get_rotMat(const double &_ang, const char* _axis);
+    double Get_planarAngle(const Vector3d &_V1, const Vector3d &_V2, const Vector3d &_Vn, const double &_plane);
 
 };
 

@@ -37,15 +37,7 @@ struct step_edp
     double Kp, Kd, step_time;
     std::vector<Vector3d> pos_ref;
     Matrix3d des_Ort;
-};
-
-struct endEff
-{
-    std::string lnk_name;
-    unsigned int body_ID;
-    Vector3d pos_ref;
-    Matrix3d ort_ref;
-    std::vector<unsigned int> Ort_ind_ctrl;
+    unsigned int traj_count;
 };
 
 class Energy_Stepping
@@ -57,10 +49,10 @@ private:
     Cubic_Func *cubic_func = NULL;
 
     std::vector<Vector3d> eff_MaxPos;
-    std::vector<endEff> endEff_cData;
     VectorXd Qs_ref, Qds_ref;
     e_shaping *esh_dat;
-    step_edp *step_dat, *edp_dat;
+    step_edp *step_dat;
+
 
     double larm_len, rarm_len;
     bool eff_posref_set;
@@ -69,7 +61,7 @@ public:
     bool update_esh, step_gen_traj;
     unsigned int step_traj_count;
 
-    Energy_Stepping(Model _model0, const VectorXd &q0, const VectorXd &qd0);
+    Energy_Stepping(Model &_model0, const VectorXd &q0, const VectorXd &qd0);
 
     ~Energy_Stepping();
 
@@ -89,8 +81,8 @@ public:
 
     void cart_pose_err(const Vector3d &_Ml_des, const Vector3d &_Ml_des_vel, VectorXd &_pose_err, VectorXd &_vel_err);
 
-    void cart_stepping_control(const double &_Kp, const double &_Kd,
-                               const double &_dt, VectorXd &_qd_step);
+    void cart_stepping_control(const double &_Kp, const double &_Kd, const double &_dt, bool &stop_ctrl,
+                               VectorXd &_qd_step);
 
     void joint_traj_gen();
 
@@ -98,7 +90,8 @@ public:
                                 const std::vector<Vector3d> &_ref_pos, const double &_step_time, const double &_Kp,
                                 const double &_Kd, const double &_dt, const unsigned int &_resCF, VectorXd &_qd_step);
 
-
+    void CG_ctrl(const std::vector<unsigned int> &_fxd_body, Vector3d &comp_pos, Vector3d &comp_vel,
+                 VectorXd &qd_cog_ref);
     /*void sel_Ort(std::vector<unsigned int> &eff_Ort, const Vector3d &Ort_seq);
 
     void control_endEff(const std::vector<unsigned int> &_fxd_body, const std::vector<unsigned int> &_mv_body,

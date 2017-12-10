@@ -18,6 +18,9 @@ Cubic_Func::Cubic_Func(const unsigned int &_jnt_size, const unsigned int &_cart_
 
     wman_cog_cub = new cub_cart_traj[3];
     wman_Lleg_cub = new cub_cart_traj[3];
+    wman_Rleg_cub = new cub_cart_traj[3];
+    wman_Lhand_cub = new cub_cart_traj[3];
+    wman_Rhand_cub = new cub_cart_traj[3];
 }
 
 Cubic_Func::~Cubic_Func()
@@ -85,8 +88,10 @@ void Cubic_Func::gen_cubic_joint_via(const std::vector<double> &_t_vec, const st
 }
 
 void Cubic_Func::gen_cubic_cart_via(const std::vector<double> &_t_vec, const std::vector<Vector3d> &_pos_vec,
-                                const char *pName)
+                                const std::string &_pName)
 {
+    std::cout<<"Cubic trajectory generated for: "<<_pName<<std::endl;
+    std::string pName = _pName;
     unsigned int nP = _t_vec.size();
     ecl::Array<double> t_set(nP);
     ecl::Array<double> y_set(nP);
@@ -95,27 +100,29 @@ void Cubic_Func::gen_cubic_cart_via(const std::vector<double> &_t_vec, const std
     for(unsigned int i=0; i<3; i++)
     {
         y_set << _pos_vec[0](i),_pos_vec[1](i),_pos_vec[2](i);
-        if(pName=="cog")
+        if(_pName=="cog")
         {
             wman_cog_cub[i].cart_cubic = CubicSpline::Natural(t_set,y_set);
             std::cout<<wman_cog_cub[i].cart_cubic(0.1)<<std::endl;
         }
-        else if(pName=="Lleg")
+        else if(_pName=="l_sole")
         {
-            wman_Lleg_cub[i].cart_cubic = CubicSpline::Natural(t_set,y_set);
+            wman_Lleg_cub[i].cart_cubic = CubicSpline::ContinuousDerivatives(t_set,y_set,1.0,0);
+            //wman_Lleg_cub[i].cart_cubic = CubicSpline::Natural(t_set,y_set);
             std::cout<<wman_Lleg_cub[i].cart_cubic(0.1)<<std::endl;
         }
-        else if(pName=="Lhand")
+        else if(_pName=="LSoftHand")
         {
             wman_Lhand_cub[i].cart_cubic = CubicSpline::Natural(t_set,y_set);
             std::cout<<wman_Lhand_cub[i].cart_cubic(0.1)<<std::endl;
         }
-        else if(pName=="Rleg")
+        else if(_pName=="r_sole")
         {
-            wman_Rleg_cub[i].cart_cubic = CubicSpline::Natural(t_set,y_set);
+            wman_Rleg_cub[i].cart_cubic = CubicSpline::ContinuousDerivatives(t_set,y_set,0.5,0);
+            //wman_Rleg_cub[i].cart_cubic = CubicSpline::Natural(t_set,y_set);
             std::cout<<wman_Rleg_cub[i].cart_cubic(0.1)<<std::endl;
         }
-        else if(pName=="Rhand")
+        else if(_pName=="RSoftHand")
         {
             wman_Rhand_cub[i].cart_cubic = CubicSpline::Natural(t_set,y_set);
             std::cout<<wman_Rhand_cub[i].cart_cubic(0.1)<<std::endl;
@@ -138,31 +145,31 @@ void Cubic_Func::get_joint_traj(const double &_dt, const char *pName, VectorXd &
     std::cout<<"Enters generate trajectory !"<<std::endl;
 }
 
-void Cubic_Func::get_cart_traj(const double &_dt, const char *pName, Vector3d &_Xpos, Vector3d &Xd_pos)
+void Cubic_Func::get_cart_traj(const double &_dt, const std::string &_pName, Vector3d &_Xpos, Vector3d &Xd_pos)
 {
     for(unsigned int i=0; i<3; i++)
     {
-        if(pName=="cog")
+        if(_pName=="cog")
         {
             _Xpos(i) = wman_cog_cub[i].cart_cubic(_dt);
             Xd_pos(i) = wman_cog_cub[i].cart_cubic.derivative(_dt);
         }
-        else if(pName=="Lleg")
+        else if(_pName=="l_sole")
         {
             _Xpos(i) = wman_Lleg_cub[i].cart_cubic(_dt);
             Xd_pos(i) = wman_Lleg_cub[i].cart_cubic.derivative(_dt);
         }
-        else if(pName=="Rleg")
+        else if(_pName=="r_sole")
         {
             _Xpos(i) = wman_Rleg_cub[i].cart_cubic(_dt);
             Xd_pos(i) = wman_Rleg_cub[i].cart_cubic.derivative(_dt);
         }
-        else if(pName=="Lhand")
+        else if(_pName=="LSoftHand")
         {
             _Xpos(i) = wman_Lhand_cub[i].cart_cubic(_dt);
             Xd_pos(i) = wman_Lhand_cub[i].cart_cubic.derivative(_dt);
         }
-        else if(pName=="Rhand")
+        else if(_pName=="RSoftHand")
         {
             _Xpos(i) = wman_Rhand_cub[i].cart_cubic(_dt);
             Xd_pos(i) = wman_Rhand_cub[i].cart_cubic.derivative(_dt);

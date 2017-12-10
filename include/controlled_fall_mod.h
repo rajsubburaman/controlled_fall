@@ -34,6 +34,7 @@
 #include "kdl/frames.hpp"
 #include <custom_srvs/InitCtrlFall.h>
 #include <custom_srvs/onlineGainModf.h>
+#include <custom_srvs/set_pid.h>
 #include <controlled_fall/CtrlFall_Strategies.h>
 #include <random>
 #include <geometry_msgs/Pose.h>
@@ -47,6 +48,7 @@
 #include <TIP_Model.h>
 #include <Cubic_Func.h>
 #include <Energy_Stepping.h>
+#include <Energy_Dist_PolyH.h>
 
 using namespace RigidBodyDynamics;
 using namespace Eigen;
@@ -70,6 +72,26 @@ struct Step_Struct
     std::vector<unsigned int> fxd_body;
     std::vector<unsigned int> mv_body;
     std::vector<Vector3d> pos_ref;
+    Vector3d step_check, max_step;
+    VectorXd qd_ref;
+};
+
+struct EDP_Struct
+{
+    bool enable;
+    bool freeze_pos;
+    unsigned int fall_dir;
+    unsigned int n_endEff, set_damp, primary_refID;
+    double Kp, Kd;
+    std::vector<unsigned int> fxdbody_ID;
+    std::vector<unsigned int> mvbody_ID;
+    std::vector<Vector3d> ref_Pos;
+    std::vector<unsigned int> Ort_ind_ctrl;
+    std::vector<Matrix3d> ort_ref;
+    std::vector<double> h_crad;
+    Vector4d v_angle;
+    Vector3d primary_ref;
+    Vector3d plane_ref;
     VectorXd qd_ref;
 };
 
@@ -92,7 +114,7 @@ private:
     ros::Publisher cg_velZ, l_sole_accZ, pub_ctrl_state;
 
     // Services
-    ros::ServiceClient pause_Sim;
+    ros::ServiceClient pause_Sim, set_pid_client;
     ros::ServiceServer Cfall_service;
     ros::ServiceServer Modify_Gain;
     ros::ServiceServer CtrlStrategy_Server;
@@ -101,16 +123,20 @@ private:
     Robot_Model *robot1 = NULL;
     General_Func gen_func;
     TIP_Model *tip_mod = NULL;
-    Cubic_Func *cubic_func = NULL;
     Energy_Stepping *energy_step = NULL;
+    Energy_Dist_PolyH *energy_dist = NULL;
+
     ESh_Struct *esh_struct;
     Step_Struct *step_struct;
+    EDP_Struct *edp_struct;
 
     std::string rob_chain[31];
     double dt,t1,t2,rob_mass, rob_ht;
     double ini_time, current_time;
     double res_LHforce, res_RHforce;
     double umax, u_dt, Keff, Kellip, qd_limit, K;
+    double jKp, jKi, jKd;
+    bool cg_ctrl_enable;
 
     std::map<std::string, double> jnt_angs;
     std::map<std::string, double> jnt_vels;
@@ -119,6 +145,8 @@ private:
     VectorXd Q_sense, Qd_sense, IMU_sense, j_Ulimit, j_Llimit;
     Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc, Lh_des, Lleg_ref, Lleg_cur;
     Vector3d nVec, eff_des_vel, vel_limit;
+
+    MatrixXd pid_ini, pid_fall;
 
     //controlled_fall::energyState energyData;
     custom_msg::energyCState energyData;
@@ -176,7 +204,7 @@ public:
     // stepping related functions
     void stepping_input();
 
-    void stepping_ctrl_struct(const std::vector<Vector3d> &_pos_ref);
+    void stepping_ctrl_struct();
 
     void stepping_ctrl_update();
 
@@ -187,11 +215,23 @@ public:
 
     void joint_control_leg(VectorXd &_qd_leg);
 
+    // Energy distribution related
+    void hand_selection();
+
+    void energy_dist_ctrl_struct();
+
+    void energy_dist_input();
+
+    // General Control related functions
     void compute_qd();
 
     void update_q(VectorXd &_qd_ref, VectorXd &q_update);
 
     void pub_jntVal();
+
+    void pid_set_caller(const unsigned int &_bodyID, const unsigned int &_setID);
+
+    void pid_initialize();
 
 };
 #endif

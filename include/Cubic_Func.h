@@ -51,9 +51,9 @@ public:
     void gen_cubic_joint(const double &ini_Time, const double &end_Time, const VectorXd &iniQ, const VectorXd &endQ,
                          const char *pName);
     void gen_cubic_joint_via(const std::vector<double> &_t_vec, const std::vector<VectorXd> &_pos_vec);
-    void gen_cubic_cart_via(const std::vector<double> &_t_vec, const std::vector<Vector3d> &_pos_vec, const char *pName);
+    void gen_cubic_cart_via(const std::vector<double> &_t_vec, const std::vector<Vector3d> &_pos_vec, const std::string &_pName);
     void get_joint_traj(const double &_dt, const char *pName, VectorXd &_delta_q, VectorXd &_delta_qd);
-    void get_cart_traj(const double &_dt, const char *pName, Vector3d &_Xpos, Vector3d &Xd_pos);
+    void get_cart_traj(const double &_dt, const std::string &_pName, Vector3d &_Xpos, Vector3d &Xd_pos);
 };
 
 #endif //CONTROLLED_FALL_CUBIC_FUNC_H

@@ -5,12 +5,13 @@
       <sourceFolder url="file://$MODULE_DIR$/CMakeLists.txt" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/package.xml" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/src/Cubic_Func.cpp" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/src/Robot_Model.cpp" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/src/controlled_fall_mod.cpp" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/src/TIP_Model.cpp" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/src/General_Func.cpp" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/src/Energy_Stepping.cpp" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/src/Robot_Model.cpp" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/src/controlled_fall_node.cpp" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/src/Energy_Dist_PolyH.cpp" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/FindEigen3.cmake" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/FindURDF.cmake" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/FindRBDL.cmake" isTestSource="false" />
