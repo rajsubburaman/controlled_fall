@@ -91,18 +91,20 @@
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/.idea/controlled_fall.iml" afterPath="$PROJECT_DIR$/.idea/controlled_fall.iml" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/.idea/workspace.xml" afterPath="$PROJECT_DIR$/.idea/workspace.xml" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/CMakeLists.txt" afterPath="$PROJECT_DIR$/CMakeLists.txt" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/config/pid_gains_final.txt" afterPath="$PROJECT_DIR$/config/pid_gains_final.txt" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/Cubic_Func.h" afterPath="$PROJECT_DIR$/include/Cubic_Func.h" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/Energy_Stepping.h" afterPath="$PROJECT_DIR$/include/Energy_Stepping.h" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/General_Func.h" afterPath="$PROJECT_DIR$/include/General_Func.h" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/Energy_Dist_PolyH.h" afterPath="$PROJECT_DIR$/include/Energy_Dist_PolyH.h" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/Robot_Model.h" afterPath="$PROJECT_DIR$/include/Robot_Model.h" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/TIP_Model.h" afterPath="$PROJECT_DIR$/include/TIP_Model.h" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/controlled_fall_mod.h" afterPath="$PROJECT_DIR$/include/controlled_fall_mod.h" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/msg/stateCtrl.msg" afterPath="$PROJECT_DIR$/msg/stateCtrl.msg" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/package.xml" afterPath="$PROJECT_DIR$/package.xml" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/Cubic_Func.cpp" afterPath="$PROJECT_DIR$/src/Cubic_Func.cpp" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp" afterPath="$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/Energy_Stepping.cpp" afterPath="$PROJECT_DIR$/src/Energy_Stepping.cpp" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/General_Func.cpp" afterPath="$PROJECT_DIR$/src/General_Func.cpp" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/Robot_Model.cpp" afterPath="$PROJECT_DIR$/src/Robot_Model.cpp" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/TIP_Model.cpp" afterPath="$PROJECT_DIR$/src/TIP_Model.cpp" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/controlled_fall_mod.cpp" afterPath="$PROJECT_DIR$/src/controlled_fall_mod.cpp" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/controlled_fall_node.cpp" afterPath="$PROJECT_DIR$/src/controlled_fall_node.cpp" />
     </list>
     <ignored path="controlled_fall.iws" />
     <ignored path=".idea/workspace.xml" />
@@ -125,9 +127,31 @@
       <file leaf-file-name="Energy_Stepping.cpp" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/Energy_Stepping.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="1260">
-              <caret line="70" column="46" selection-start-line="70" selection-start-column="46" selection-end-line="70" selection-end-column="46" />
+            <state relative-caret-position="361">
+              <caret line="179" column="0" selection-start-line="179" selection-start-column="0" selection-end-line="179" selection-end-column="0" />
               <folding />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="Cubic_Func.cpp" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/Cubic_Func.cpp">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="408">
+              <caret line="322" column="16" selection-start-line="322" selection-start-column="16" selection-end-line="322" selection-end-column="16" />
+              <folding />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="Cubic_Func.h" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/include/Cubic_Func.h">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="243">
+              <caret line="69" column="48" selection-start-line="69" selection-start-column="48" selection-end-line="69" selection-end-column="48" />
+              <folding>
+                <element signature="e#116#135#0" expanded="true" />
+              </folding>
             </state>
           </provider>
         </entry>
@@ -135,28 +159,8 @@
       <file leaf-file-name="Energy_Dist_PolyH.cpp" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="427">
-              <caret line="802" column="0" selection-start-line="802" selection-start-column="0" selection-end-line="802" selection-end-column="0" />
-              <folding />
-            </state>
-          </provider>
-        </entry>
-      </file>
-      <file leaf-file-name="Energy_Dist_PolyH.h" pinned="false" current-in-tab="false">
-        <entry file="file://$PROJECT_DIR$/include/Energy_Dist_PolyH.h">
-          <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="918">
-              <caret line="51" column="29" selection-start-line="51" selection-start-column="29" selection-end-line="51" selection-end-column="29" />
-              <folding />
-            </state>
-          </provider>
-        </entry>
-      </file>
-      <file leaf-file-name="General_Func.h" pinned="false" current-in-tab="false">
-        <entry file="file://$PROJECT_DIR$/include/General_Func.h">
-          <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="450">
-              <caret line="25" column="40" selection-start-line="25" selection-start-column="40" selection-end-line="25" selection-end-column="40" />
+            <state relative-caret-position="-330">
+              <caret line="102" column="24" selection-start-line="102" selection-start-column="24" selection-end-line="102" selection-end-column="24" />
               <folding />
             </state>
           </provider>
@@ -165,33 +169,19 @@
       <file leaf-file-name="General_Func.cpp" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/General_Func.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="2484">
-              <caret line="138" column="12" selection-start-line="138" selection-start-column="12" selection-end-line="138" selection-end-column="12" />
+            <state relative-caret-position="1800">
+              <caret line="100" column="0" selection-start-line="100" selection-start-column="0" selection-end-line="100" selection-end-column="0" />
               <folding />
             </state>
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="Robot_Model.cpp" pinned="false" current-in-tab="false">
-        <entry file="file://$PROJECT_DIR$/src/Robot_Model.cpp">
+      <file leaf-file-name="Energy_Dist_PolyH.h" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/include/Energy_Dist_PolyH.h">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="6534">
-              <caret line="363" column="16" selection-start-line="363" selection-start-column="16" selection-end-line="363" selection-end-column="16" />
-              <folding>
-                <element signature="e#41#65#0" expanded="true" />
-              </folding>
-            </state>
-          </provider>
-        </entry>
-      </file>
-      <file leaf-file-name="Robot_Model.h" pinned="false" current-in-tab="false">
-        <entry file="file://$PROJECT_DIR$/include/Robot_Model.h">
-          <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="1170">
-              <caret line="65" column="0" selection-start-line="65" selection-start-column="0" selection-end-line="65" selection-end-column="0" />
-              <folding>
-                <element signature="e#88#107#0" expanded="true" />
-              </folding>
+            <state relative-caret-position="2070">
+              <caret line="115" column="92" selection-start-line="115" selection-start-column="92" selection-end-line="115" selection-end-column="92" />
+              <folding />
             </state>
           </provider>
         </entry>
@@ -199,8 +189,8 @@
       <file leaf-file-name="controlled_fall_mod.cpp" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/controlled_fall_mod.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="229">
-              <caret line="877" column="45" selection-start-line="877" selection-start-column="45" selection-end-line="877" selection-end-column="45" />
+            <state relative-caret-position="271">
+              <caret line="581" column="52" selection-start-line="581" selection-start-column="52" selection-end-line="581" selection-end-column="52" />
               <folding>
                 <element signature="e#0#32#0" expanded="true" />
               </folding>
@@ -208,14 +198,22 @@
           </provider>
         </entry>
       </file>
+      <file leaf-file-name="TIP_Model.cpp" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/TIP_Model.cpp">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="234">
+              <caret line="13" column="0" selection-start-line="13" selection-start-column="0" selection-end-line="13" selection-end-column="0" />
+              <folding />
+            </state>
+          </provider>
+        </entry>
+      </file>
       <file leaf-file-name="controlled_fall_mod.h" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/include/controlled_fall_mod.h">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="1440">
-              <caret line="80" column="16" selection-start-line="80" selection-start-column="16" selection-end-line="80" selection-end-column="16" />
-              <folding>
-                <element signature="e#63#82#0" expanded="true" />
-              </folding>
+            <state relative-caret-position="882">
+              <caret line="49" column="19" selection-start-line="49" selection-start-column="19" selection-end-line="49" selection-end-column="19" />
+              <folding />
             </state>
           </provider>
         </entry>
@@ -231,24 +229,24 @@
         <option value="$PROJECT_DIR$/src/general_functions.cpp" />
         <option value="$PROJECT_DIR$/include/general_functions.h" />
         <option value="$PROJECT_DIR$/src/General_Func.cpp.cpp" />
-        <option value="$PROJECT_DIR$/include/TIP_Model.h" />
-        <option value="$PROJECT_DIR$/src/TIP_Model.cpp" />
         <option value="$PROJECT_DIR$/src/Fall_Strategies.cpp" />
         <option value="$PROJECT_DIR$/include/Fall_Strategies.h" />
-        <option value="$PROJECT_DIR$/include/Cubic_Func.h" />
-        <option value="$PROJECT_DIR$/src/Cubic_Func.cpp" />
         <option value="$PROJECT_DIR$/src/controlled_fall_node.cpp" />
         <option value="$PROJECT_DIR$/CMakeLists.txt" />
         <option value="$PROJECT_DIR$/include/Energy_Stepping.h" />
-        <option value="$PROJECT_DIR$/include/Robot_Model.h" />
-        <option value="$PROJECT_DIR$/src/Energy_Stepping.cpp" />
-        <option value="$PROJECT_DIR$/include/controlled_fall_mod.h" />
         <option value="$PROJECT_DIR$/include/General_Func.h" />
-        <option value="$PROJECT_DIR$/src/General_Func.cpp" />
-        <option value="$PROJECT_DIR$/include/Energy_Dist_PolyH.h" />
+        <option value="$PROJECT_DIR$/include/Robot_Model.h" />
         <option value="$PROJECT_DIR$/src/Robot_Model.cpp" />
-        <option value="$PROJECT_DIR$/src/controlled_fall_mod.cpp" />
+        <option value="$PROJECT_DIR$/include/TIP_Model.h" />
+        <option value="$PROJECT_DIR$/src/TIP_Model.cpp" />
+        <option value="$PROJECT_DIR$/include/Energy_Dist_PolyH.h" />
+        <option value="$PROJECT_DIR$/src/General_Func.cpp" />
+        <option value="$PROJECT_DIR$/include/controlled_fall_mod.h" />
         <option value="$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp" />
+        <option value="$PROJECT_DIR$/src/controlled_fall_mod.cpp" />
+        <option value="$PROJECT_DIR$/include/Cubic_Func.h" />
+        <option value="$PROJECT_DIR$/src/Cubic_Func.cpp" />
+        <option value="$PROJECT_DIR$/src/Energy_Stepping.cpp" />
       </list>
     </option>
   </component>
@@ -336,24 +334,6 @@
               <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.PsiDirectoryNode" />
             </PATH_ELEMENT>
             <PATH_ELEMENT>
-              <option name="myItemId" value="src" />
-              <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.PsiDirectoryNode" />
-            </PATH_ELEMENT>
-          </PATH>
-          <PATH>
-            <PATH_ELEMENT>
-              <option name="myItemId" value="controlled_fall" />
-              <option name="myItemType" value="com.jetbrains.cidr.projectView.CidrFilesViewHelper$MyProjectTreeStructure$1" />
-            </PATH_ELEMENT>
-            <PATH_ELEMENT>
-              <option name="myItemId" value="controlled_fall" />
-              <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.ProjectViewModuleNode" />
-            </PATH_ELEMENT>
-            <PATH_ELEMENT>
-              <option name="myItemId" value="controlled_fall" />
-              <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.PsiDirectoryNode" />
-            </PATH_ELEMENT>
-            <PATH_ELEMENT>
               <option name="myItemId" value="include" />
               <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.PsiDirectoryNode" />
             </PATH_ELEMENT>
@@ -363,7 +343,7 @@
     </panes>
   </component>
   <component name="PropertiesComponent">
-    <property name="last_opened_file_path" value="$PROJECT_DIR$/../online_set_pid" />
+    <property name="last_opened_file_path" value="$USER_HOME$/Splines-master" />
     <property name="WebServerToolWindowFactoryState" value="false" />
     <property name="settings.editor.selected.configurable" value="CMakeSettings" />
     <property name="settings.editor.splitter.proportion" value="0.2" />
@@ -1073,12 +1053,32 @@
       <workItem from="1512456755959" duration="33088000" />
       <workItem from="1512629437774" duration="28895000" />
       <workItem from="1512717599196" duration="33290000" />
-      <workItem from="1512890537143" duration="8966000" />
+      <workItem from="1512890537143" duration="35340000" />
+      <workItem from="1513060517675" duration="36341000" />
+      <workItem from="1513152546528" duration="14679000" />
+      <workItem from="1513235445073" duration="21574000" />
+      <workItem from="1513285054820" duration="839000" />
+      <workItem from="1513325147971" duration="18842000" />
+      <workItem from="1513351046165" duration="11947000" />
+      <workItem from="1513498581732" duration="30863000" />
+      <workItem from="1513588842018" duration="25411000" />
+      <workItem from="1513689453068" duration="17337000" />
+      <workItem from="1513719529501" duration="737000" />
+      <workItem from="1513756273308" duration="17251000" />
+      <workItem from="1513804319515" duration="5297000" />
+      <workItem from="1513842272250" duration="25843000" />
+      <workItem from="1513929696892" duration="34985000" />
+      <workItem from="1514032865933" duration="4212000" />
+      <workItem from="1514042730468" duration="1598000" />
+      <workItem from="1514046715243" duration="1065000" />
+      <workItem from="1514053562195" duration="4276000" />
+      <workItem from="1514129506636" duration="9671000" />
+      <workItem from="1514371691770" duration="10130000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="1273861000" />
+    <option name="totallyTimeSpent" value="1593133000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="65" y="24" width="1301" height="744" extended-state="6" />
@@ -1086,9 +1086,9 @@
     <layout>
       <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.22290546" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
       <window_info id="TODO" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="6" side_tool="false" content_ui="tabs" />
-      <window_info id="Messages" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.24962631" sideWeight="0.49730977" order="7" side_tool="false" content_ui="tabs" />
-      <window_info id="CMake" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.118086696" sideWeight="0.49423522" order="7" side_tool="false" content_ui="tabs" />
-      <window_info id="Event Log" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.245142" sideWeight="0.50269026" order="7" side_tool="true" content_ui="tabs" />
+      <window_info id="Messages" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.25261584" sideWeight="0.49423522" order="7" side_tool="false" content_ui="tabs" />
+      <window_info id="CMake" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.24215247" sideWeight="0.49423522" order="7" side_tool="false" content_ui="tabs" />
+      <window_info id="Event Log" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.20777279" sideWeight="0.5057648" order="7" side_tool="true" content_ui="tabs" />
       <window_info id="Version Control" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.32884902" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Structure" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
       <window_info id="Terminal" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
@@ -1099,9 +1099,9 @@
       <window_info id="Inspection" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="5" side_tool="false" content_ui="tabs" />
       <window_info id="Run" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.2690583" sideWeight="0.5" order="2" side_tool="false" content_ui="tabs" />
       <window_info id="Hierarchy" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="2" side_tool="false" content_ui="combo" />
-      <window_info id="Find" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.20627803" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
+      <window_info id="Find" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.32436472" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
       <window_info id="Ant Build" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
-      <window_info id="Debug" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.21375187" sideWeight="0.49730977" order="3" side_tool="false" content_ui="tabs" />
+      <window_info id="Debug" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.22421524" sideWeight="0.49730977" order="3" side_tool="false" content_ui="tabs" />
     </layout>
   </component>
   <component name="Vcs.Log.UiProperties">
@@ -1120,37 +1120,37 @@
       <breakpoints>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/TIP_Model.cpp</url>
-          <line>73</line>
+          <line>79</line>
           <option name="timeStamp" value="86" />
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp</url>
-          <line>28</line>
+          <line>29</line>
           <option name="timeStamp" value="110" />
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/controlled_fall_mod.cpp</url>
-          <line>496</line>
+          <line>538</line>
           <option name="timeStamp" value="120" />
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp</url>
-          <line>94</line>
+          <line>127</line>
           <option name="timeStamp" value="125" />
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp</url>
-          <line>227</line>
+          <line>289</line>
           <option name="timeStamp" value="126" />
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/controlled_fall_mod.cpp</url>
-          <line>366</line>
+          <line>391</line>
           <option name="timeStamp" value="140" />
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp</url>
-          <line>675</line>
+          <line>787</line>
           <option name="timeStamp" value="141" />
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
@@ -1159,30 +1159,30 @@
           <option name="timeStamp" value="142" />
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp</url>
-          <line>423</line>
-          <option name="timeStamp" value="143" />
-        </line-breakpoint>
-        <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/controlled_fall_mod.cpp</url>
           <line>40</line>
           <option name="timeStamp" value="146" />
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp</url>
-          <line>708</line>
+          <line>820</line>
           <option name="timeStamp" value="147" />
         </line-breakpoint>
-        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/src/controlled_fall_mod.cpp</url>
-          <line>388</line>
-          <option name="timeStamp" value="148" />
+        <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
+          <url>file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp</url>
+          <line>502</line>
+          <option name="timeStamp" value="156" />
+        </line-breakpoint>
+        <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
+          <url>file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp</url>
+          <line>470</line>
+          <option name="timeStamp" value="157" />
         </line-breakpoint>
       </breakpoints>
       <breakpoints-dialog>
         <breakpoints-dialog />
       </breakpoints-dialog>
-      <option name="time" value="149" />
+      <option name="time" value="160" />
     </breakpoint-manager>
     <watches-manager>
       <configuration name="CMakeRunConfiguration">
@@ -1191,21 +1191,6 @@
     </watches-manager>
   </component>
   <component name="editorHistoryManager">
-    <entry file="file:///usr/include/eigen3/Eigen/src/Core/EigenBase.h">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="124">
-          <caret line="35" column="0" selection-start-line="35" selection-start-column="0" selection-end-line="35" selection-end-column="0" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file:///usr/include/c++/4.8/bits/stl_vector.h" />
-    <entry file="file:///usr/include/eigen3/Eigen/src/plugins/CommonCwiseUnaryOps.h">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="132">
-          <caret line="64" column="0" selection-start-line="64" selection-start-column="0" selection-end-line="64" selection-end-column="0" />
-        </state>
-      </provider>
-    </entry>
     <entry file="file:///usr/include/eigen3/Eigen/src/Core/Matrix.h">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="114">
@@ -1267,7 +1252,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="159">
           <caret line="259" column="0" selection-start-line="259" selection-start-column="0" selection-end-line="259" selection-end-column="0" />
-          <folding />
         </state>
       </provider>
     </entry>
@@ -1277,13 +1261,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="162">
           <caret line="173" column="42" selection-start-line="173" selection-start-column="42" selection-end-line="173" selection-end-column="42" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/include/TIP_Model.h">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="126">
-          <caret line="7" column="0" selection-start-line="7" selection-start-column="0" selection-end-line="14" selection-end-column="25" />
         </state>
       </provider>
     </entry>
@@ -1336,53 +1313,10 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/../ecl/ecl_core/ecl_geometry/include/ecl/geometry/cubic_spline.hpp">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="433">
-          <caret line="122" column="17" selection-start-line="122" selection-start-column="17" selection-end-line="122" selection-end-column="17" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/src/TIP_Model.cpp">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="1242">
-          <caret line="69" column="5" selection-start-line="69" selection-start-column="5" selection-end-line="69" selection-end-column="5" />
-          <folding />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/src/Cubic_Func.cpp">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="1926">
-          <caret line="107" column="33" selection-start-line="107" selection-start-column="33" selection-end-line="107" selection-end-column="33" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/CMakeLists.txt">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="2232">
-          <caret line="124" column="11" selection-start-line="124" selection-start-column="11" selection-end-line="124" selection-end-column="11" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/include/Cubic_Func.h">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="288">
-          <caret line="16" column="0" selection-start-line="16" selection-start-column="0" selection-end-line="16" selection-end-column="0" />
-        </state>
-      </provider>
-    </entry>
     <entry file="file:///usr/include/eigen3/Eigen/src/Core/DenseStorage.h">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="144">
           <caret line="536" column="0" selection-start-line="536" selection-start-column="0" selection-end-line="536" selection-end-column="0" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/include/Energy_Stepping.h">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="810">
-          <caret line="45" column="23" selection-start-line="45" selection-start-column="23" selection-end-line="45" selection-end-column="23" />
         </state>
       </provider>
     </entry>
@@ -1411,7 +1345,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="153">
           <caret line="109" column="0" selection-start-line="109" selection-start-column="0" selection-end-line="109" selection-end-column="0" />
-          <folding />
         </state>
       </provider>
     </entry>
@@ -1426,7 +1359,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="774">
           <caret line="43" column="0" selection-start-line="43" selection-start-column="0" selection-end-line="43" selection-end-column="0" />
-          <folding />
         </state>
       </provider>
     </entry>
@@ -1434,7 +1366,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="180">
           <caret line="395" column="0" selection-start-line="395" selection-start-column="0" selection-end-line="395" selection-end-column="0" />
-          <folding />
         </state>
       </provider>
     </entry>
@@ -1442,17 +1373,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="156">
           <caret line="779" column="0" selection-start-line="779" selection-start-column="0" selection-end-line="779" selection-end-column="0" />
-          <folding />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/include/Robot_Model.h">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="1170">
-          <caret line="65" column="0" selection-start-line="65" selection-start-column="0" selection-end-line="65" selection-end-column="0" />
-          <folding>
-            <element signature="e#88#107#0" expanded="true" />
-          </folding>
         </state>
       </provider>
     </entry>
@@ -1460,7 +1380,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="138">
           <caret line="369" column="5" selection-start-line="369" selection-start-column="5" selection-end-line="369" selection-end-column="5" />
-          <folding />
         </state>
       </provider>
     </entry>
@@ -1478,72 +1397,145 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/include/controlled_fall_mod.h">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="1440">
-          <caret line="80" column="16" selection-start-line="80" selection-start-column="16" selection-end-line="80" selection-end-column="16" />
-          <folding>
-            <element signature="e#63#82#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/src/General_Func.cpp">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="2484">
-          <caret line="138" column="12" selection-start-line="138" selection-start-column="12" selection-end-line="138" selection-end-column="12" />
-          <folding />
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/include/General_Func.h">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="450">
           <caret line="25" column="40" selection-start-line="25" selection-start-column="40" selection-end-line="25" selection-end-column="40" />
-          <folding />
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/include/Energy_Dist_PolyH.h">
+    <entry file="file://$PROJECT_DIR$/include/Robot_Model.h">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="918">
-          <caret line="51" column="29" selection-start-line="51" selection-start-column="29" selection-end-line="51" selection-end-column="29" />
-          <folding />
+        <state relative-caret-position="1674">
+          <caret line="93" column="12" selection-start-line="93" selection-start-column="12" selection-end-line="93" selection-end-column="12" />
         </state>
       </provider>
     </entry>
     <entry file="file://$PROJECT_DIR$/src/Robot_Model.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="6534">
-          <caret line="363" column="16" selection-start-line="363" selection-start-column="16" selection-end-line="363" selection-end-column="16" />
+        <state relative-caret-position="8154">
+          <caret line="453" column="18" selection-start-line="453" selection-start-column="18" selection-end-line="453" selection-end-column="18" />
           <folding>
-            <element signature="e#41#65#0" expanded="true" />
+            <element signature="e#41#65#0" expanded="false" />
           </folding>
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/src/Energy_Stepping.cpp">
+    <entry file="file://$PROJECT_DIR$/include/Energy_Stepping.h">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="1260">
-          <caret line="70" column="46" selection-start-line="70" selection-start-column="46" selection-end-line="70" selection-end-column="46" />
+        <state relative-caret-position="1350">
+          <caret line="75" column="22" selection-start-line="75" selection-start-column="22" selection-end-line="75" selection-end-column="22" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/include/TIP_Model.h">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="540">
+          <caret line="30" column="0" selection-start-line="30" selection-start-column="0" selection-end-line="30" selection-end-column="0" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/TIP_Model.cpp">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="234">
+          <caret line="13" column="0" selection-start-line="13" selection-start-column="0" selection-end-line="13" selection-end-column="0" />
           <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file:///opt/ros/kinetic/include/gazebo_msgs/SetModelState.h">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="234">
+          <caret line="17" column="7" selection-start-line="17" selection-start-column="7" selection-end-line="17" selection-end-column="7" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/CMakeLists.txt">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="439">
+          <caret line="124" column="11" selection-start-line="124" selection-start-column="11" selection-end-line="124" selection-end-column="11" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/include/Energy_Dist_PolyH.h">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="2070">
+          <caret line="115" column="92" selection-start-line="115" selection-start-column="92" selection-end-line="115" selection-end-column="92" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file:///usr/local/include/Splines.hh" />
+    <entry file="file://$PROJECT_DIR$/include/controlled_fall_mod.h">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="882">
+          <caret line="49" column="19" selection-start-line="49" selection-start-column="19" selection-end-line="49" selection-end-column="19" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/General_Func.cpp">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="1800">
+          <caret line="100" column="0" selection-start-line="100" selection-start-column="0" selection-end-line="100" selection-end-column="0" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file:///usr/local/include/Splines/Splines.hh">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="-359">
+          <caret line="2293" column="8" selection-start-line="2293" selection-start-column="8" selection-end-line="2293" selection-end-column="8" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/../ecl/ecl_core/ecl_geometry/include/ecl/geometry/cubic_spline.hpp">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="788">
+          <caret line="99" column="58" selection-start-line="99" selection-start-column="58" selection-end-line="99" selection-end-column="58" />
         </state>
       </provider>
     </entry>
     <entry file="file://$PROJECT_DIR$/src/controlled_fall_mod.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="229">
-          <caret line="877" column="45" selection-start-line="877" selection-start-column="45" selection-end-line="877" selection-end-column="45" />
+        <state relative-caret-position="271">
+          <caret line="581" column="52" selection-start-line="581" selection-start-column="52" selection-end-line="581" selection-end-column="52" />
           <folding>
             <element signature="e#0#32#0" expanded="true" />
           </folding>
         </state>
       </provider>
     </entry>
+    <entry file="file://$PROJECT_DIR$/include/Cubic_Func.h">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="243">
+          <caret line="69" column="48" selection-start-line="69" selection-start-column="48" selection-end-line="69" selection-end-column="48" />
+          <folding>
+            <element signature="e#116#135#0" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/Cubic_Func.cpp">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="408">
+          <caret line="322" column="16" selection-start-line="322" selection-start-column="16" selection-end-line="322" selection-end-column="16" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/Energy_Stepping.cpp">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="361">
+          <caret line="179" column="0" selection-start-line="179" selection-start-column="0" selection-end-line="179" selection-end-column="0" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
     <entry file="file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="427">
-          <caret line="802" column="0" selection-start-line="802" selection-start-column="0" selection-end-line="802" selection-end-column="0" />
+        <state relative-caret-position="-330">
+          <caret line="102" column="24" selection-start-line="102" selection-start-column="24" selection-end-line="102" selection-end-column="24" />
           <folding />
         </state>
       </provider>

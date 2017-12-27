@@ -37,6 +37,8 @@ public:
 
     void construct_plane(const Vector3d &p1, const Vector3d &p2, const Vector3d &p3, Vector4d &coeff_vec);
 
+    double plane_dist(const Vector4d &_plane_coeff, const Vector3d &_pt);
+
     void plane_proj_pt(const Vector4d &_coeff_vec, const Vector3d &ini_pos, Vector3d &proj_pos);
 
     void Planar_angleWN(const Vector3d &v1, const Vector3d &v2, const unsigned int &plane,

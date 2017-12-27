@@ -93,9 +93,16 @@ void Robot_Model::construct_plane(const Vector3d &p1, const Vector3d &p2, const 
     Vector3d normV(0.0,0.0,0.0);
     normV = ((p3-p1).cross(p2-p1));
     coeff_vec.segment(0,3) = normV;
-    coeff_vec(3) = normV.dot(p1);
+    coeff_vec(3) = -1*(normV.dot(p1));
 
+    std::cout<<"Plane coeff: "<<std::endl;
     std::cout<<coeff_vec.transpose()<<std::endl;
+}
+
+double Robot_Model::plane_dist(const Vector4d &_plane_coeff, const Vector3d &_pt)
+{
+    Vector3d coeff_vec(_plane_coeff(0),_plane_coeff(1),_plane_coeff(2));
+    return((_pt.dot(coeff_vec)) + _plane_coeff(3));
 }
 
 void Robot_Model::plane_proj_pt(const Vector4d &_coeff_vec, const Vector3d &ini_pos, Vector3d &proj_pos)
@@ -117,11 +124,11 @@ void Robot_Model::Planar_angleWN(const Vector3d &v1, const Vector3d &v2, const u
 {
     Vector3d V1,V2;
     V1 = v1; V2 = v2;
-    if(!(plane==0))
-    {
+    //if(!(plane==0))
+    //{
         V1(plane)=0;
         V2(plane)=0;
-    }
+    //}
 
     Angle = atan2((V1.cross(V2)).norm(),V1.dot(V2));
     Angle = (180/PI)*Angle;
@@ -132,11 +139,11 @@ void Robot_Model::Planar_angle(const Vector3d &v1, const Vector3d &v2, const Vec
 {
     Vector3d V1(0.0,0.0,0.0), V2(0.0,0.0,0.0);
     V1 = v1; V2 = v2;
-    if(!(plane==0))
-    {
+    //if(!(plane==0))
+    //{
         V1(plane)=0;
         V2(plane)=0;
-    }
+    //}
     int sgn;
     Angle = atan2((V1.cross(V2)).norm(),V1.dot(V2));
     //Angle = (180/PI)*Angle;

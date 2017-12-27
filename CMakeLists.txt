@@ -23,6 +23,7 @@ find_package(RBDL COMPONENTS URDFReader REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(URDF REQUIRED)
 find_package(OpenCV REQUIRED)
+find_package(SPLINES REQUIRED)
 find_package(ecl_geometry REQUIRED)
 #find_package(orocos_kdl)
 ## System dependencies are found with CMake's conventions
@@ -127,9 +128,10 @@ catkin_package(
 ## Specify additional locations of header files
 ## Your package locations should be listed before other locations
 # include_directories(include)
-
+MESSAGE(STATUS "Splines found: ${SPLINES_INCLUDE_DIR}")
+MESSAGE(STATUS "Splines found: ${SPLINES_LIBRARIES}")
 include_directories( include 
-  ${catkin_INCLUDE_DIRS} ${RBDL_INCLUDE_DIR} ${EIGEN3_INCLUDE_DIR}    ${URDF_INCLUDE_DIRS}
+  ${catkin_INCLUDE_DIRS} ${RBDL_INCLUDE_DIR} ${EIGEN3_INCLUDE_DIR} ${URDF_INCLUDE_DIRS} ${SPLINES_INCLUDE_DIR}
 ${RBDL_CONFIG_DIR} ${RBDL_URDFReader_INCLUDE_DIR}
 )
 
@@ -139,7 +141,10 @@ target_link_libraries(controlled_fall_node ${catkin_LIBRARIES}
         ${RBDL_LIBRARY}
 	${RBDL_URDFReader_LIBRARY}
 	${URDF_LIBRARIES}
-        ${OpenCV_LIBRARIES})
+        ${OpenCV_LIBRARIES}
+        ${SPLINES_LIBRARIES}/libGenericContainer.a
+        ${SPLINES_LIBRARIES}/libSplines.a
+        )
 add_dependencies(controlled_fall_node controlled_fall_generate_messages_cpp)
 #add_dependencies(controlled_fall )
 ## Declare a C++ library

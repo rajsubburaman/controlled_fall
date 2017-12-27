@@ -21,6 +21,41 @@ Cubic_Func::Cubic_Func(const unsigned int &_jnt_size, const unsigned int &_cart_
     wman_Rleg_cub = new cub_cart_traj[3];
     wman_Lhand_cub = new cub_cart_traj[3];
     wman_Rhand_cub = new cub_cart_traj[3];
+
+    wman_Lleg_Qcub = new cub_quat_traj[1];
+    wman_Rleg_Qcub = new cub_quat_traj[1];
+    wman_Lhand_Qcub = new cub_quat_traj[1];
+    wman_Rhand_Qcub = new cub_quat_traj[1];
+
+    /*SplinesLoad::QuinticSpline qspline;
+    SplinesLoad::PchipSpline pc_spline;
+    SplinesLoad::CubicSpline cub_spline;
+    SplinesLoad::BesselSpline b_spline;
+    double x[] = {0, 0.125, 0.25};
+    double y[] = {0, 0.2, 0.0};
+    ecl::CubicSpline ecl_cont_spline;
+    ecl::Array<double> t_set(3);
+    ecl::Array<double> y_set(3);
+    t_set << x[0],x[1],x[2];
+    y_set << y[0],y[1],y[2];
+
+    ecl_cont_spline = ecl::CubicSpline::Natural(t_set,y_set);
+    //qspline.build(x,y,3);
+    pc_spline.build(x,y,3);
+    //cub_spline.build(x,y,3);
+    //b_spline.build(x,y,3);
+
+
+    for(unsigned int k=0; k<(x[2]/0.001); k++)
+    {
+        double dx = (k+1)*0.001;
+        //std::cout<<k<<" "<<qspline(dx)<<" "<<qspline.D(dx)<<" "<<qspline.DD(dx)<<std::endl;
+        std::cout<<k<<" "<<"pc_spline: "<<pc_spline(dx)<<" "<<pc_spline.D(dx)<<" "<<pc_spline.DD(dx)<<std::endl;
+        //std::cout<<k<<" "<<cub_spline(dx)<<" "<<cub_spline.D(dx)<<" "<<cub_spline.DD(dx)<<std::endl;
+        //std::cout<<k<<" "<<b_spline(dx)<<" "<<b_spline.D(dx)<<" "<<b_spline.DD(dx)<<std::endl;
+        std::cout<<k<<" "<<"ecl_spline: "<<ecl_cont_spline(dx)<<" "<<ecl_cont_spline.derivative(dx)<<" "<<ecl_cont_spline.dderivative(dx)<<std::endl;
+    }
+    std::cout<<"qspline complete!!!"<<std::endl;*/
 }
 
 Cubic_Func::~Cubic_Func()
@@ -83,7 +118,7 @@ void Cubic_Func::gen_cubic_joint_via(const std::vector<double> &_t_vec, const st
             wman_cub[i]._end_time = _t_vec[_t_vec.size()-1];
             wman_cub[i]._iniQ = _pos_vec[0](i);
             wman_cub[i]._endQ = _pos_vec[_t_vec.size()-1](i);
-            wman_cub[i].cubic = CubicSpline::Natural(t_set,y_set);
+            wman_cub[i].cubic = ecl::CubicSpline::Natural(t_set,y_set);
     }
 }
 
@@ -102,29 +137,29 @@ void Cubic_Func::gen_cubic_cart_via(const std::vector<double> &_t_vec, const std
         y_set << _pos_vec[0](i),_pos_vec[1](i),_pos_vec[2](i);
         if(_pName=="cog")
         {
-            wman_cog_cub[i].cart_cubic = CubicSpline::Natural(t_set,y_set);
+            wman_cog_cub[i].cart_cubic = ecl::CubicSpline::Natural(t_set,y_set);
             std::cout<<wman_cog_cub[i].cart_cubic(0.1)<<std::endl;
         }
         else if(_pName=="l_sole")
         {
-            wman_Lleg_cub[i].cart_cubic = CubicSpline::ContinuousDerivatives(t_set,y_set,1.0,0);
-            //wman_Lleg_cub[i].cart_cubic = CubicSpline::Natural(t_set,y_set);
+            //wman_Lleg_cub[i].cart_cubic = ecl::CubicSpline::Natural(t_set,y_set,1.0,0);
+            wman_Lleg_cub[i].cart_cubic = ecl::CubicSpline::Natural(t_set,y_set);
             std::cout<<wman_Lleg_cub[i].cart_cubic(0.1)<<std::endl;
         }
         else if(_pName=="LSoftHand")
         {
-            wman_Lhand_cub[i].cart_cubic = CubicSpline::Natural(t_set,y_set);
+            wman_Lhand_cub[i].cart_cubic = ecl::CubicSpline::Natural(t_set,y_set);
             std::cout<<wman_Lhand_cub[i].cart_cubic(0.1)<<std::endl;
         }
         else if(_pName=="r_sole")
         {
-            wman_Rleg_cub[i].cart_cubic = CubicSpline::ContinuousDerivatives(t_set,y_set,0.5,0);
-            //wman_Rleg_cub[i].cart_cubic = CubicSpline::Natural(t_set,y_set);
+            //wman_Rleg_cub[i].cart_cubic = ecl::CubicSpline::ContinuousDerivatives(t_set,y_set,0.5,0);
+            wman_Rleg_cub[i].cart_cubic = ecl::CubicSpline::Natural(t_set,y_set);
             std::cout<<wman_Rleg_cub[i].cart_cubic(0.1)<<std::endl;
         }
         else if(_pName=="RSoftHand")
         {
-            wman_Rhand_cub[i].cart_cubic = CubicSpline::Natural(t_set,y_set);
+            wman_Rhand_cub[i].cart_cubic = ecl::CubicSpline::Natural(t_set,y_set);
             std::cout<<wman_Rhand_cub[i].cart_cubic(0.1)<<std::endl;
         }
         else
@@ -179,4 +214,136 @@ void Cubic_Func::get_cart_traj(const double &_dt, const std::string &_pName, Vec
             std::cout<<"No trajectory found for the requested chain !!!"<<std::endl;
         }
     }
+}
+
+void Cubic_Func::quat_spline_init(const std::string &_pName, const Matrix3d &_ini_Rot, const Matrix3d &_des_Rot,
+                                  const Vector2d &_t_int)
+{
+    double tr = 0.0, Phi = 0.0;
+    tr = (_ini_Rot.transpose()*_des_Rot).trace();
+
+    Vector3d angV(0.0,0.0,0.0), angA(0.0,0.0,0.0), Shi_vec(0.0,0.0,0.0);
+    Vector4d q1(0.0,0.0,0.0,0.0), t_vec(1.0,0.0,0.0,0.0);
+    Vector4d a1(0.0,0.0,0.0,0.0), b1(0.0,0.0,0.0,0.0), c1(0.0,0.0,0.0,0.0);
+    Matrix3d Shi;
+    Shi.setZero();
+
+    Phi = (tr-1)/2;
+    Shi = (_ini_Rot.transpose()*_des_Rot) - (_ini_Rot*_des_Rot.transpose());
+    Shi_vec << -1*Shi(1,2), Shi(0,2), -1*Shi(0,1);
+
+    q1(0) = std::sqrt((1+Phi)/2);
+    q1.tail(3) = (Shi_vec/Shi_vec.norm())*(std::sqrt(1-Phi/2));
+
+    c1(0) = 0;
+    c1.tail(3) = angV*0.5;
+
+    b1(0) = 0;
+    b1.tail(3) = angA*0.5;
+    b1 = 0.25*(b1-(2*omega_x(c1)*c1));
+
+    a1 = q1-b1-c1-t_vec;
+
+    if(_pName=="l_sole")
+    {
+        wman_Lleg_Qcub->_ini_time = _t_int(0); wman_Lleg_Qcub->_end_time = _t_int(1);
+        wman_Lleg_Qcub->a1 = a1; wman_Lleg_Qcub->b1 = b1; c1 = wman_Lleg_Qcub->c1 = c1;
+        wman_Lleg_Qcub->_ini_Rot = _ini_Rot;
+    }
+    else if(_pName=="r_sole")
+    {
+        wman_Rleg_Qcub->_ini_time = _t_int(0); wman_Rleg_Qcub->_end_time = _t_int(1);
+        wman_Rleg_Qcub->a1 = a1; wman_Rleg_Qcub->b1 = b1; c1 = wman_Rleg_Qcub->c1 = c1;
+        wman_Rleg_Qcub->_ini_Rot = _ini_Rot;
+    }
+    else if(_pName=="LSoftHand")
+    {
+        wman_Lhand_Qcub->_ini_time; wman_Lhand_Qcub->_end_time;
+        wman_Lhand_Qcub->a1 = a1; wman_Lhand_Qcub->b1 = b1; wman_Lhand_Qcub->c1 = c1;
+        wman_Lhand_Qcub->_ini_Rot = _ini_Rot;
+    }
+    else if(_pName=="RSoftHand")
+    {
+        wman_Rhand_Qcub->_ini_time; wman_Rhand_Qcub->_end_time;
+        wman_Rhand_Qcub->a1 = a1; wman_Rhand_Qcub->b1 = b1; wman_Rhand_Qcub->c1 = c1;
+        wman_Rhand_Qcub->_ini_Rot = _ini_Rot;
+    }
+    else
+    {
+        std::cout<<"No trajectory found for the requested chain !!!"<<std::endl;
+    }
+
+}
+
+void Cubic_Func::quat_spline_interpolate(const double &_dt, const std::string &_pName, Matrix3d &_dt_Rot)
+{
+    double tau = 0.0, t0,t1;
+    Vector4d x(0.0,0.0,0.0,0.0), t_vec(1.0,0.0,0.0,0.0), a1, b1, c1;
+    Matrix3d Rot_t, Ri_1;
+    Rot_t = Matrix3d::Identity(3,3);
+    Ri_1 = Matrix3d::Identity(3,3);
+    if(_pName=="l_sole")
+    {
+      t0 = wman_Lleg_Qcub->_ini_time; t1 = wman_Lleg_Qcub->_end_time;
+      a1 = wman_Lleg_Qcub->a1; b1 = wman_Lleg_Qcub->b1; c1 = wman_Lleg_Qcub->c1;
+      Ri_1 = wman_Lleg_Qcub->_ini_Rot;
+    }
+    else if(_pName=="r_sole")
+    {
+      t0 = wman_Rleg_Qcub->_ini_time; t1 = wman_Rleg_Qcub->_end_time;
+      a1 = wman_Rleg_Qcub->a1; b1 = wman_Rleg_Qcub->b1; c1 = wman_Rleg_Qcub->c1;
+      Ri_1 = wman_Rleg_Qcub->_ini_Rot;
+    }
+    else if(_pName=="LSoftHand")
+    {
+      t0 = wman_Lhand_Qcub->_ini_time; t1 = wman_Lhand_Qcub->_end_time;
+      a1 = wman_Lhand_Qcub->a1; b1 = wman_Lhand_Qcub->b1; c1 = wman_Lhand_Qcub->c1;
+      Ri_1 = wman_Lhand_Qcub->_ini_Rot;
+    }
+    else if(_pName=="RSoftHand")
+    {
+        t0 = wman_Rhand_Qcub->_ini_time; t1 = wman_Rhand_Qcub->_end_time;
+        a1 = wman_Rhand_Qcub->a1; b1 = wman_Rhand_Qcub->b1; c1 = wman_Rhand_Qcub->c1;
+        Ri_1 = wman_Rhand_Qcub->_ini_Rot;
+    }
+    else
+    {
+        std::cout<<"No trajectory found for the requested chain !!!"<<std::endl;
+    }
+
+    tau = (_dt - t0)/(t1-t0);
+    x = (a1*(std::pow(tau,3.0))) + (b1*(std::pow(tau,2.0))) + (c1*tau) + t_vec;
+    Rot_t = (1/(x.transpose()*x))*Ri_1*theta_x(x);
+    _dt_Rot = Rot_t;
+}
+
+Matrix4d Cubic_Func::omega_x(const Vector4d &_x)
+{
+    double x0,x1,x2,x3;
+    Matrix4d sx;
+    sx.setZero();
+    x0 = _x(1); x1 = _x(2); x2 = _x(3); x3 = _x(4);
+
+    sx << x0, x1, x2, x3,
+    -x1, x0, x3, -x2,
+    -x2, -x3, x0, x1,
+    -x3, x2, -x1, x0;
+
+    return (sx);
+}
+
+Matrix3d Cubic_Func::theta_x(const Vector4d &_x)
+{
+    double x0,x1,x2,x3, x0_2,x1_2,x2_2,x3_2;
+
+    Matrix3d Tx;
+    Tx.setZero();
+    x0 = _x(1); x1 = _x(2); x2 = _x(3); x3 = _x(4);
+    x0_2 = std::pow(x0,2.0); x1_2 = std::pow(x1,2.0); x2_2 = std::pow(x2,2.0); x3_2 = std::pow(x3,2.0);
+
+    Tx << (x0_2 + x1_2 - x2_2 - x3_2), 2*(x1*x2 - x3*x0), 2*(x1*x3 + x2*x0),
+    2*(x1*x2 + x3*x0), (x0_2 - x1_2 + x2_2 - x3_2), 2*(x2*x3 - x1*x0),
+    2*(x1*x3 - x2*x0), 2*(x2*x3 + x1*x0), (x0_2 - x1_2 - x2_2 + x3_2);
+
+    return (Tx);
 }

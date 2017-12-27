@@ -27,6 +27,8 @@ private:
 public:
     TIP_Model();
     ~TIP_Model();
+    void update_state(const Vector3d &_x_inst);
+
     void TIP_dynamics(const double &ctrl_u, const unsigned int &_resCF,
                       Vector3d &xd_inst, double &rd);
 

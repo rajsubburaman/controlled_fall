@@ -14,12 +14,18 @@ TIP_Model::~TIP_Model()
 
 }
 
+void TIP_Model::update_state(const Vector3d &_x_inst)
+{
+    x_inst = _x_inst;
+}
+
 void TIP_Model::TIP_dynamics(const double &ctrl_u, const unsigned int &_resCF,
                              Vector3d &xd_inst, double &rd)
 {
+
     double r,g,col,col_v;
     r = x_inst(2);
-    g = -9.8;
+    g = 9.8;
     Vector3d xdd(0,0,0);
 
     if((_resCF!=1))

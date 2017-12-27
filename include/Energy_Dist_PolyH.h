@@ -36,6 +36,10 @@ struct energy_dist
     unsigned int n_endEff, primary_refID;
     Vector3d primary_ref;
     Vector3d plane_ref;
+    Vector3d offset_pos;
+    Vector3d normV, norm_cmp;
+    Vector4d fall_ang;
+    std::string polyg_Axis;
     bool freeze_posref;
 };
 
@@ -50,8 +54,10 @@ private:
     Matrix3d Base_Ort_Mat;
     VectorXd Qe_ref, Qde_ref;
     Vector3d update_stop_ort;
+    Vector3d cog_vel_ref;
     double larm_len, rarm_len;
     bool eff_posref_set, update_edp, edp_gen_traj;
+    double f_ang_th, up_ang_th, abs_Xprev_pos;
     unsigned int edp_traj_count;
 
     energy_dist *edp_dat;
@@ -70,7 +76,8 @@ public:
                           const std::vector<unsigned int> &_mv_body,
                           const std::vector<double> &_h_crad,
                           const double &_traj_time, const double &_Kp, const double &_Kd,
-                          const unsigned int &_primary_refID, const Vector3d &_plane_ref);
+                          const unsigned int &_primary_refID, const Vector3d &_plane_ref,
+                          const Vector3d &_offset_pos, const Vector4d &_fall_ang);
 
     void edist_traj_gen();
 
@@ -79,9 +86,9 @@ public:
     void edist_control(const double &_Kp, const double &_Kd, const double &_dt, bool &stop_ctrl,
                                VectorXd &_qd_step);
 
-    void edist_init_ctrl_struct();
+    void edist_init_ctrl_struct(const unsigned int &_fall_dir, const Vector3d &_cg_pos, const Vector3d &_cg_acc);
 
-    void edist_update_ctrl_struct(bool &_eff_posref_set);
+    void edist_update_ctrl_struct(bool &_eff_posref_set, const Vector3d &_cg_pos, const Vector3d &_cg_acc);
 
     void proj_cPts(const unsigned int &_effID, const Vector3d &_hpos_ref, Vector3d &_normV, double &_angle);
 
@@ -92,11 +99,12 @@ public:
                       VectorXd &_qd);
 
     void endEff_desPos(const Vector3d &waist_cur, const std::vector<Vector3d> &endEff_cur, const unsigned int &eff_ID,
+                       const Vector3d &_cg_pos, const Vector3d &_cg_acc,
                        std::vector<Vector3d> &endEff_tgt, std::vector<Vector3d> &vel_cmd);
 
     void sel_Ort(std::vector<unsigned int> &_Ort_ctrl, Vector3i &_Ort_seq);
 
-    void endEff_OrtCtrl(std::vector<unsigned int> &_bodyID, std::vector<Matrix3d> &_Ort_ref);
+    void endEff_OrtCtrl(const unsigned int &_fall_dir, std::vector<unsigned int> &_bodyID, std::vector<Matrix3d> &_Ort_ref);
 
     void endEff_PosRef(const Vector3d &_base_ref, const Vector3d &_primary_Cref, const double &_sec_Crad,
                        const unsigned int &_chain_ind, const double &_plane_ref, Vector3d &Pos_ref);
@@ -104,13 +112,27 @@ public:
     void endEff_PosRef2(const Vector3d &_base_ref, const Vector3d &_primary_Cref, const double &_sec_Crad,
                         const unsigned int &_chain_ind, const double &_plane_ref, Vector3d &Pos_ref);
 
+    void endEff_PosRefX(const Vector3d &_base_ref, const Vector3d &_primary_Cref,
+                                           const Vector3d &_cg_pos, const Vector3d &_cg_acc,
+                                           const double &_sec_Crad, const unsigned int &_chain_ind,
+                                           const double &_plane_ref, Vector3d &Pos_ref);
+
+    void endEff_PosRefY(const Vector3d &_base_ref, const Vector3d &_primary_Cref, const double &_sec_Crad,
+                        const unsigned int &_chain_ind, const double &_plane_ref, Vector3d &Pos_ref);
+
     void endEff_Fpolyg(const unsigned int &_chain_ind, const Vector3d &_plane_normal,
                        const double &_angle, const Vector3d & _prime_ref, Vector3d &_pos_ref);
 
+    bool offset_PCon(const Vector3d &_base_ref, const Vector3d &_cog_vel);
+
+    bool offset_PCon2(const Vector3d &_base_ref, const Vector3d &_cog_vel, const Vector3d &_sec_Con,
+                      Vector3d &_prim_Con);
+
+    void roll_prev_con(const Vector3d &_cg_pos, const Vector3d &_cg_acc, const Vector3d &_cur_hpos,
+                       const Vector3d &_primary_Cref, double &_absX_hpos);
+
+    void rot_planeCon(const double &_angle, const char* _axis);
+
     void max_endEffPos();
-
 };
-
-
-
 #endif //CONTROLLED_FALL_ENERGY_DIST_POLYH_H

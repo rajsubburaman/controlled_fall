@@ -40,6 +40,7 @@
 #include <geometry_msgs/Pose.h>
 #include <geometry_msgs/Twist.h>
 #include <geometry_msgs/WrenchStamped.h>
+#include <gazebo_msgs/SetModelState.h>
 #include <controlled_fall/energyState.h>
 #include <custom_msg/energyCState.h>
 #include <custom_msg/robot_state.h>
@@ -50,12 +51,17 @@
 #include <Energy_Stepping.h>
 #include <Energy_Dist_PolyH.h>
 
+
+
+
 using namespace RigidBodyDynamics;
 using namespace Eigen;
+
 
 struct ESh_Struct
 {
     bool enable;
+    bool eval, eval_proc;
     unsigned int traj_count;
     double umax, K;
     Vector3d cmd_vel;
@@ -79,6 +85,7 @@ struct Step_Struct
 struct EDP_Struct
 {
     bool enable;
+    bool initialize;
     bool freeze_pos;
     unsigned int fall_dir;
     unsigned int n_endEff, set_damp, primary_refID;
@@ -92,6 +99,7 @@ struct EDP_Struct
     Vector4d v_angle;
     Vector3d primary_ref;
     Vector3d plane_ref;
+    Vector3d offset_pos;
     VectorXd qd_ref;
 };
 
@@ -114,7 +122,7 @@ private:
     ros::Publisher cg_velZ, l_sole_accZ, pub_ctrl_state;
 
     // Services
-    ros::ServiceClient pause_Sim, set_pid_client;
+    ros::ServiceClient pause_Sim, set_pid_client, set_pose_client;
     ros::ServiceServer Cfall_service;
     ros::ServiceServer Modify_Gain;
     ros::ServiceServer CtrlStrategy_Server;
@@ -136,6 +144,7 @@ private:
     double res_LHforce, res_RHforce;
     double umax, u_dt, Keff, Kellip, qd_limit, K;
     double jKp, jKi, jKd;
+    double D_ang_th, sh_ang_th;
     bool cg_ctrl_enable;
 
     std::map<std::string, double> jnt_angs;
@@ -144,7 +153,7 @@ private:
     VectorXd Q, Qd, Qdd, Q_comp, Q_ini, Q_cur, delta_q, Ref_pose, Ref_hpose;
     VectorXd Q_sense, Qd_sense, IMU_sense, j_Ulimit, j_Llimit;
     Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc, Lh_des, Lleg_ref, Lleg_cur;
-    Vector3d nVec, eff_des_vel, vel_limit;
+    Vector3d nVec, eff_des_vel, vel_limit, edp_fb;
 
     MatrixXd pid_ini, pid_fall;
 
@@ -200,6 +209,8 @@ public:
     void eshaping_ctrl_struct();
 
     void eshaping_ctrl_update();
+
+    bool eshaping_eval();
 
     // stepping related functions
     void stepping_input();
