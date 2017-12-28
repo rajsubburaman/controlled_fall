@@ -38,7 +38,7 @@ struct energy_dist
     Vector3d plane_ref;
     Vector3d offset_pos;
     Vector3d normV, norm_cmp;
-    Vector4d fall_ang;
+    Vector4d fall_ang, quat_dt;
     std::string polyg_Axis;
     bool freeze_posref;
 };

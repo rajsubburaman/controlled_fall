@@ -44,6 +44,7 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
  edp_dat[0].n_endEff = n_endEff;
  edp_dat[0].fall_ang = _fall_ang;
  edp_dat[0].freeze_posref = false;
+ edp_dat[0].quat_dt << 0.0,0.0,0.0,0.0;
  eff_posref_set = false;
 
  unsigned int minInd;
@@ -293,8 +294,9 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
     unsigned int nCtlr_bod = edp_dat[0].mv_body.size()-1;
     unsigned int sInd = 0;
     MatrixXd J_eff, pi_J_eff, tempJ, tempJ_B;
-    Matrix3d tempM3, eff_Ort_cur;
-    Vector3d body_loc_pos(0.0,0.0,0.0), eff_ort_err, eff_pos_cur;
+    Matrix3d tempM3, eff_Ort_cur, eff_Rot_t;
+    Vector4d quat_t(0.0,0.0,0.0,0.0);
+    Vector3d body_loc_pos(0.0,0.0,0.0), eff_ort_err, eff_pos_cur, eff_des_ort_vel(0.0,0.0,0.0);
     VectorXd eff_pose_err, eff_vel_cur, eff_vel_ref, eff_vel_err, tempP, tempV;
     double current_time = _step_time*edp_dat[0].traj_count;
     VectorXd tempK,tempD,tempKeff;
@@ -340,9 +342,18 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
             std::cout<<eff_Ort_cur<<std::endl;
             std::cout<<"Desired Orientation: "<<std::endl;
             std::cout<<edp_dat[j].des_Ort[k]<<std::endl;*/
-
+            eff_Rot_t = Matrix3d::Identity(3,3);
+            cubic_func->quat_spline_interpolate(edp_dat[0].traj_count*_step_time,robMod_edp.GetBodyName(edp_dat[j].mv_body[k]),
+                                                eff_Rot_t);
+            robot_edp->Get_Quat(eff_Rot_t,quat_t);
+            robot_edp->Get_Quat_AngVel(edp_dat[0].quat_dt,quat_t,_step_time,eff_des_ort_vel);
+                edp_dat[0].quat_dt = quat_t;
             eff_ort_err = 1.5*0.5*((eff_Ort_cur.col(0).cross(edp_dat[j].des_Ort[k].col(0))) + (eff_Ort_cur.col(1).cross(edp_dat[j].des_Ort[k].col(1))) +
                                    (eff_Ort_cur.col(2).cross(edp_dat[j].des_Ort[k].col(2))));
+            std::cout<<"Desired orientation (interp): "<<std::endl;
+            std::cout<<eff_Rot_t<<std::endl;
+            //eff_ort_err = 1.5*0.5*((eff_Ort_cur.col(0).cross(eff_Rot_t.col(0))) + (eff_Ort_cur.col(1).cross(eff_Rot_t.col(1))) +
+            //                      (eff_Ort_cur.col(2).cross(eff_Rot_t.col(2))));
             }
             std::cout<<"Current Position: "<<std::endl;
             std::cout<<eff_pos_cur.transpose()<<std::endl;
@@ -383,6 +394,7 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
                 }
                 eff_pose_err.segment(j*(3+nOrt+(nCtlr_bod*3)),3+nOrt) = tempP;
                 eff_vel_err.segment(j*(3+nOrt+(nCtlr_bod)*3),3+nOrt) = eff_vel_ref.segment(j*(3+nOrt+(nCtlr_bod*3)),3+nOrt) - tempV;
+                eff_vel_err.segment(j*(3+nOrt+(nCtlr_bod)*3),3) = eff_des_ort_vel-tempV.head(3);
             }
             else
             {
@@ -599,10 +611,12 @@ void Energy_Dist_PolyH::endEff_OrtCtrl(const unsigned int &_fall_dir,std::vector
 
     double Angle = 0.0;
     Vector3d des_normV(0.0,-0.2,0.8),des_normV2(0.0,-0.2,0.8), cur_normV(0.0,0.0,0.0), axisV(0.0,0.0,0.0);
+    Vector2d time_int(0,0.05);
     // des_normV(0.0,0.0,1.0),des_normV2(0.0,-0.2,0.8)
-    Matrix3d des_RotX, des_RotY;
+    Matrix3d des_RotX, des_RotY, des_Rot;
     des_RotX = Matrix3d::Identity();
     des_RotY = Matrix3d::Identity();
+    des_Rot = Matrix3d::Identity();
 
     unsigned int linkId;
     Vector3d curr_effPos(0.0,0.0,0.0), loc_Pos(0.0,0.0,0.0), loc_PosX, loc_PosY;
@@ -649,8 +663,10 @@ void Energy_Dist_PolyH::endEff_OrtCtrl(const unsigned int &_fall_dir,std::vector
             if((_fall_dir==0)||(_fall_dir==1)||(_fall_dir==3))
             {
                 std::cout << "desired rotation mat (XY rotated)" << std::endl;
-                std::cout << (curr_Rot.transpose())* des_RotX*des_RotY << std::endl;
+                des_Rot = (curr_Rot.transpose())*des_RotX*des_RotY;
+                std::cout << des_Rot << std::endl;
                 _Ort_ref.push_back((curr_Rot.transpose())*des_RotX*des_RotY);
+                cubic_func->quat_spline_init(robMod_edp.GetBodyName(_bodyID[0]),curr_Rot,des_Rot,time_int);
             }
             else
             {
