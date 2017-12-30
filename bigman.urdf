@@ -375,6 +375,12 @@ The coordinate frame called base_link is rigidly attached to the robot root body
     <child link="Waist"/>
     <origin rpy="0 0 0" xyz="0 0 0"/>
   </joint>
+  <link name="base_ctrl1"/>
+<joint name="base_ctrl1_joint" type="fixed">
+    <parent link="Waist"/>
+    <child link="base_ctrl1"/>
+    <origin xyz="-0.225 0 0.03" rpy="0 0 0" />
+</joint>
   <!-- ********************TORSO******************** -->
   <!-- first real link of the robot, inertial reference frame -->
   <!-- Scale factor for meshes -->
@@ -485,11 +491,17 @@ and to define the end effectors of the robot-->
       </geometry>
     </collision>
   </link>
+ <link name="bk_ctrl1"/>
   <!-- JOINTS -->
   <joint name="backpack_joint" type="fixed">
     <parent link="DWYTorso"/>
     <child link="backpack"/>
     <origin rpy="0 0 0" xyz="-0.185 0 -0.025"/>
+  </joint>
+  <joint name="bk_ctrl1_joint" type="fixed">
+    <parent link="DWYTorso"/>
+    <child link="bk_ctrl1"/>
+    <origin xyz="-0.350 0 0.025" rpy="0 0 0" />   
   </joint>
   <joint name="torso_protection_joint" type="fixed">
     <parent link="DWYTorso"/>

@@ -85,9 +85,11 @@ public:
 
     void Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, const VectorXd &q0, MatrixXd &_Jc, MatrixXd &_pGF);
 
-    void Get_hand_cpts(const char *h_name, std::vector<unsigned int> &h_cpts);
+    void Get_hand_cpts(const char *h_name, const unsigned int &_fall_dir, std::vector<unsigned int> &h_cpts);
 
     void Get_hand_crad(const VectorXd &_q0, std::vector<double> &_h_crad);
+
+    void Get_body_cpts(std::vector<unsigned int> &b_cpts);
 
     void compute_capPoint(const Vector3d &CoG_vel,const double &rob_ht, Vector3d &cap_point);
 

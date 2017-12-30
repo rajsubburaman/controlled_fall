@@ -421,7 +421,7 @@ void Robot_Model::Get_pseudo_footCOG(const std::vector<unsigned int> &Ort_ind, c
     _pGF = pseudoInverse(temp_pGF);
 }
 
-void Robot_Model::Get_hand_cpts(const char *h_name, std::vector<unsigned int> &h_cpts)
+void Robot_Model::Get_hand_cpts(const char *h_name, const unsigned int &_fall_dir, std::vector<unsigned int> &h_cpts)
 {
     h_cpts.clear();
     std::string _h_name = h_name;
@@ -429,7 +429,10 @@ void Robot_Model::Get_hand_cpts(const char *h_name, std::vector<unsigned int> &h
     std::string lhand_cpts[] = {"LSoftHand", "LElb", "LShr"};
     std::string rhand_cpts[] = {"RSoftHand", "RElb", "RShr"};
 
+    if(_fall_dir!=2)
     size_of_Hcon = sizeof(lhand_cpts)/ sizeof(lhand_cpts[0]);
+    else
+        size_of_Hcon = 1;
 
     if(_h_name=="LSoftHand")
     {
@@ -477,6 +480,19 @@ void Robot_Model::Get_hand_crad(const VectorXd &_q0, std::vector<double> &_h_cra
     _h_crad.push_back(hand_dist);
     _h_crad.push_back(elb_dist);
     _h_crad.push_back(shldr_dist);
+}
+
+void Robot_Model::Get_body_cpts(std::vector<unsigned int> &b_cpts)
+{
+    unsigned int size_of_Bcon;
+    std::string body_cpts[] = {"base_ctrl1", "bk_ctrl1" };
+
+    size_of_Bcon = sizeof(body_cpts)/ sizeof(body_cpts[0]);
+
+        for(unsigned int i=0; i<size_of_Bcon; i++)
+        {
+            b_cpts.push_back(Robot1.GetBodyId(body_cpts[i].c_str()));
+        }
 }
 
 void Robot_Model::compute_capPoint(const Vector3d &CoG_vel, const double &rob_ht, Vector3d &cap_point)

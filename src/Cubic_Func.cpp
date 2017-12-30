@@ -241,11 +241,11 @@ void Cubic_Func::quat_spline_init(const std::string &_pName, const Matrix3d &_in
     std::cout<<"q1: "<<q1.transpose()<<std::endl;
     c1(0) = 0;
     c1.tail(3) = angV*0.5;
-    std::cout<<"c1: "<<c1.transpose()<<std::endl;
+    //std::cout<<"c1: "<<c1.transpose()<<std::endl;
     b1(0) = 0;
     b1.tail(3) = angA*0.5;
     b1 = 0.25*(b1-(2*omega_x(c1)*c1));
-    std::cout<<"b1: "<<b1.transpose()<<std::endl;
+    //std::cout<<"b1: "<<b1.transpose()<<std::endl;
     a1 = q1-b1-c1-t_vec;
     std::cout<<"a1 (initial): "<<a1.transpose()<<std::endl;
 
@@ -271,7 +271,7 @@ void Cubic_Func::quat_spline_init(const std::string &_pName, const Matrix3d &_in
     {
         wman_Rhand_Qcub->_ini_time = _t_int(0); wman_Rhand_Qcub->_end_time = _t_int(1);
         wman_Rhand_Qcub->a1 = a1; wman_Rhand_Qcub->b1 = b1; wman_Rhand_Qcub->c1 = c1;
-        wman_Rhand_Qcub->_ini_Rot = _ini_Rot;
+        wman_Rhand_Qcub->_ini_Rot = _ini_Rot; wman_Rhand_Qcub->_des_Rot = _des_Rot;
     }
     else
     {
@@ -301,15 +301,21 @@ void Cubic_Func::quat_spline_interpolate(const double &_dt, const std::string &_
     }
     else if(_pName=="LSoftHand")
     {
+        std::cout<<"Lhand values q interp: "<<std::endl;
       t0 = wman_Lhand_Qcub->_ini_time; t1 = wman_Lhand_Qcub->_end_time;
       a1 = wman_Lhand_Qcub->a1; b1 = wman_Lhand_Qcub->b1; c1 = wman_Lhand_Qcub->c1;
       Ri_1 = wman_Lhand_Qcub->_ini_Rot;
+        std::cout<<"a1: "<<a1.transpose()<<std::endl;
+        std::cout<<wman_Lhand_Qcub->_des_Rot<<std::endl;
     }
     else if(_pName=="RSoftHand")
     {
+        std::cout<<"Rhand values q interp: "<<std::endl;
         t0 = wman_Rhand_Qcub->_ini_time; t1 = wman_Rhand_Qcub->_end_time;
         a1 = wman_Rhand_Qcub->a1; b1 = wman_Rhand_Qcub->b1; c1 = wman_Rhand_Qcub->c1;
         Ri_1 = wman_Rhand_Qcub->_ini_Rot;
+        std::cout<<"a1: "<<a1.transpose()<<std::endl;
+        std::cout<<wman_Rhand_Qcub->_des_Rot<<std::endl;
     }
     else
     {
@@ -317,10 +323,10 @@ void Cubic_Func::quat_spline_interpolate(const double &_dt, const std::string &_
     }
 
     tau = (_dt - t0)/(t1-t0);
-    std::cout<<"Ri_1: "<<Ri_1<<std::endl;
-    std::cout<<"Ri: "<<wman_Lhand_Qcub->_des_Rot<<std::endl;
+    //std::cout<<"Ri_1: "<<Ri_1<<std::endl;
+    //std::cout<<"Ri: "<<wman_Lhand_Qcub->_des_Rot<<std::endl;
     std::cout<<"_dt: "<<_dt<<std::endl;
-    std::cout<<tau<<std::endl;
+    std::cout<<"tau: "<<tau<<std::endl;
     std::cout<<"a1 (interp): "<<a1.transpose()<<std::endl;
     if(tau>1)
     tau = 1.0;

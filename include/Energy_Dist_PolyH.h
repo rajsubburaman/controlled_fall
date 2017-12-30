@@ -25,15 +25,19 @@ struct energy_dist
 {
     std::vector<unsigned int> fxd_body;
     std::vector<unsigned int> mv_body;
+    std::vector<unsigned int> mvback_ID;
     std::vector<unsigned int> Ort_ind_ctrl;
     std::vector<Matrix3d> des_Ort;
     std::vector<Vector3d> eff_MaxPos;
+    std::vector<Vector3d> bpts_MaxPos;
     std::vector<Vector3d> pos_ref;
+    std::vector<Vector3d> bkpos_ref;
     std::vector<Vector3d> eff_prevPos;
+    std::vector<Vector3d> bpts_prevPos;
     std::vector<double> h_crad;
     double Kp, Kd, traj_time;
     unsigned int traj_count;
-    unsigned int n_endEff, primary_refID;
+    unsigned int n_endEff, primary_refID, fall_dir;
     Vector3d primary_ref;
     Vector3d plane_ref;
     Vector3d offset_pos;
@@ -74,10 +78,12 @@ public:
     void energy_dist_init(const double &n_endEff,
                           const std::vector<unsigned int> &_fxd_body,
                           const std::vector<unsigned int> &_mv_body,
+                          const std::vector<unsigned int> &_mvback_ID,
                           const std::vector<double> &_h_crad,
                           const double &_traj_time, const double &_Kp, const double &_Kd,
                           const unsigned int &_primary_refID, const Vector3d &_plane_ref,
-                          const Vector3d &_offset_pos, const Vector4d &_fall_ang);
+                          const Vector3d &_offset_pos, const Vector4d &_fall_ang,
+                          const unsigned int &_eff_ind);
 
     void edist_traj_gen();
 
@@ -94,6 +100,8 @@ public:
 
     void control_endEff(const double &_step_time, const double &_current_time, VectorXd &_qd_endEff);
 
+    void control_backPts(const double &_step_time, const double &_current_time, VectorXd &_qd_backPts);
+
     void nullspace_qd(const MatrixXd &_Jeff, const MatrixXd &_Kgain, const MatrixXd &_Dgain,
                       const VectorXd &_pos_err, const VectorXd &_vel_err,
                       VectorXd &_qd);
@@ -102,9 +110,14 @@ public:
                        const Vector3d &_cg_pos, const Vector3d &_cg_acc,
                        std::vector<Vector3d> &endEff_tgt, std::vector<Vector3d> &vel_cmd);
 
+    void backPts_desPos(const Vector3d &waist_cur, const std::vector<Vector3d> &back_pts_cur,
+                        std::vector<Vector3d> &backPos_tgt, std::vector<Vector3d> &vel_cmd);
+
+    void backPts_PosRef(std::vector<Vector3d> &_backPos_tgt);
+
     void sel_Ort(std::vector<unsigned int> &_Ort_ctrl, Vector3i &_Ort_seq);
 
-    void endEff_OrtCtrl(const unsigned int &_fall_dir, std::vector<unsigned int> &_bodyID, std::vector<Matrix3d> &_Ort_ref);
+    void endEff_OrtCtrl(const unsigned int &_eff_ID, const unsigned int &_fall_dir, std::vector<unsigned int> &_bodyID, std::vector<Matrix3d> &_Ort_ref);
 
     void endEff_PosRef(const Vector3d &_base_ref, const Vector3d &_primary_Cref, const double &_sec_Crad,
                        const unsigned int &_chain_ind, const double &_plane_ref, Vector3d &Pos_ref);
@@ -112,15 +125,15 @@ public:
     void endEff_PosRef2(const Vector3d &_base_ref, const Vector3d &_primary_Cref, const double &_sec_Crad,
                         const unsigned int &_chain_ind, const double &_plane_ref, Vector3d &Pos_ref);
 
-    void endEff_PosRefX(const Vector3d &_base_ref, const Vector3d &_primary_Cref,
-                                           const Vector3d &_cg_pos, const Vector3d &_cg_acc,
-                                           const double &_sec_Crad, const unsigned int &_chain_ind,
-                                           const double &_plane_ref, Vector3d &Pos_ref);
+    void endEff_PosRefX(const unsigned int &_eff_ID, const Vector3d &_base_ref, const Vector3d &_primary_Cref,
+                        const Vector3d &_cg_pos, const Vector3d &_cg_acc,
+                        const double &_sec_Crad, const unsigned int &_chain_ind,
+                        const double &_plane_ref, Vector3d &Pos_ref);
 
     void endEff_PosRefY(const Vector3d &_base_ref, const Vector3d &_primary_Cref, const double &_sec_Crad,
                         const unsigned int &_chain_ind, const double &_plane_ref, Vector3d &Pos_ref);
 
-    void endEff_Fpolyg(const unsigned int &_chain_ind, const Vector3d &_plane_normal,
+    void endEff_Fpolyg(const unsigned int &_eff_ID, const unsigned int &_chain_ind, const Vector3d &_plane_normal,
                        const double &_angle, const Vector3d & _prime_ref, Vector3d &_pos_ref);
 
     bool offset_PCon(const Vector3d &_base_ref, const Vector3d &_cog_vel);

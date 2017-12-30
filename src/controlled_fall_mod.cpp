@@ -121,7 +121,7 @@ void controlled_fall_mod::init_Param()
     gen_func.read_File2Mat("/home/rajesh/catkin_ws/src/controlled_fall/config/pid_gains_final.txt",pid_fall);
 
     jKp = 10000; jKi = 1.0; jKd = 1000;
-    D_ang_th = 0.65; sh_ang_th = 0.7;  // 0.65 & 0.75 for left and right   1.0 & 1.15 for fwd  0.8 0.9
+    D_ang_th = 1.65; sh_ang_th = 1.7;  // 0.65 & 0.75 for left and right   1.0 & 1.15 for fwd  0.8 0.9   0.65 and 0.7 for fwd
     cg_ctrl_enable = false;
 
     esh_struct->enable = 0;
@@ -327,12 +327,12 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
     else if(resCF==1)
     {
 
-        if(!esh_struct->eval_proc)
+        /*if(!esh_struct->eval_proc)
         {
             esh_struct->eval = eshaping_eval();
             esh_struct->eval_proc = true;
-        }
-        if((esh_struct->enable)&&(esh_struct->eval))
+        }*/
+        if((esh_struct->enable))//&&(esh_struct->eval))
           {
                 eshaping_TIP_ctrlU();
                 energy_step->Q_update(Q_sense,Qd_sense);
@@ -401,7 +401,7 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
             //pause_Sim.call(srv);
             if((std::abs(Q_sense(3))>=D_ang_th)||(std::abs(Q_sense(4))>=D_ang_th))    //0.65 for side fall and 1.0 for forward
             {
-               //pause_Sim.call(srv);
+               pause_Sim.call(srv);
                if(edp_struct[0].set_damp!=1)
                {
                    //pid_set_caller(edp_struct[0].mvbody_ID[0],1);
@@ -418,6 +418,8 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
                 robot1->Get_NullSpace(Q_sense,edp_struct[0].fxdbody_ID,torso_Ort_ind,true,Na);
             }
             energy_dist->control_endEff(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref);
+            if(edp_struct[0].fall_dir==2)
+                energy_dist->control_backPts(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref);
             edp_qd_ref = Na*edp_struct[0].qd_ref;
         }
     }
@@ -563,7 +565,8 @@ void controlled_fall_mod::hand_selection()
                 minInd = 0;
             }
 
-
+    edp_struct[0].v_angle = ang_comp;
+    edp_struct[0].fall_dir = minInd;
             std::cout<<"COG vel: "<<CoG_vel.transpose()<<std::endl;
             std::cout<<"Falling angle value: "<<Fangle<<std::endl;
 
@@ -575,11 +578,13 @@ void controlled_fall_mod::hand_selection()
                         edp_struct[0].plane_ref <<1.0,2.0,2.0;
                         if(Fangle<=5)
                         {
-                            robot1->Get_hand_cpts("LSoftHand",edp_struct[0].mvbody_ID);
+                            robot1->Get_hand_cpts("LSoftHand",minInd,edp_struct[0].mvbody_ID);
+                            //robot1->Get_hand_cpts("RSoftHand",edp_struct[0].mvbody_ID);
                             robot1->Get_hand_crad(tempQ,edp_struct[0].h_crad);
+                            //robot1->Get_hand_crad(tempQ,edp_struct[1].h_crad);
                             edp_struct[0].offset_pos <<0.0,-0.3,0.0;
-                            edp_fb<<0.0,0.0,0;
-                            //edp_fb<<-0.75,-0.25,0;
+                            //edp_fb<<0.0,0.0,0;
+                            edp_fb<<0.75,0.25,0;
 
                             /*robot1->Get_hand_cpts("RSoftHand",edp_struct[0].mvbody_ID);
                             edp_struct[0].offset_pos <<0.0,0.3,0.0;
@@ -592,17 +597,20 @@ void controlled_fall_mod::hand_selection()
                             Fangle2 = temp_ang_comp.minCoeff(&temp_minInd);
                             if(CoG_vel(1)<0)
                             {
-                                robot1->Get_hand_cpts("RSoftHand",edp_struct[0].mvbody_ID);
+                                robot1->Get_hand_cpts("RSoftHand",minInd,edp_struct[0].mvbody_ID);
+                                robot1->Get_hand_cpts("LSoftHand",minInd,edp_struct[1].mvbody_ID);
                                 edp_struct[0].offset_pos <<0.0,0.3,0.0;
                                 edp_fb<<0.75,-0.25,0;
                             }
                             else
                             {
-                                robot1->Get_hand_cpts("LSoftHand",edp_struct[0].mvbody_ID);
+                                robot1->Get_hand_cpts("LSoftHand",minInd,edp_struct[0].mvbody_ID);
+                                robot1->Get_hand_cpts("RSoftHand",minInd,edp_struct[1].mvbody_ID);
                                 edp_struct[0].offset_pos <<0.0,-0.3,0.0;
                                 edp_fb<<-0.75,-0.25,0;
                             }
                             robot1->Get_hand_crad(tempQ,edp_struct[0].h_crad);
+                            robot1->Get_hand_crad(tempQ,edp_struct[1].h_crad);
                         }
                         break;
                     case 1:
@@ -610,7 +618,7 @@ void controlled_fall_mod::hand_selection()
                         edp_struct[0].plane_ref <<0.0,2.0,2.0;
                         edp_struct[0].offset_pos <<0.5,0.0,0.0;
                         edp_fb<<1.25,-0.25,0;
-                        robot1->Get_hand_cpts("LSoftHand",edp_struct[0].mvbody_ID);
+                        robot1->Get_hand_cpts("LSoftHand",minInd,edp_struct[0].mvbody_ID);
                         robot1->Get_hand_crad(tempQ,edp_struct[0].h_crad);
                         std::cout<<"Leftside Fall !!!"<<std::endl;
                         break;
@@ -618,10 +626,12 @@ void controlled_fall_mod::hand_selection()
                         edp_struct[0].n_endEff = 2;
                         edp_struct[0].plane_ref <<1.0,2.0,2.0;
                         edp_struct[1].plane_ref <<1.0,2.0,2.0;
-                        robot1->Get_hand_cpts("LSoftHand",edp_struct[0].mvbody_ID);
-                        robot1->Get_hand_cpts("RSoftHand",edp_struct[1].mvbody_ID);
-                        robot1->Get_hand_crad(tempQ,edp_struct[0].h_crad);
-                        robot1->Get_hand_crad(tempQ,edp_struct[1].h_crad);
+                        robot1->Get_hand_cpts("LSoftHand",minInd,edp_struct[0].mvbody_ID);
+                        robot1->Get_hand_cpts("RSoftHand",minInd,edp_struct[1].mvbody_ID);
+                        robot1->Get_body_cpts(edp_struct[0].mvback_ID);
+                        edp_fb<<0.0,0.0,0;
+                        //robot1->Get_hand_crad(tempQ,edp_struct[0].h_crad);
+                        //robot1->Get_hand_crad(tempQ,edp_struct[1].h_crad);
                         std::cout<<"Backward Fall !!!"<<std::endl;
                         break;
                     case 3:
@@ -629,7 +639,7 @@ void controlled_fall_mod::hand_selection()
                         edp_struct[0].plane_ref <<0.0,2.0,2.0;
                         edp_struct[0].offset_pos <<0.3,0.0,0.0;
                         edp_fb<<1.25,0.25,0;
-                        robot1->Get_hand_cpts("RSoftHand",edp_struct[0].mvbody_ID);
+                        robot1->Get_hand_cpts("RSoftHand",minInd,edp_struct[0].mvbody_ID);
                         robot1->Get_hand_crad(tempQ,edp_struct[0].h_crad);
                         std::cout<<"Rightside Fall !!!"<<std::endl;
                         break;
@@ -637,8 +647,6 @@ void controlled_fall_mod::hand_selection()
                         break;
                 }
 
-    edp_struct[0].v_angle = ang_comp;
-    edp_struct[0].fall_dir = minInd;
     gen_func.end_block("hand selection");
 }
 
@@ -690,6 +698,7 @@ void controlled_fall_mod::hand_selection()
 
 void controlled_fall_mod::energy_dist_input()
 {
+    gen_func.start_block("energy distribution input");
     Vector3d body_loc_pos(0.0,0.0,0.0);
     std::string ref_link[] = {"LLowLeg","RLowLeg"};
     edp_struct[0].fxdbody_ID.clear();
@@ -697,30 +706,27 @@ void controlled_fall_mod::energy_dist_input()
     {
         if(edp_struct[j].mvbody_ID[0] == rob_mod.GetBodyId("LSoftHand"))
         {
-            if(esh_struct->eval)
-            {
+            //if(esh_struct->eval)
+            //{
                 edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LLowLeg"),body_loc_pos,true);
-                edp_struct[j].primary_refID = rob_mod.GetBodyId("l_sole");
-            } else
+                edp_struct[j].primary_refID = rob_mod.GetBodyId("LLowLeg");
+            /*} else
             {
                 edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("l_sole"),body_loc_pos,true);
                 edp_struct[j].primary_refID = rob_mod.GetBodyId("l_sole");
-            }
-
-
+            }*/
         }
         else if(edp_struct[j].mvbody_ID[0] == rob_mod.GetBodyId("RSoftHand"))
         {
-            if(esh_struct->eval)
-            {
+            //if(esh_struct->eval)
+            //{
                 edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("RLowLeg"),body_loc_pos,true);
                 edp_struct[j].primary_refID = rob_mod.GetBodyId("RLowLeg");
-            } else
+            /*} else
             {
                 edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("r_sole"),body_loc_pos,true);
                 edp_struct[j].primary_refID = rob_mod.GetBodyId("r_sole");
-            }
-
+            }*/
         }
         else
         {
@@ -728,12 +734,13 @@ void controlled_fall_mod::energy_dist_input()
         }
 
         energy_dist->energy_dist_init(edp_struct[0].n_endEff,edp_struct[j].fxdbody_ID,edp_struct[j].mvbody_ID,
-                                     edp_struct[j].h_crad,dt,edp_struct[j].Kp,edp_struct[j].Kd,
-                                     edp_struct[j].primary_refID, edp_struct[j].plane_ref, edp_struct[j].offset_pos,
-                                     edp_struct[0].v_angle);
+                                      edp_struct[0].mvback_ID, edp_struct[j].h_crad,dt,edp_struct[j].Kp,
+                                      edp_struct[j].Kd, edp_struct[j].primary_refID, edp_struct[0].plane_ref,
+                                      edp_struct[j].offset_pos, edp_struct[0].v_angle,j);
     }
     edp_struct[0].fxdbody_ID.push_back(rob_mod.GetBodyId("l_sole"));
     edp_struct[0].fxdbody_ID.push_back(rob_mod.GetBodyId("r_sole"));
+    gen_func.end_block("energy distribution input");
 }
 
 void controlled_fall_mod::compute_qd()
@@ -772,10 +779,13 @@ void controlled_fall_mod::update_q(VectorXd &_qd_ref, VectorXd &q_update)
         //std::cout<<"greater than the limit !!!"<<std::endl;
         for (unsigned int i=0;i<indVec.size();i++)
         {
+            if(indVec[i]!=13)
             _qd_ref(indVec[i]) = qd_limit*gen_func.signVal(_qd_ref(indVec[i]));
         }
         indVec.clear();
     }
+    if(edp_struct[0].fall_dir==2)
+    _qd_ref(13) = -2*_qd_ref(13);
     VectorXd qd_update = VectorXd::Zero(rob_mod.dof_count);
     q_update = VectorXd::Zero(rob_mod.dof_count);
     std::cout<<"qd_ref: "<<std::endl;
@@ -948,9 +958,9 @@ void controlled_fall_mod::eshaping_TIP_ctrlU()
     u_dt = ctrl_u;
 
     esh_struct->cmd_vel.setZero(3);
-    esh_struct->cmd_vel(0) = edp_fb(0)*ctrl_u;    // -0.5 for fwd 0.75 for left and right side fall
-    esh_struct->cmd_vel(1) = edp_fb(1)*ctrl_u;    // -0.5 for fwd
-    esh_struct->cmd_vel(2) = ctrl_u;
+    esh_struct->cmd_vel(0) = edp_fb(0)*(std::abs(ctrl_u));    // -0.5 for fwd 0.75 for left and right side fall
+    esh_struct->cmd_vel(1) = edp_fb(1)*(std::abs(ctrl_u));    // -0.5 for fwd
+    esh_struct->cmd_vel(2) = -1*(std::abs(ctrl_u));
 }
 
 void controlled_fall_mod::eshaping_ctrl_struct()
