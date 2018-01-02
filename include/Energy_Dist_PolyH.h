@@ -130,6 +130,10 @@ public:
                         const double &_sec_Crad, const unsigned int &_chain_ind,
                         const double &_plane_ref, Vector3d &Pos_ref);
 
+    void endEff_PosRefB(const unsigned int &_eff_ID, const Vector3d &_base_ref, const Vector3d &_primary_Cref,
+                        const double &_sec_Crad, const unsigned int &_chain_ind,
+                        const double &_plane_ref, Vector3d &Pos_ref);
+
     void endEff_PosRefY(const Vector3d &_base_ref, const Vector3d &_primary_Cref, const double &_sec_Crad,
                         const unsigned int &_chain_ind, const double &_plane_ref, Vector3d &Pos_ref);
 

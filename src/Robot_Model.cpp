@@ -429,10 +429,10 @@ void Robot_Model::Get_hand_cpts(const char *h_name, const unsigned int &_fall_di
     std::string lhand_cpts[] = {"LSoftHand", "LElb", "LShr"};
     std::string rhand_cpts[] = {"RSoftHand", "RElb", "RShr"};
 
-    if(_fall_dir!=2)
+    //if(_fall_dir!=2)
     size_of_Hcon = sizeof(lhand_cpts)/ sizeof(lhand_cpts[0]);
-    else
-        size_of_Hcon = 1;
+    //else
+        //size_of_Hcon = 1;
 
     if(_h_name=="LSoftHand")
     {

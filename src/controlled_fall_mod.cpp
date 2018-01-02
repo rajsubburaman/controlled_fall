@@ -121,7 +121,7 @@ void controlled_fall_mod::init_Param()
     gen_func.read_File2Mat("/home/rajesh/catkin_ws/src/controlled_fall/config/pid_gains_final.txt",pid_fall);
 
     jKp = 10000; jKi = 1.0; jKd = 1000;
-    D_ang_th = 1.65; sh_ang_th = 1.7;  // 0.65 & 0.75 for left and right   1.0 & 1.15 for fwd  0.8 0.9   0.65 and 0.7 for fwd
+    D_ang_th = 1.0; sh_ang_th = 1.1;  // 0.65 & 0.75 for left and right   1.0 & 1.15 for fwd  0.8 0.9   0.65 and 0.7 for fwd
     cg_ctrl_enable = false;
 
     esh_struct->enable = 0;
@@ -311,7 +311,8 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
 
     //if(cut_off_pos(2)<=0.2)
         //resCF = 0;
-    if((std::abs(Q_sense(3))>=sh_ang_th)||(std::abs(Q_sense(4))>=sh_ang_th))
+    //if((std::abs(Q_sense(3))>=sh_ang_th)||(std::abs(Q_sense(4))>=sh_ang_th))
+    if(cut_off_pos(2)<=0.2)
     {
         //pause_Sim.call(srv);
         esh_struct->enable = 0;
@@ -401,7 +402,7 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
             //pause_Sim.call(srv);
             if((std::abs(Q_sense(3))>=D_ang_th)||(std::abs(Q_sense(4))>=D_ang_th))    //0.65 for side fall and 1.0 for forward
             {
-               pause_Sim.call(srv);
+               //pause_Sim.call(srv);
                if(edp_struct[0].set_damp!=1)
                {
                    //pid_set_caller(edp_struct[0].mvbody_ID[0],1);
@@ -418,8 +419,8 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
                 robot1->Get_NullSpace(Q_sense,edp_struct[0].fxdbody_ID,torso_Ort_ind,true,Na);
             }
             energy_dist->control_endEff(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref);
-            if(edp_struct[0].fall_dir==2)
-                energy_dist->control_backPts(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref);
+            //if(edp_struct[0].fall_dir==2)
+                //energy_dist->control_backPts(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref);
             edp_qd_ref = Na*edp_struct[0].qd_ref;
         }
     }
@@ -623,13 +624,14 @@ void controlled_fall_mod::hand_selection()
                         std::cout<<"Leftside Fall !!!"<<std::endl;
                         break;
                     case 2:
-                        edp_struct[0].n_endEff = 2;
+                        edp_struct[0].n_endEff = 1;
                         edp_struct[0].plane_ref <<1.0,2.0,2.0;
-                        edp_struct[1].plane_ref <<1.0,2.0,2.0;
+                        //edp_struct[1].plane_ref <<1.0,2.0,2.0;
                         robot1->Get_hand_cpts("LSoftHand",minInd,edp_struct[0].mvbody_ID);
-                        robot1->Get_hand_cpts("RSoftHand",minInd,edp_struct[1].mvbody_ID);
+                        robot1->Get_hand_crad(tempQ,edp_struct[0].h_crad);
+                        //robot1->Get_hand_cpts("RSoftHand",minInd,edp_struct[1].mvbody_ID);
                         robot1->Get_body_cpts(edp_struct[0].mvback_ID);
-                        edp_fb<<0.0,0.0,0;
+                        edp_fb<<-0.5,2.0,0;
                         //robot1->Get_hand_crad(tempQ,edp_struct[0].h_crad);
                         //robot1->Get_hand_crad(tempQ,edp_struct[1].h_crad);
                         std::cout<<"Backward Fall !!!"<<std::endl;
@@ -706,15 +708,16 @@ void controlled_fall_mod::energy_dist_input()
     {
         if(edp_struct[j].mvbody_ID[0] == rob_mod.GetBodyId("LSoftHand"))
         {
-            //if(esh_struct->eval)
-            //{
+            if(edp_struct[0].fall_dir==0)
+            {
                 edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LLowLeg"),body_loc_pos,true);
                 edp_struct[j].primary_refID = rob_mod.GetBodyId("LLowLeg");
-            /*} else
+            }
+            else if(edp_struct[0].fall_dir==2)
             {
                 edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("l_sole"),body_loc_pos,true);
                 edp_struct[j].primary_refID = rob_mod.GetBodyId("l_sole");
-            }*/
+            }
         }
         else if(edp_struct[j].mvbody_ID[0] == rob_mod.GetBodyId("RSoftHand"))
         {
@@ -779,13 +782,13 @@ void controlled_fall_mod::update_q(VectorXd &_qd_ref, VectorXd &q_update)
         //std::cout<<"greater than the limit !!!"<<std::endl;
         for (unsigned int i=0;i<indVec.size();i++)
         {
-            if(indVec[i]!=13)
+            //if(indVec[i]!=13)
             _qd_ref(indVec[i]) = qd_limit*gen_func.signVal(_qd_ref(indVec[i]));
         }
         indVec.clear();
     }
-    if(edp_struct[0].fall_dir==2)
-    _qd_ref(13) = -2*_qd_ref(13);
+    //if(edp_struct[0].fall_dir==2)
+    //_qd_ref(13) = -2*_qd_ref(13);
     VectorXd qd_update = VectorXd::Zero(rob_mod.dof_count);
     q_update = VectorXd::Zero(rob_mod.dof_count);
     std::cout<<"qd_ref: "<<std::endl;
@@ -1054,7 +1057,7 @@ void controlled_fall_mod::stepping_input()
     rob_supPolyg = robot1->Get_SupPolygon(Q_sense,"inner");
     robot1->compute_capPoint(CoG_vel,rob_ht,cap_point);
     std::cout<<"Capture Point: "<<cap_point.transpose()<<std::endl;
-    cap_point << 0.3,0.25,0.0;
+    cap_point << -0.4,-0.1,0.0;
     double y_max, y_min;
     y_max = rob_supPolyg.col(1).maxCoeff(); y_min = rob_supPolyg.col(1).minCoeff();
     if((cap_point(1)<=y_max)&&(cap_point(1)>y_min))
@@ -1093,12 +1096,12 @@ void controlled_fall_mod::stepping_input()
     pos_diff = cap_point - step_struct->pos_ref[0];
     for(unsigned int i=0; i<3; i++)
     {
-        if(std::abs(pos_diff(i))<=step_struct->max_step(i))
+        //if(std::abs(pos_diff(i))<=step_struct->max_step(i))
             Leg_final_pos(i) = step_struct->pos_ref[0](i) + pos_diff(i);
-        else
+        /*else
             Leg_final_pos(i) = step_struct->pos_ref[0](i) + step_struct->max_step(i)*robot1->Sign(pos_diff(i));
         if((st_dist)&&(i==1))
-            Leg_final_pos(i) = step_struct->pos_ref[0](1);
+            Leg_final_pos(i) = step_struct->pos_ref[0](1);*/
 
         if(i==2)
         {
@@ -1117,7 +1120,7 @@ void controlled_fall_mod::stepping_ctrl_struct()
 
     if(step_struct->pos_ref.size()>1)
     {
-        step_struct->step_time = 0.2;
+        step_struct->step_time = 0.25;
         energy_step->cart_stepping_init(step_struct->fxd_body,step_struct->mv_body,step_struct->pos_ref,
                                         step_struct->step_time,step_struct->Kp,step_struct->Kd);
         energy_step->cart_traj_gen();
