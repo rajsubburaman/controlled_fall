@@ -309,9 +309,10 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
     Vector3d cut_off_pos(0.0,0.0,0.0), hand_loc_pos(0.0,0.0,0.0);
     cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LSoftHand"),hand_loc_pos,true);
 
-    //if(cut_off_pos(2)<=0.2)
+
         //resCF = 0;
-    if((std::abs(Q_sense(3))>=sh_ang_th)||(std::abs(Q_sense(4))>=sh_ang_th))
+    //if((std::abs(Q_sense(3))>=sh_ang_th)||(std::abs(Q_sense(4))>=sh_ang_th))
+    if(cut_off_pos(2)<=0.15)
     {
         //pause_Sim.call(srv);
         esh_struct->enable = 0;
@@ -327,12 +328,12 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
     else if(resCF==1)
     {
 
-        if(!esh_struct->eval_proc)
+        /*if(!esh_struct->eval_proc)
         {
             esh_struct->eval = eshaping_eval();
             esh_struct->eval_proc = true;
-        }
-        if((esh_struct->enable)&&(esh_struct->eval))
+        }*/
+        if((esh_struct->enable))//&&(esh_struct->eval))
           {
                 eshaping_TIP_ctrlU();
                 energy_step->Q_update(Q_sense,Qd_sense);
@@ -609,7 +610,7 @@ void controlled_fall_mod::hand_selection()
                         edp_struct[0].n_endEff = 1;
                         edp_struct[0].plane_ref <<0.0,2.0,2.0;
                         edp_struct[0].offset_pos <<0.5,0.0,0.0;
-                        edp_fb<<1.25,-0.25,0;
+                        edp_fb<<-1.25,0.5,0;
                         robot1->Get_hand_cpts("LSoftHand",edp_struct[0].mvbody_ID);
                         robot1->Get_hand_crad(tempQ,edp_struct[0].h_crad);
                         std::cout<<"Leftside Fall !!!"<<std::endl;
@@ -700,11 +701,11 @@ void controlled_fall_mod::energy_dist_input()
             if(esh_struct->eval)
             {
                 edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LLowLeg"),body_loc_pos,true);
-                edp_struct[j].primary_refID = rob_mod.GetBodyId("l_sole");
+                edp_struct[j].primary_refID = rob_mod.GetBodyId("LLowLeg");
             } else
             {
-                edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("l_sole"),body_loc_pos,true);
-                edp_struct[j].primary_refID = rob_mod.GetBodyId("l_sole");
+                edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LLowLeg"),body_loc_pos,true);
+                edp_struct[j].primary_refID = rob_mod.GetBodyId("LLowLeg");
             }
 
 
@@ -948,9 +949,9 @@ void controlled_fall_mod::eshaping_TIP_ctrlU()
     u_dt = ctrl_u;
 
     esh_struct->cmd_vel.setZero(3);
-    esh_struct->cmd_vel(0) = edp_fb(0)*ctrl_u;    // -0.5 for fwd 0.75 for left and right side fall
-    esh_struct->cmd_vel(1) = edp_fb(1)*ctrl_u;    // -0.5 for fwd
-    esh_struct->cmd_vel(2) = ctrl_u;
+    esh_struct->cmd_vel(0) = edp_fb(0)*(std::abs(ctrl_u));    // -0.5 for fwd 0.75 for left and right side fall
+    esh_struct->cmd_vel(1) = edp_fb(1)*(std::abs(ctrl_u));    // -0.5 for fwd
+    esh_struct->cmd_vel(2) = -1*(std::abs(ctrl_u));
 }
 
 void controlled_fall_mod::eshaping_ctrl_struct()
