@@ -1175,7 +1175,6 @@ void Energy_Dist_PolyH::endEff_PosRefX(const Vector3d &_base_ref, const Vector3d
     gen_func.end_block("position reference - optimal method X");
 }
 
-
 void Energy_Dist_PolyH::endEff_PosRefY(const Vector3d &_base_ref, const Vector3d &_primary_Cref,
                                        const double &_sec_Crad, const unsigned int &_chain_ind,
                                        const double &_plane_ref, Vector3d &Pos_ref)
