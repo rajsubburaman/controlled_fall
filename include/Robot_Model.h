@@ -64,6 +64,8 @@ public:
 
     void Get_RPY(const Matrix3d &Ort_Mat, Vector3d &eul_ang);
 
+    void Get_Quat(const Matrix3d &Ort_Mat, Vector4d &quat_val);
+
     void Quat_Eul(const Vector4d &Quat, Vector3d &Eul);
 
     void Axis_ang_Mat(const Vector3d &_axisV, const double &_angle, Matrix3d &_ortMat);
@@ -71,6 +73,9 @@ public:
     void Get_Ort_err(const Matrix3d &_cur_Ort, const Matrix3d &_des_Ort, Vector3d &_ort_err);
 
     void Get_COG_Velocity(const VectorXd &q0, const VectorXd &qd0, Vector3d &_cogVel);
+
+    void Get_Quat_AngVel(const Vector4d &_quat_dt, const Vector4d &_quat_t, const double &_dt,
+                                      Vector3d &_ang_Vel);
 
     void Get_COG_Jacobian(const VectorXd &q0, MatrixXd &_G);
 

@@ -229,7 +229,7 @@ void Cubic_Func::quat_spline_init(const std::string &_pName, const Matrix3d &_in
     Shi.setZero();
 
     Phi = (tr-1)/2;
-    Shi = (_ini_Rot.transpose()*_des_Rot) - (_ini_Rot*_des_Rot.transpose());
+    Shi = (_ini_Rot.transpose()*_des_Rot) - (_des_Rot.transpose()*_ini_Rot);
     Shi_vec << -1*Shi(1,2), Shi(0,2), -1*Shi(0,1);
 
     q1(0) = std::sqrt((1+Phi)/2);
@@ -258,15 +258,15 @@ void Cubic_Func::quat_spline_init(const std::string &_pName, const Matrix3d &_in
     }
     else if(_pName=="LSoftHand")
     {
-        wman_Lhand_Qcub->_ini_time; wman_Lhand_Qcub->_end_time;
+        wman_Lhand_Qcub->_ini_time = _t_int(0); wman_Lhand_Qcub->_end_time = _t_int(1);
         wman_Lhand_Qcub->a1 = a1; wman_Lhand_Qcub->b1 = b1; wman_Lhand_Qcub->c1 = c1;
-        wman_Lhand_Qcub->_ini_Rot = _ini_Rot;
+        wman_Lhand_Qcub->_ini_Rot = _ini_Rot; wman_Lhand_Qcub->_des_Rot = _des_Rot;
     }
     else if(_pName=="RSoftHand")
     {
         wman_Rhand_Qcub->_ini_time; wman_Rhand_Qcub->_end_time;
         wman_Rhand_Qcub->a1 = a1; wman_Rhand_Qcub->b1 = b1; wman_Rhand_Qcub->c1 = c1;
-        wman_Rhand_Qcub->_ini_Rot = _ini_Rot;
+        wman_Rhand_Qcub->_ini_Rot = _ini_Rot; wman_Rhand_Qcub->_des_Rot = _des_Rot;
     }
     else
     {
@@ -312,6 +312,8 @@ void Cubic_Func::quat_spline_interpolate(const double &_dt, const std::string &_
     }
 
     tau = (_dt - t0)/(t1-t0);
+    if(tau>1)
+        tau = 1.0;
     x = (a1*(std::pow(tau,3.0))) + (b1*(std::pow(tau,2.0))) + (c1*tau) + t_vec;
     Rot_t = (1/(x.transpose()*x))*Ri_1*theta_x(x);
     _dt_Rot = Rot_t;
@@ -322,7 +324,7 @@ Matrix4d Cubic_Func::omega_x(const Vector4d &_x)
     double x0,x1,x2,x3;
     Matrix4d sx;
     sx.setZero();
-    x0 = _x(1); x1 = _x(2); x2 = _x(3); x3 = _x(4);
+    x0 = _x(0); x1 = _x(1); x2 = _x(2); x3 = _x(3);
 
     sx << x0, x1, x2, x3,
     -x1, x0, x3, -x2,
@@ -338,7 +340,7 @@ Matrix3d Cubic_Func::theta_x(const Vector4d &_x)
 
     Matrix3d Tx;
     Tx.setZero();
-    x0 = _x(1); x1 = _x(2); x2 = _x(3); x3 = _x(4);
+    x0 = _x(0); x1 = _x(1); x2 = _x(2); x3 = _x(3);
     x0_2 = std::pow(x0,2.0); x1_2 = std::pow(x1,2.0); x2_2 = std::pow(x2,2.0); x3_2 = std::pow(x3,2.0);
 
     Tx << (x0_2 + x1_2 - x2_2 - x3_2), 2*(x1*x2 - x3*x0), 2*(x1*x3 + x2*x0),

@@ -545,13 +545,27 @@ void Robot_Model::Get_COG(const VectorXd &q0, const VectorXd &qd0, double &_tot_
 void Robot_Model::Get_RPY(const Matrix3d &Ort_Mat, Vector3d &eul_ang)
 {
     tfScalar r,p,y;
-    tf::Matrix3x3 tfOrt,tfOrt_des, tfOrt_int;
+    tf::Matrix3x3 tfOrt;
     tfOrt.setValue(Ort_Mat(0,0),Ort_Mat(1,0),Ort_Mat(2,0),
                    Ort_Mat(0,1),Ort_Mat(1,1),Ort_Mat(2,1),
                    Ort_Mat(0,2),Ort_Mat(1,2),Ort_Mat(2,2));
     tf::Matrix3x3(tfOrt).getRPY(r,p,y,1);
     eul_ang.setZero(3);
     eul_ang(0) = r; eul_ang(1) = p; eul_ang(2) = y;
+}
+
+void Robot_Model::Get_Quat(const Matrix3d &Ort_Mat, Vector4d &quat_val)
+{
+    tf::Matrix3x3 tfOrt;
+    tfOrt.setValue(Ort_Mat(0,0),Ort_Mat(1,0),Ort_Mat(2,0),
+                   Ort_Mat(0,1),Ort_Mat(1,1),Ort_Mat(2,1),
+                   Ort_Mat(0,2),Ort_Mat(1,2),Ort_Mat(2,2));
+    tf::Quaternion ortQt;
+    tf::Matrix3x3(tfOrt).getRotation(ortQt);
+    quat_val(0) = ortQt.getW();
+    quat_val(1) = ortQt.getX();
+    quat_val(2) = ortQt.getY();
+    quat_val(3) = ortQt.getZ();
 }
 
 void Robot_Model::Quat_Eul(const Vector4d &Quat, Vector3d &Eul)
@@ -646,6 +660,25 @@ void Robot_Model::Get_COG_Velocity(const VectorXd &q0, const VectorXd &qd0, Vect
     Vector3d relPos(0.0,0.0,0.0);
     RigidBodyDynamics::Utils::CalcCenterOfMass(Robot1,q0,qd0,tot_mass,tempVel,&tempCoG_Vel,NULL,true);
     _cogVel = tempCoG_Vel;
+}
+
+void Robot_Model::Get_Quat_AngVel(const Vector4d &_quat_dt, const Vector4d &_quat_t, const double &_dt,
+                                  Vector3d &_ang_Vel)
+{
+    Vector4d quat_rate(0.0,0.0,0.0,0.0);
+    Vector3d tempV(0.0,0.0,0.0);
+    quat_rate = (_quat_t - _quat_dt)/_dt;
+
+    MatrixXd t_mat;
+    t_mat = MatrixXd::Zero(3,4);
+
+    t_mat << -1*_quat_t(1), _quat_t(0), _quat_t(3), -1*_quat_t(2),
+            -1*_quat_t(2), -1*_quat_t(3), _quat_t(0), _quat_t(1),
+            -1*_quat_t(3), _quat_t(2), -1*_quat_t(1), _quat_t(0);
+    std::cout<<t_mat*quat_rate<<std::endl;
+    tempV = t_mat*quat_rate;
+    _ang_Vel = tempV;
+    std::cout<<"desired ort angVel: "<<_ang_Vel.transpose()<<std::endl;
 }
 
 MatrixXd Robot_Model::Get_pseudoInverse(const MatrixXd &Jmat)
