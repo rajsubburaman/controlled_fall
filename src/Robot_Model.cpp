@@ -451,6 +451,8 @@ void Robot_Model::Get_hand_cpts(const char *h_name, std::vector<unsigned int> &h
     }
 }
 
+
+
 void Robot_Model::Get_hand_crad(const VectorXd &_q0, std::vector<double> &_h_crad)
 {
     _h_crad.clear();

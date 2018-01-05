@@ -203,6 +203,8 @@ public:
 
     void fall_strategy_exec(VectorXd &q_update);
 
+    void stop_ctrl();
+
     // energy shaping related functions
     void eshaping_TIP_ctrlU();
 

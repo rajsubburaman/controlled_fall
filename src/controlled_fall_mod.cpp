@@ -306,19 +306,6 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
 
     std_srvs::Empty srv;
 
-    Vector3d cut_off_pos(0.0,0.0,0.0), hand_loc_pos(0.0,0.0,0.0);
-    cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LSoftHand"),hand_loc_pos,true);
-
-    //resCF = 0;
-    //if((std::abs(Q_sense(3))>=sh_ang_th)||(std::abs(Q_sense(4))>=sh_ang_th))
-    if(cut_off_pos(2)<=0.15)
-    {
-        //pause_Sim.call(srv);
-        esh_struct->enable = 0;
-        step_struct->enable = 0;
-        edp_struct[0].enable = 0;
-    }
-
     // Energy Shaping
     if((resCF==2)&&(esh_struct->fxd_body.size()==0))
     {
@@ -457,7 +444,25 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
     robot1->eucl_distance(robCOM,ref_Fpos,dist);
     std::cout<<"CoG length: "<<dist<<std::endl;
 
+    // Stop active control of the robot
+    if(resCF==1)
+        stop_ctrl();
+
     gen_func.end_block("Fall Strategy Execution");
+}
+
+void controlled_fall_mod::stop_ctrl()
+{
+    Vector3d cut_off_pos(0.0,0.0,0.0), hand_loc_pos(0.0,0.0,0.0);
+    if(edp_struct[0].mvbody_ID.size()>0)
+    cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,edp_struct[0].mvbody_ID[0],hand_loc_pos,true);
+
+    if((cut_off_pos(2)<=0.15)&&(cut_off_pos(2)>0.001))
+    {
+        esh_struct->enable = 0;
+        step_struct->enable = 0;
+        edp_struct[0].enable = 0;
+    }
 }
 
 bool controlled_fall_mod::cfall_call(custom_srvs::InitCtrlFall::Request &req,
