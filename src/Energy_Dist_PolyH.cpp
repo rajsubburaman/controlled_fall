@@ -42,64 +42,6 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
                                          const Vector3d &_offset_pos, const Vector4d &_fall_ang,
                                          const unsigned int &_eff_ind)
 {
- /*edp_dat[0].n_endEff = n_endEff;
- edp_dat[0].fall_ang = _fall_ang;
- edp_dat[0].freeze_posref = false;
- eff_posref_set = false;
-
- unsigned int minInd;
- edp_dat[0].fall_ang.minCoeff(&minInd);
-
-    switch (minInd)
-    {
-        case 0:
-            edp_dat[0].polyg_Axis = "Y";
-            edp_dat[0].norm_cmp << 1.0,0.0,0.0;
-            edp_dat[0].normV <<0.0,1.0,0.0;
-            break;
-        case 1:
-            edp_dat[0].polyg_Axis = "X";
-            edp_dat[0].norm_cmp << 0.0,1.0,0.0;
-            edp_dat[0].normV <<-1.0,0.0,0.0;
-            break;
-        case 2:
-            edp_dat[0].polyg_Axis = "Y";
-            edp_dat[0].norm_cmp << -1.0,0.0,0.0;
-            edp_dat[0].normV <<0.0,-1.0,0.0;
-            break;
-        case 3:
-            edp_dat[0].polyg_Axis = "X";
-            edp_dat[0].norm_cmp << 0.0,-1.0,0.0;
-            edp_dat[0].normV <<1.0,0.0,0.0;
-            break;
-        default:
-            break;
-    }
-
- for(unsigned int k=0; k<n_endEff; k++)
- {
-    edp_dat[k].fxd_body.clear();
-    edp_dat[k].mv_body.clear();
-    edp_dat[k].h_crad.clear();
-
-     for(unsigned int j=0; j<_fxd_body.size();j++)
-     {
-         edp_dat[k].fxd_body.push_back(_fxd_body[j]);
-     }
-     for(unsigned int j=0; j<_mv_body.size(); j++)
-     {
-         edp_dat[k].mv_body.push_back(_mv_body[j]);
-         edp_dat[k].h_crad.push_back(_h_crad[j]);
-     }
-
-     edp_dat[k].plane_ref = _plane_ref;
-     edp_dat[k].traj_time = _traj_time;
-     edp_dat[k].Kp = _Kp;
-     edp_dat[k].Kd = _Kd;
-     edp_dat[k].primary_refID = _primary_refID;
-     edp_dat[k].offset_pos = _offset_pos;
- }*/
-
     edp_dat[0].n_endEff = n_endEff;
     edp_dat[0].fall_ang = _fall_ang;
     edp_dat[0].freeze_posref = false;
@@ -169,6 +111,7 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
 
 void Energy_Dist_PolyH::edist_init_ctrl_struct(const unsigned int &_fall_dir, const Vector3d &_cg_pos, const Vector3d &_cg_acc)
 {
+    gen_func.start_block("edist init ctrl struct");
         unsigned int n_endEff, nCtrl_body;
         n_endEff = edp_dat[0].n_endEff;
         nCtrl_body = edp_dat[0].mv_body.size();
@@ -178,6 +121,9 @@ void Energy_Dist_PolyH::edist_init_ctrl_struct(const unsigned int &_fall_dir, co
         std::vector<Matrix3d> eff_curOrt;
         std::vector<Vector3d> eff_curPos;
         std::vector<Vector3d> eff_vel_cmd;
+        edp_dat[0].fall_dir = _fall_dir;
+
+        edp_dat[0].rot_plane_ang << 0.7854, 1.4, 2.4, 1.4;
 
         VectorXd end_Eff_refVel;
         unsigned int nOrt;
@@ -192,7 +138,7 @@ void Energy_Dist_PolyH::edist_init_ctrl_struct(const unsigned int &_fall_dir, co
                 eff_curPos.push_back(CalcBodyToBaseCoordinates(robMod_edp,Qe_ref,edp_dat[i].mv_body[j],eff_loc_Pos,true));
             }
 
-            endEff_OrtCtrl(_fall_dir,edp_dat[i].mv_body,edp_dat[i].des_Ort);
+            endEff_OrtCtrl(i,_fall_dir,edp_dat[i].mv_body,edp_dat[i].des_Ort);
             std::cout<<"Orientation reference: "<<edp_dat[i].des_Ort[0]<<std::endl;
             sel_Ort(edp_dat[i].Ort_ind_ctrl,_Ort_seq);
             nOrt = edp_dat[i].Ort_ind_ctrl.size();
@@ -211,6 +157,7 @@ void Energy_Dist_PolyH::edist_init_ctrl_struct(const unsigned int &_fall_dir, co
         }
         std::cout<<"end effector ref velocity: "<<std::endl;
         std::cout<<end_Eff_refVel.transpose()<<std::endl;
+    gen_func.end_block("edist init ctrl struct");
 }
 
 void Energy_Dist_PolyH::edist_update_ctrl_struct(bool &_eff_posref_set, const Vector3d &_cg_pos, const Vector3d &_cg_acc)
@@ -787,7 +734,7 @@ void Energy_Dist_PolyH::sel_Ort(std::vector<unsigned int> &_Ort_ctrl, Vector3i &
     }
 }*/
 
-void Energy_Dist_PolyH::endEff_OrtCtrl(const unsigned int &_fall_dir, std::vector<unsigned int> &_bodyID,
+void Energy_Dist_PolyH::endEff_OrtCtrl(const unsigned int &_eff_ID, const unsigned int &_fall_dir, std::vector<unsigned int> &_bodyID,
                                        std::vector<Matrix3d> &_Ort_ref)
 {
     if(_Ort_ref.size()>0)
@@ -800,26 +747,15 @@ void Energy_Dist_PolyH::endEff_OrtCtrl(const unsigned int &_fall_dir, std::vecto
 
 
     double Angle = 0.0;
-    Vector3d des_normV(0.4,0.0,0.6),des_normV2(1.0,0.0,0.0), cur_normV(0.0,0.0,0.0), axisV(0.0,0.0,0.0);
+    Vector3d cur_normV(0.0,0.0,0.0), axisV(0.0,0.0,0.0);
     Vector2d time_int(0,0.05);
-    // des_normV(0.0,0.0,1.0),des_normV2(0.0,-0.2,0.8)
+
     Matrix3d des_RotX, des_RotY, des_Rot;
     des_RotX = Matrix3d::Identity();
     des_RotY = Matrix3d::Identity();
     des_Rot = Matrix3d::Identity();
 
-    unsigned int linkId;
-    Vector3d curr_effPos(0.0,0.0,0.0), loc_Pos(0.0,0.0,0.0), loc_PosX, loc_PosY;
-    loc_PosX = loc_Pos;
-    loc_PosX(0) = loc_PosX(0) + 0.2;
-    loc_PosY = loc_Pos;
-    loc_PosY(1) = loc_PosY(1) + 0.2;
-    
-    if(robMod_edp.GetBodyName(_bodyID[0])=="RSoftHand")
-      des_normV2(0) = -1*des_normV2(0);
-
-
-    for(unsigned int i=0;i<_bodyID.size();i++)
+    /*for(unsigned int i=0;i<_bodyID.size();i++)
     {
         if(i==0)
         {
@@ -840,6 +776,52 @@ void Energy_Dist_PolyH::endEff_OrtCtrl(const unsigned int &_fall_dir, std::vecto
             cur_normV = cur_normV/cur_normV.norm();
             axisV = (des_normV2.cross(cur_normV));
             robot_edp->Planar_angle(des_normV2,cur_normV,axisV,2,Angle);
+            std::cout<<"Angle(Y axis): "<<Angle<<std::endl;
+            robot_edp->Axis_ang_Mat(axisV,Angle,des_RotY);
+            std::cout<<des_RotY<<std::endl;
+
+            if((_fall_dir==0)||(_fall_dir==1)||(_fall_dir==3))
+            {
+                std::cout << "desired rotation mat (XY rotated)" << std::endl;
+                des_Rot = des_RotY.transpose()*des_RotX.transpose()*ini_Rot;
+                std::cout << des_Rot << std::endl;
+                _Ort_ref.push_back(des_Rot);
+                //cubic_func->quat_spline_init(robMod_edp.GetBodyName(_bodyID[0]),curr_Rot,des_Rot,time_int);
+            }
+            else
+            {
+                std::cout << "desired rotation mat (X rotated)" << std::endl;
+                des_Rot = des_RotY.transpose()*des_RotX.transpose()*ini_Rot;
+                std::cout <<des_Rot<< std::endl;
+                _Ort_ref.push_back(des_Rot);
+            }
+        }
+    }
+    xyz = xyz_ini*des_Rot;
+    std::cout<<"Rotated co-ordinate frame: "<<std::endl;
+    std::cout<<xyz<<std::endl;*/
+
+    for(unsigned int i=0;i<_bodyID.size();i++)
+    {
+        if(i==0)
+        {
+            // X axis alignment
+            cur_normV = xyz_ini.col(0);
+            std::cout << "current norm vector X: " << (cur_normV / cur_normV.norm()).transpose() << std::endl;
+            std::cout << "desired norm vector X: " << edp_dat[_eff_ID].ort_NormX.transpose() << std::endl;
+            cur_normV = cur_normV/cur_normV.norm();
+            axisV = (edp_dat[_eff_ID].ort_NormX.cross(cur_normV));
+            robot_edp->Planar_angle(edp_dat[_eff_ID].ort_NormX,cur_normV,axisV,1,Angle);
+            std::cout<<"Angle(X axis): "<<Angle<<std::endl;
+            robot_edp->Axis_ang_Mat(axisV,Angle,des_RotX);
+            std::cout<<des_RotX<<std::endl;
+
+            // Y axis alignment
+            cur_normV = xyz_ini.col(1);
+            std::cout << "current norm vector Y: " << cur_normV / cur_normV.norm() << std::endl;
+            cur_normV = cur_normV/cur_normV.norm();
+            axisV = (edp_dat[_eff_ID].ort_NormY.cross(cur_normV));
+            robot_edp->Planar_angle(edp_dat[_eff_ID].ort_NormY,cur_normV,axisV,2,Angle);
             std::cout<<"Angle(Y axis): "<<Angle<<std::endl;
             robot_edp->Axis_ang_Mat(axisV,Angle,des_RotY);
             std::cout<<des_RotY<<std::endl;

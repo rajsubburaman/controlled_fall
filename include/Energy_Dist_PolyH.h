@@ -33,13 +33,13 @@ struct energy_dist
     std::vector<double> h_crad;
     double Kp, Kd, traj_time;
     unsigned int traj_count;
-    unsigned int n_endEff, primary_refID;
+    unsigned int n_endEff, primary_refID, fall_dir;
     Vector3d primary_ref;
     Vector3d plane_ref;
     Vector3d offset_pos;
     Vector3d ort_NormX, ort_NormY;
     Vector3d normV, norm_cmp;
-    Vector4d fall_ang;
+    Vector4d fall_ang, rot_plane_ang;
     std::string polyg_Axis;
     bool freeze_posref;
 };
@@ -106,7 +106,7 @@ public:
 
     void sel_Ort(std::vector<unsigned int> &_Ort_ctrl, Vector3i &_Ort_seq);
 
-    void endEff_OrtCtrl(const unsigned int &_fall_dir, std::vector<unsigned int> &_bodyID, std::vector<Matrix3d> &_Ort_ref);
+    void endEff_OrtCtrl(const unsigned int &_eff_ID, const unsigned int &_fall_dir, std::vector<unsigned int> &_bodyID, std::vector<Matrix3d> &_Ort_ref);
 
     void endEff_PosRef(const Vector3d &_base_ref, const Vector3d &_primary_Cref, const double &_sec_Crad,
                        const unsigned int &_chain_ind, const double &_plane_ref, Vector3d &Pos_ref);
