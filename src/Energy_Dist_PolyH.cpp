@@ -516,7 +516,7 @@ void Energy_Dist_PolyH::control_backPts(const double &_step_time, const double &
     gen_func.end_block("Back Contact Points Control");
 }
 
-/*void Energy_Dist_PolyH::nullspace_qd(const MatrixXd &_Jeff, const MatrixXd &_Kgain, const MatrixXd &_Dgain,
+void Energy_Dist_PolyH::nullspace_qd(const MatrixXd &_Jeff, const MatrixXd &_Kgain, const MatrixXd &_Dgain,
                                      const VectorXd &_pos_err, const VectorXd &_vel_err,
                                      VectorXd &_qd)
 {
@@ -548,9 +548,9 @@ void Energy_Dist_PolyH::control_backPts(const double &_step_time, const double &
          }
         }
     std::cout<<"projected qd vector: "<<_qd.transpose()<<std::endl;
-}*/
+}
 
-void Energy_Dist_PolyH::nullspace_qd(const MatrixXd &_Jeff, const MatrixXd &_Kgain, const MatrixXd &_Dgain,
+/*void Energy_Dist_PolyH::nullspace_qd(const MatrixXd &_Jeff, const MatrixXd &_Kgain, const MatrixXd &_Dgain,
                                      const VectorXd &_pos_err, const VectorXd &_vel_err,
                                      VectorXd &_qd)
 {
@@ -605,7 +605,7 @@ void Energy_Dist_PolyH::nullspace_qd(const MatrixXd &_Jeff, const MatrixXd &_Kga
         std::cout<<"End Effector "<<j<<" qd: "<<_qd.transpose()<<std::endl;
     }
     std::cout<<"projected qd vector: "<<_qd.transpose()<<std::endl;
-}
+}*/
 
 
 void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vector<Vector3d> &endEff_cur,
