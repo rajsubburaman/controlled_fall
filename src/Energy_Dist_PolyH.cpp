@@ -1637,7 +1637,7 @@ void Energy_Dist_PolyH::endEff_PosRefY(const Vector3d &_base_ref, const Vector3d
     }
 
     Pos_ref = pt_mv;
-    Pos_ref(0) = _primary_Cref(0);
+    Pos_ref(0) = _primary_Cref(0)+0.2;
     Pos_ref(1) = Pos_ref(1) + gen_func.signVal(Pos_ref(1))*0.3;  //0.3
     std::cout<<"position reference (after energy reduction contact): "<<Pos_ref.transpose()<<std::endl;
     gen_func.end_block("position reference - method Y");

@@ -61,7 +61,7 @@ void controlled_fall_mod::init_Param()
         rob_chain[i] = temp_chain[i];
     }
 
-    read_ParamFile("/home/rajesh/catkin_ws/src/controlled_fall/config/cfall_param.txt");
+    read_ParamFile("/home/user/catkin_ws/src/controlled_fall/config/cfall_param.txt");
 
     Ref_pose = VectorXd::Zero(rob_mod.dof_count-6);
     /*Ref_pose << -0.038, -0.002, -0.30, 0.579, -0.279, 0.039,
@@ -109,16 +109,16 @@ void controlled_fall_mod::init_Param()
     edp_fb.setZero(3);
     j_Llimit = VectorXd::Zero(rob_mod.dof_count);
     j_Ulimit = VectorXd::Zero(rob_mod.dof_count);
-    robot1->GetLimits("/home/rajesh/catkin_ws/src/controlled_fall/config/Walkman_Jlimits.txt",j_Llimit,j_Ulimit);
+    robot1->GetLimits("/home/user/catkin_ws/src/controlled_fall/config/Walkman_Jlimits.txt",j_Llimit,j_Ulimit);
     std::cout<<"No. of joints: "<<rob_mod.dof_count<<std::endl;
 
     // initial pid values
     pid_ini = MatrixXd::Zero(3,rob_mod.dof_count-6);
-    gen_func.read_File2Mat("/home/rajesh/catkin_ws/src/controlled_fall/config/pid_gains_ini.txt",pid_ini);
+    gen_func.read_File2Mat("/home/user/catkin_ws/src/controlled_fall/config/pid_gains_ini.txt",pid_ini);
 
     // final pid values
     pid_fall = MatrixXd::Zero(3,rob_mod.dof_count-6);
-    gen_func.read_File2Mat("/home/rajesh/catkin_ws/src/controlled_fall/config/pid_gains_final.txt",pid_fall);
+    gen_func.read_File2Mat("/home/user/catkin_ws/src/controlled_fall/config/pid_gains_final.txt",pid_fall);
 
     jKp = 10000; jKi = 1.0; jKd = 1000;
     D_ang_th = 1.0; sh_ang_th = 1.1;  // 0.65 & 0.75 for left and right   1.0 & 1.15 for fwd  0.8 0.9

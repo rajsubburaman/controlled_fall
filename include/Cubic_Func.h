@@ -14,12 +14,12 @@
 #include <Eigen/Geometry>
 #include <ecl/geometry.hpp>
 #include <General_Func.h>
-#include <Splines/Splines.hh>
+//#include <Splines/Splines.hh>
 
 using namespace Eigen;
 using ecl::CubicSpline;
 using ecl::CubicPolynomial;
-using namespace SplinesLoad;
+//using namespace SplinesLoad;
 
 struct cub_joint_traj
 {
