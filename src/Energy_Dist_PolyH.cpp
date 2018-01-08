@@ -448,6 +448,64 @@ void Energy_Dist_PolyH::nullspace_qd(const MatrixXd &_Jeff, const MatrixXd &_Kga
     std::cout<<"projected qd vector: "<<_qd.transpose()<<std::endl;
 }
 
+/*void Energy_Dist_PolyH::nullspace_qd(const MatrixXd &_Jeff, const MatrixXd &_Kgain, const MatrixXd &_Dgain,
+                                     const VectorXd &_pos_err, const VectorXd &_vel_err,
+                                     VectorXd &_qd)
+{
+    unsigned int n_endEff = edp_dat[0].n_endEff;
+    unsigned int nOrt = edp_dat[0].Ort_ind_ctrl.size();
+    unsigned int nCtlr_bod = edp_dat[0].mv_body.size();
+
+    MatrixXd tempJ6 = MatrixXd::Zero(6,robMod_edp.dof_count);
+    MatrixXd tempJ3 = MatrixXd::Zero(3,robMod_edp.dof_count);
+    MatrixXd Ns;
+    VectorXd temp_qd1 = VectorXd::Zero(robMod_edp.dof_count);
+    VectorXd temp_qd2 = VectorXd::Zero(robMod_edp.dof_count);
+    _qd = VectorXd::Zero(robMod_edp.dof_count);
+    unsigned int tot_ind_eff, sInd;
+    tot_ind_eff = nOrt + (nCtlr_bod*3);
+    sInd = 0;
+    for(unsigned int j=0; j<n_endEff; j++)
+    {
+        sInd = j*tot_ind_eff;
+        for(unsigned int k=0; k<nCtlr_bod; k++)
+        {
+            if(k==0)
+            {
+                tempJ6 = _Jeff.block(sInd+(k*6),0,6,robMod_edp.dof_count);
+                temp_qd1 = robot_edp->Get_pseudoInverse(tempJ6)*(_Kgain.block(0,0,6,6)*_pos_err.segment(sInd+k,6) + _Dgain.block(0,0,6,6)*_vel_err.segment(sInd+k,6));
+                std::cout<<"qd (hand): "<<temp_qd1.transpose()<<std::endl;
+            }
+            else
+            {
+                tempJ3 = _Jeff.block((sInd+6)+(k-1)*3,0,3,robMod_edp.dof_count);
+                temp_qd2 = robot_edp->Get_pseudoInverse(tempJ3)*(_Kgain.block(6+(k-1)*3,6+(k-1)*3,3,3)*_pos_err.segment((sInd+6)+(k-1)*3,3) + _Dgain.block(6+(k-1)*3,6+(k-1)*3,3,3)*_vel_err.segment((sInd+6)+(k-1)*3,3));
+                std::cout<<"temp_qd: "<<temp_qd2.transpose()<<std::endl;
+
+                //robot_edp->Get_Jacob_NullSpace(Qe_ref,tempJ6,Ns);
+                //std::cout<<"Ns*temp_qd: "<<(Ns*temp_qd).transpose()<<std::endl;
+                temp_qd1 = temp_qd1 + temp_qd2;
+            }
+            tempJ3 = MatrixXd::Zero(3,robMod_edp.dof_count);
+            tempJ6 = MatrixXd::Zero(6,robMod_edp.dof_count);
+        }
+        if(j==1)
+        {
+            MatrixXd tempJ = MatrixXd::Zero(tot_ind_eff,robMod_edp.dof_count);
+            tempJ = _Jeff.block(0,0,tot_ind_eff,robMod_edp.dof_count);
+            robot_edp->Get_Jacob_NullSpace(Qe_ref,tempJ,Ns);
+            _qd = _qd + (Ns*temp_qd1);
+        }
+        else
+        {
+            _qd = _qd + temp_qd1;
+        }
+        std::cout<<"End Effector "<<j<<" qd: "<<_qd.transpose()<<std::endl;
+    }
+    std::cout<<"projected qd vector: "<<_qd.transpose()<<std::endl;
+}*/
+
+
 void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vector<Vector3d> &endEff_cur, const unsigned int &eff_ID,
                                       const Vector3d &_cg_pos, const Vector3d &_cg_acc,
                                       std::vector<Vector3d> &endEff_tgt, std::vector<Vector3d> &vel_cmd)
