@@ -528,7 +528,7 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
            if(robMod_edp.GetBodyName(edp_dat[0].mv_body[0])=="LSoftHand")
                rot_planeCon(-1*1.4,"Z");
            else if(robMod_edp.GetBodyName(edp_dat[0].mv_body[0])=="RSoftHand")
-               rot_planeCon(1.0,"Z");
+               rot_planeCon(1.4,"Z");
            else
                std::cout<<"No valid end effector selected !!!"<<std::endl;
 
@@ -689,6 +689,9 @@ void Energy_Dist_PolyH::endEff_OrtCtrl(const unsigned int &_fall_dir, std::vecto
     loc_PosX(0) = loc_PosX(0) + 0.2;
     loc_PosY = loc_Pos;
     loc_PosY(1) = loc_PosY(1) + 0.2;
+    
+    if(robMod_edp.GetBodyName(_bodyID[0])=="RSoftHand")
+      des_normV2(0) = -1*des_normV2(0);
 
 
     for(unsigned int i=0;i<_bodyID.size();i++)
@@ -1232,7 +1235,7 @@ void Energy_Dist_PolyH::endEff_PosRefY(const Vector3d &_base_ref, const Vector3d
     std::cout<<"normV: "<<normV.transpose()<<std::endl;
     std::cout<<" Energy reducing contact ang1: "<<ang1<<std::endl;
     Matrix3d RotY;
-    double rot_ang = 0.0, dist_thres = 0.05;
+    double rot_ang = 0.0, dist_thres = 0.15;
     double ini_diff = 0.0;
     ini_diff = pt_mv(2) - _primary_Cref(2);
     double rot_dir;
@@ -1260,7 +1263,7 @@ void Energy_Dist_PolyH::endEff_PosRefY(const Vector3d &_base_ref, const Vector3d
     }
 
     Pos_ref = pt_mv;
-    Pos_ref(0) = _primary_Cref(0) + 0.15;
+    Pos_ref(0) = _primary_Cref(0)+0.2;
     Pos_ref(1) = Pos_ref(1) + gen_func.signVal(Pos_ref(1))*0.3;
     std::cout<<"position reference (after energy reduction contact): "<<Pos_ref.transpose()<<std::endl;
     gen_func.end_block("position reference - method Y");

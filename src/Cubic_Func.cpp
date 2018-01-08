@@ -219,7 +219,7 @@ void Cubic_Func::get_cart_traj(const double &_dt, const std::string &_pName, Vec
 void Cubic_Func::quat_spline_init(const std::string &_pName, const Matrix3d &_ini_Rot, const Matrix3d &_des_Rot,
                                   const Vector2d &_t_int)
 {
-    double tr = 0.0, Phi = 0.0;
+    /*double tr = 0.0, Phi = 0.0;
     tr = (_ini_Rot.transpose()*_des_Rot).trace();
 
     Vector3d angV(0.0,0.0,0.0), angA(0.0,0.0,0.0), Shi_vec(0.0,0.0,0.0);
@@ -271,13 +271,13 @@ void Cubic_Func::quat_spline_init(const std::string &_pName, const Matrix3d &_in
     else
     {
         std::cout<<"No trajectory found for the requested chain !!!"<<std::endl;
-    }
+    }*/
 
 }
 
 void Cubic_Func::quat_spline_interpolate(const double &_dt, const std::string &_pName, Matrix3d &_dt_Rot)
 {
-    double tau = 0.0, t0,t1;
+    /*double tau = 0.0, t0,t1;
     Vector4d x(0.0,0.0,0.0,0.0), t_vec(1.0,0.0,0.0,0.0), a1, b1, c1;
     Matrix3d Rot_t, Ri_1;
     Rot_t = Matrix3d::Identity(3,3);
@@ -314,7 +314,7 @@ void Cubic_Func::quat_spline_interpolate(const double &_dt, const std::string &_
     tau = (_dt - t0)/(t1-t0);
     x = (a1*(std::pow(tau,3.0))) + (b1*(std::pow(tau,2.0))) + (c1*tau) + t_vec;
     Rot_t = (1/(x.transpose()*x))*Ri_1*theta_x(x);
-    _dt_Rot = Rot_t;
+    _dt_Rot = Rot_t;*/
 }
 
 Matrix4d Cubic_Func::omega_x(const Vector4d &_x)

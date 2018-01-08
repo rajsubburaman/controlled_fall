@@ -19,7 +19,7 @@ controlled_fall_mod *controlledFall_mod = NULL;
 int main(int argc, char **argv)
 {
  ros::init(argc, argv, "controlled_fall_node");
- if (!Addons::URDFReadFromFile ("/home/rajesh/catkin_ws/src/controlled_fall/bigman.urdf", _model, false))
+ if (!Addons::URDFReadFromFile ("/home/user/catkin_ws/src/controlled_fall/bigman.urdf", _model, false))
     {
         std::cerr << "Error loading model ./bigman.urdf" << std::endl;
         abort();

@@ -50,13 +50,11 @@
   <build_depend>URDFReader</build_depend>
   <build_depend>Eigen3</build_depend>
   <build_depend>URDF</build_depend>
-  <build_depend>OpenCV</build_depend>
-  <build_depend>SPLINES</build_depend>
+  <build_depend>OpenCV</build_depend>  
   <build_depend>sensor_msgs</build_depend>
   <build_depend>cv_bridge</build_depend>
   <build_depend>image_transport</build_depend>
-  <build_depend>custom_msg</build_depend>
-  <build_depend>Splines</build_depend>
+  <build_depend>custom_msg</build_depend>  
   <build_depend>custom_srvs</build_depend>
   <run_depend>message_runtime</run_depend>
   <run_depend>roscpp</run_depend>

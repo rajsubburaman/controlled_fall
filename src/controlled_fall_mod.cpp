@@ -61,7 +61,7 @@ void controlled_fall_mod::init_Param()
         rob_chain[i] = temp_chain[i];
     }
 
-    read_ParamFile("/home/rajesh/catkin_ws/src/controlled_fall/config/cfall_param.txt");
+    read_ParamFile("/home/user/catkin_ws/src/controlled_fall/config/cfall_param.txt");
 
     Ref_pose = VectorXd::Zero(rob_mod.dof_count-6);
     /*Ref_pose << -0.038, -0.002, -0.30, 0.579, -0.279, 0.039,
@@ -109,16 +109,16 @@ void controlled_fall_mod::init_Param()
     edp_fb.setZero(3);
     j_Llimit = VectorXd::Zero(rob_mod.dof_count);
     j_Ulimit = VectorXd::Zero(rob_mod.dof_count);
-    robot1->GetLimits("/home/rajesh/catkin_ws/src/controlled_fall/config/Walkman_Jlimits.txt",j_Llimit,j_Ulimit);
+    robot1->GetLimits("/home/user/catkin_ws/src/controlled_fall/config/Walkman_Jlimits.txt",j_Llimit,j_Ulimit);
     std::cout<<"No. of joints: "<<rob_mod.dof_count<<std::endl;
 
     // initial pid values
     pid_ini = MatrixXd::Zero(3,rob_mod.dof_count-6);
-    gen_func.read_File2Mat("/home/rajesh/catkin_ws/src/controlled_fall/config/pid_gains_ini.txt",pid_ini);
+    gen_func.read_File2Mat("/home/user/catkin_ws/src/controlled_fall/config/pid_gains_ini.txt",pid_ini);
 
     // final pid values
     pid_fall = MatrixXd::Zero(3,rob_mod.dof_count-6);
-    gen_func.read_File2Mat("/home/rajesh/catkin_ws/src/controlled_fall/config/pid_gains_final.txt",pid_fall);
+    gen_func.read_File2Mat("/home/user/catkin_ws/src/controlled_fall/config/pid_gains_final.txt",pid_fall);
 
     jKp = 10000; jKi = 1.0; jKd = 1000;
     D_ang_th = 0.65; sh_ang_th = 0.7;  // 0.65 & 0.75 for left and right   1.0 & 1.15 for fwd  0.8 0.9
@@ -307,7 +307,8 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
     std_srvs::Empty srv;
 
     Vector3d cut_off_pos(0.0,0.0,0.0), hand_loc_pos(0.0,0.0,0.0);
-    cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LSoftHand"),hand_loc_pos,true);
+    //cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LSoftHand"),hand_loc_pos,true);
+    cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("RSoftHand"),hand_loc_pos,true);
 
 
         //resCF = 0;
@@ -610,7 +611,7 @@ void controlled_fall_mod::hand_selection()
                         edp_struct[0].n_endEff = 1;
                         edp_struct[0].plane_ref <<0.0,2.0,2.0;
                         edp_struct[0].offset_pos <<0.5,0.0,0.0;
-                        edp_fb<<-1.25,0.5,0;
+                        edp_fb<<-1.25,0.25,0;
                         robot1->Get_hand_cpts("LSoftHand",edp_struct[0].mvbody_ID);
                         robot1->Get_hand_crad(tempQ,edp_struct[0].h_crad);
                         std::cout<<"Leftside Fall !!!"<<std::endl;
@@ -629,7 +630,7 @@ void controlled_fall_mod::hand_selection()
                         edp_struct[0].n_endEff = 1;
                         edp_struct[0].plane_ref <<0.0,2.0,2.0;
                         edp_struct[0].offset_pos <<0.3,0.0,0.0;
-                        edp_fb<<1.25,0.25,0;
+                        edp_fb<<-1.25,-0.25,0;
                         robot1->Get_hand_cpts("RSoftHand",edp_struct[0].mvbody_ID);
                         robot1->Get_hand_crad(tempQ,edp_struct[0].h_crad);
                         std::cout<<"Rightside Fall !!!"<<std::endl;
@@ -718,8 +719,8 @@ void controlled_fall_mod::energy_dist_input()
                 edp_struct[j].primary_refID = rob_mod.GetBodyId("RLowLeg");
             } else
             {
-                edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("r_sole"),body_loc_pos,true);
-                edp_struct[j].primary_refID = rob_mod.GetBodyId("r_sole");
+                edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("RLowLeg"),body_loc_pos,true);
+                edp_struct[j].primary_refID = rob_mod.GetBodyId("RLowLeg");
             }
 
         }
