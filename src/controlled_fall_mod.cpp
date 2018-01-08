@@ -306,21 +306,6 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
 
     std_srvs::Empty srv;
 
-    /*Vector3d cut_off_pos(0.0,0.0,0.0), hand_loc_pos(0.0,0.0,0.0);
-    //cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LSoftHand"),hand_loc_pos,true);
-    cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LSoftHand"),hand_loc_pos,true);
-
-
-        //resCF = 0;
-    //if((std::abs(Q_sense(3))>=sh_ang_th)||(std::abs(Q_sense(4))>=sh_ang_th))
-    if(cut_off_pos(2)<=0.15)
-    {
-        //pause_Sim.call(srv);
-        esh_struct->enable = 0;
-        step_struct->enable = 0;
-        edp_struct[0].enable = 0;
-    }*/
-
     // Energy Shaping
     if((resCF==2)&&(esh_struct->fxd_body.size()==0))
     {
@@ -711,48 +696,6 @@ void controlled_fall_mod::energy_dist_input()
     Vector3d body_loc_pos(0.0,0.0,0.0);
     std::string ref_link[] = {"LLowLeg","RLowLeg"};
     edp_struct[0].fxdbody_ID.clear();
-    /*for(unsigned int j=0; j<edp_struct[0].n_endEff; j++)
-    {
-        if(edp_struct[j].mvbody_ID[0] == rob_mod.GetBodyId("LSoftHand"))
-        {
-            if(esh_struct->eval)
-            {
-                edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LLowLeg"),body_loc_pos,true);
-                edp_struct[j].primary_refID = rob_mod.GetBodyId("LLowLeg");
-            } else
-            {
-                edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LLowLeg"),body_loc_pos,true);
-                edp_struct[j].primary_refID = rob_mod.GetBodyId("LLowLeg");
-            }
-
-
-        }
-        else if(edp_struct[j].mvbody_ID[0] == rob_mod.GetBodyId("RSoftHand"))
-        {
-            if(esh_struct->eval)
-            {
-                edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("RLowLeg"),body_loc_pos,true);
-                edp_struct[j].primary_refID = rob_mod.GetBodyId("RLowLeg");
-            } else
-            {
-                edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("RLowLeg"),body_loc_pos,true);
-                edp_struct[j].primary_refID = rob_mod.GetBodyId("RLowLeg");
-            }
-
-        }
-        else
-        {
-            std::cout<<"No reference chosen !!"<<std::endl;
-        }
-
-        energy_dist->energy_dist_init(edp_struct[0].n_endEff,edp_struct[j].fxdbody_ID,edp_struct[j].mvbody_ID,
-                                     edp_struct[j].h_crad,dt,edp_struct[j].Kp,edp_struct[j].Kd,
-                                     edp_struct[j].primary_refID, edp_struct[j].plane_ref, edp_struct[j].offset_pos,
-                                     edp_struct[0].v_angle);
-    }
-    edp_struct[0].fxdbody_ID.push_back(rob_mod.GetBodyId("l_sole"));
-    edp_struct[0].fxdbody_ID.push_back(rob_mod.GetBodyId("r_sole"));*/
-    
     for(unsigned int j=0; j<edp_struct[0].n_endEff; j++)
     {
         if(edp_struct[j].mvbody_ID[0] == rob_mod.GetBodyId("LSoftHand"))
@@ -789,7 +732,7 @@ void controlled_fall_mod::energy_dist_input()
         energy_dist->energy_dist_init(edp_struct[0].n_endEff,edp_struct[j].fxdbody_ID,edp_struct[j].mvbody_ID,
                                       edp_struct[j].h_crad,dt,edp_struct[j].Kp,edp_struct[j].Kd,
                                      edp_struct[j].primary_refID, edp_struct[0].plane_ref, edp_struct[j].offset_pos,
-                                     edp_struct[0].v_angle);
+                                     edp_struct[0].v_angle,j);
     }
     edp_struct[0].fxdbody_ID.push_back(rob_mod.GetBodyId("l_sole"));
     edp_struct[0].fxdbody_ID.push_back(rob_mod.GetBodyId("r_sole"));
@@ -1143,12 +1086,12 @@ void controlled_fall_mod::stepping_input()
     pos_diff = cap_point - step_struct->pos_ref[0];
     for(unsigned int i=0; i<3; i++)
     {
-        if(std::abs(pos_diff(i))<=step_struct->max_step(i))
+        //if(std::abs(pos_diff(i))<=step_struct->max_step(i))
             Leg_final_pos(i) = step_struct->pos_ref[0](i) + pos_diff(i);
-        else
+        /*else
             Leg_final_pos(i) = step_struct->pos_ref[0](i) + step_struct->max_step(i)*robot1->Sign(pos_diff(i));
         if((st_dist)&&(i==1))
-            Leg_final_pos(i) = step_struct->pos_ref[0](1);
+            Leg_final_pos(i) = step_struct->pos_ref[0](1);*/
 
         if(i==2)
         {

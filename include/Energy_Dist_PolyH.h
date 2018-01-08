@@ -37,6 +37,7 @@ struct energy_dist
     Vector3d primary_ref;
     Vector3d plane_ref;
     Vector3d offset_pos;
+    Vector3d ort_NormX, ort_NormY;
     Vector3d normV, norm_cmp;
     Vector4d fall_ang;
     std::string polyg_Axis;
@@ -77,7 +78,8 @@ public:
                           const std::vector<double> &_h_crad,
                           const double &_traj_time, const double &_Kp, const double &_Kd,
                           const unsigned int &_primary_refID, const Vector3d &_plane_ref,
-                          const Vector3d &_offset_pos, const Vector4d &_fall_ang);
+                          const Vector3d &_offset_pos, const Vector4d &_fall_ang,
+                          const unsigned int &_eff_ind);
 
     void edist_traj_gen();
 

@@ -39,9 +39,10 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
                                          const std::vector<double> &_h_crad,
                                          const double &_traj_time, const double &_Kp, const double &_Kd,
                                          const unsigned int &_primary_refID, const Vector3d &_plane_ref,
-                                         const Vector3d &_offset_pos, const Vector4d &_fall_ang)
+                                         const Vector3d &_offset_pos, const Vector4d &_fall_ang,
+                                         const unsigned int &_eff_ind)
 {
- edp_dat[0].n_endEff = n_endEff;
+ /*edp_dat[0].n_endEff = n_endEff;
  edp_dat[0].fall_ang = _fall_ang;
  edp_dat[0].freeze_posref = false;
  eff_posref_set = false;
@@ -97,7 +98,73 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
      edp_dat[k].Kd = _Kd;
      edp_dat[k].primary_refID = _primary_refID;
      edp_dat[k].offset_pos = _offset_pos;
- }
+ }*/
+
+    edp_dat[0].n_endEff = n_endEff;
+    edp_dat[0].fall_ang = _fall_ang;
+    edp_dat[0].freeze_posref = false;
+    eff_posref_set = false;
+
+    unsigned int minInd;
+    edp_dat[_eff_ind].fall_ang.minCoeff(&minInd);
+
+    switch (minInd)
+    {
+        case 0:
+            edp_dat[_eff_ind].polyg_Axis = "Y";
+            edp_dat[_eff_ind].norm_cmp << 1.0,0.0,0.0;
+            edp_dat[_eff_ind].normV <<0.0,1.0,0.0;
+            edp_dat[0].ort_NormX <<0.4,0.0,0.6;
+            edp_dat[0].ort_NormY <<0.4,-0.6,0.0;
+            break;
+        case 1:
+            edp_dat[_eff_ind].polyg_Axis = "X";
+            edp_dat[_eff_ind].norm_cmp << 0.0,1.0,0.0;
+            edp_dat[_eff_ind].normV <<-1.0,0.0,0.0;
+            edp_dat[0].ort_NormX <<0.4,0.0,0.6;
+            edp_dat[0].ort_NormY <<1.0,0.0,0.0;
+            break;
+        case 2:
+            edp_dat[_eff_ind].polyg_Axis = "Y";
+            edp_dat[_eff_ind].norm_cmp << -1.0,0.0,0.0;
+            edp_dat[_eff_ind].normV <<0.0,-1.0,0.0;
+            edp_dat[0].ort_NormX <<0.4,0.0,0.6;
+            edp_dat[0].ort_NormY <<0.6,0.4,0.0;
+            edp_dat[1].ort_NormX <<0.0,0.0,1.0;
+            edp_dat[1].ort_NormY <<0.0,1.0,0.0;
+            break;
+        case 3:
+            edp_dat[_eff_ind].polyg_Axis = "X";
+            edp_dat[_eff_ind].norm_cmp << 0.0,-1.0,0.0;
+            edp_dat[_eff_ind].normV <<1.0,0.0,0.0;
+            edp_dat[0].ort_NormX <<0.4,0.0,0.6;
+            edp_dat[0].ort_NormY <<-1.0,0.0,0.0;
+            break;
+        default:
+            break;
+    }
+
+    edp_dat[_eff_ind].fxd_body.clear();
+    edp_dat[_eff_ind].mv_body.clear();
+    edp_dat[_eff_ind].h_crad.clear();
+
+    for(unsigned int j=0; j<_fxd_body.size();j++)
+    {
+        edp_dat[_eff_ind].fxd_body.push_back(_fxd_body[j]);
+    }
+    for(unsigned int j=0; j<_mv_body.size(); j++)
+    {
+        edp_dat[_eff_ind].mv_body.push_back(_mv_body[j]);
+        if(_h_crad.size()==_mv_body.size())
+            edp_dat[_eff_ind].h_crad.push_back(_h_crad[j]);
+    }
+
+    edp_dat[_eff_ind].plane_ref = _plane_ref;
+    edp_dat[_eff_ind].traj_time = _traj_time;
+    edp_dat[_eff_ind].Kp = _Kp;
+    edp_dat[_eff_ind].Kd = _Kd;
+    edp_dat[_eff_ind].primary_refID = _primary_refID;
+    edp_dat[_eff_ind].offset_pos = _offset_pos;
 }
 
 void Energy_Dist_PolyH::edist_init_ctrl_struct(const unsigned int &_fall_dir, const Vector3d &_cg_pos, const Vector3d &_cg_acc)

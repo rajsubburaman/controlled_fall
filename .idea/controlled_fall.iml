@@ -13,7 +13,6 @@
       <sourceFolder url="file://$MODULE_DIR$/src/controlled_fall_node.cpp" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/src/Energy_Dist_PolyH.cpp" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/FindEigen3.cmake" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/FindSPLINES.cmake" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/FindURDF.cmake" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/FindRBDL.cmake" isTestSource="false" />
     </content>
