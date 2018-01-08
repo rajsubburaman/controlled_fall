@@ -90,6 +90,8 @@ public:
 
     void Get_hand_crad(const VectorXd &_q0, std::vector<double> &_h_crad);
 
+    void Get_body_cpts(std::vector<unsigned int> &b_cpts);
+
     void compute_capPoint(const Vector3d &CoG_vel,const double &rob_ht, Vector3d &cap_point);
 
     Matrix3d Get_des_Orientation(const Matrix3d &cur_Ort, const Vector3d &rpy);

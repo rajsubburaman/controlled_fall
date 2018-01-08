@@ -377,7 +377,7 @@ The coordinate frame called base_link is rigidly attached to the robot root body
   </joint>
 <link name="base_ctrl1"/>
 <joint name="base_ctrl1_joint" type="fixed">
-    <parent link="base_link"/>
+    <parent link="Waist"/>
     <child link="base_ctrl1"/>
     <origin xyz="-0.225 0 0.03" rpy="0 0 0" />
 </joint>

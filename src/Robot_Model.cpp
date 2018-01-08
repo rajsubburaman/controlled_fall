@@ -481,6 +481,19 @@ void Robot_Model::Get_hand_crad(const VectorXd &_q0, std::vector<double> &_h_cra
     _h_crad.push_back(shldr_dist);
 }
 
+void Robot_Model::Get_body_cpts(std::vector<unsigned int> &b_cpts)
+{
+    unsigned int size_of_Bcon;
+    std::string body_cpts[] = {"base_ctrl1", "bk_ctrl1" };
+
+    size_of_Bcon = sizeof(body_cpts)/ sizeof(body_cpts[0]);
+    std::cout<<"size of body cpts: "<<size_of_Bcon<<std::endl;
+    for(unsigned int i=0; i<size_of_Bcon; i++)
+    {
+        b_cpts.push_back(Robot1.GetBodyId(body_cpts[i].c_str()));
+    }
+}
+
 void Robot_Model::compute_capPoint(const Vector3d &CoG_vel, const double &rob_ht, Vector3d &cap_point)
 {
     cap_point.setZero(3);
