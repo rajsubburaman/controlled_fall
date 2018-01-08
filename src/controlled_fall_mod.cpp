@@ -618,10 +618,13 @@ void controlled_fall_mod::hand_selection()
                         std::cout<<"Leftside Fall !!!"<<std::endl;
                         break;
                     case 2:
-                        edp_struct[0].n_endEff = 1;
+                        edp_struct[0].n_endEff = 2;
                         edp_struct[0].plane_ref <<1.0,2.0,2.0;
+                        edp_struct[1].plane_ref <<1.0,2.0,2.0;
                         robot1->Get_hand_cpts("LSoftHand",edp_struct[0].mvbody_ID);
                         robot1->Get_hand_crad(tempQ,edp_struct[0].h_crad);
+                        robot1->Get_hand_cpts("RSoftHand",edp_struct[1].mvbody_ID);
+                        robot1->Get_hand_crad(tempQ,edp_struct[1].h_crad);
                         robot1->Get_body_cpts(edp_struct[0].mvback_ID);
                         edp_fb<<0.0,1.25,0.0;
                         std::cout<<"Backward Fall !!!"<<std::endl;
@@ -714,8 +717,8 @@ void controlled_fall_mod::energy_dist_input()
         {
             if(edp_struct[0].fall_dir==2)
             {
-                edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("r_sole"),body_loc_pos,true);
-                edp_struct[j].primary_refID = rob_mod.GetBodyId("r_sole");
+                edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("RThighUpLeg"),body_loc_pos,true);
+                edp_struct[j].primary_refID = rob_mod.GetBodyId("RThighUpLeg");
             }
             else
             {

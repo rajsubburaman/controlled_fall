@@ -629,32 +629,38 @@ void Robot_Model::Axis_ang_Mat(const Vector3d &_axisV, const double &_angle, Mat
 {
     //std::cout << "Axis: " << _axisV.transpose() << std::endl;
     //std::cout << "Angle: " << _angle << std::endl;
-    tfScalar ang = _angle;
-    tf::Vector3 axis;
-    axis = tf::Vector3(_axisV[0], _axisV[1], _axisV[2]);
-    tf::Quaternion ortQt;
-    ortQt = tf::Quaternion(axis, ang);
+    if(std::abs(_angle)>0) {
+        tfScalar ang = _angle;
+        tf::Vector3 axis;
+        axis = tf::Vector3(_axisV[0], _axisV[1], _axisV[2]);
+        tf::Quaternion ortQt;
+        ortQt = tf::Quaternion(axis, ang);
 
-    tf::Matrix3x3 tfMat;
-    tfMat = tf::Matrix3x3(ortQt);
+        tf::Matrix3x3 tfMat;
+        tfMat = tf::Matrix3x3(ortQt);
 
-    // Orientation matrix
-    std::vector <tf::Vector3> tempCol;
+        // Orientation matrix
+        std::vector<tf::Vector3> tempCol;
 
-    tempCol.push_back(tfMat.getColumn(0));
-    tempCol.push_back(tfMat.getColumn(1));
-    tempCol.push_back(tfMat.getColumn(2));
+        tempCol.push_back(tfMat.getColumn(0));
+        tempCol.push_back(tfMat.getColumn(1));
+        tempCol.push_back(tfMat.getColumn(2));
 
-    Matrix3d des_RotMat = Matrix3d::Identity();
-    for (unsigned int j = 0; j < 3; j++) {
-        des_RotMat(0, j) = tempCol[j].x();
-        des_RotMat(1, j) = tempCol[j].y();
-        des_RotMat(2, j) = tempCol[j].z();
+        Matrix3d des_RotMat = Matrix3d::Identity();
+        for (unsigned int j = 0; j < 3; j++) {
+            des_RotMat(0, j) = tempCol[j].x();
+            des_RotMat(1, j) = tempCol[j].y();
+            des_RotMat(2, j) = tempCol[j].z();
+        }
+        //std::cout << "desired rotation matrix X:" << std::endl;
+        //std::cout << des_RotMat << std::endl;
+        _ortMat = Matrix3d::Identity();
+        _ortMat = des_RotMat;
     }
-    //std::cout << "desired rotation matrix X:" << std::endl;
-    //std::cout << des_RotMat << std::endl;
-    _ortMat = Matrix3d::Identity();
-    _ortMat = des_RotMat;
+    else
+    {
+        _ortMat = Matrix3d::Identity();
+    }
 }
 
 void Robot_Model::Get_Ort_err(const Matrix3d &_cur_Ort, const Matrix3d &_des_Ort, Vector3d &_ort_err)
