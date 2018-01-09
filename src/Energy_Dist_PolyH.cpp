@@ -59,7 +59,7 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
             edp_dat[_eff_ind].norm_cmp << 1.0,0.0,0.0;
             edp_dat[_eff_ind].normV <<0.0,1.0,0.0;
             edp_dat[0].ort_NormX <<0.2,0.0,0.8;
-            edp_dat[0].ort_NormY <<0.6,-0.4,0.0;
+            edp_dat[0].ort_NormY <<0.2,-0.8,0.0;
             break;
         case 1:
             edp_dat[_eff_ind].polyg_Axis = "X";
@@ -1360,7 +1360,7 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, const Vector
     bool vel_cor = false;
     std::string hand_name = robMod_edp.GetBodyName(edp_dat[0].mv_body[0]);
     robot_edp->eucl_distance(_base_ref,_primary_Cref,p_Crad);
-    max_len = p_Crad;
+    max_len = p_Crad*1.5;
     std::cout<<"max_len: "<<max_len<<std::endl;
     pt_mv = CalcBodyToBaseCoordinates(robMod_edp,Qe_ref,_chain_ind,loc_pos,true);
     std::cout<<"current hand pos: "<<pt_mv.transpose()<<std::endl;
@@ -1415,7 +1415,7 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, const Vector
     std::cout<<"normV: "<<normV.transpose()<<std::endl;
     std::cout<<" Energy reducing contact ang1: "<<ang1<<std::endl;
     Matrix3d RotY;
-    double rot_ang = 0.0, dist_thres = 0.0;
+    double rot_ang = 0.0, dist_thres = 0.15;
     double ini_diff = 0.0;
     ini_diff = pt_mv(2) - _primary_Cref(2);
     double rot_dir;
@@ -1469,7 +1469,7 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, const Vector
             break;
     }
     }
-    pt_mv(0) = pt_mv(0) + 0.3;
+    //pt_mv(0) = pt_mv(0) + 0.2;
     Pos_ref = pt_mv;
     std::cout<<"Position reference (after x extension): "<<Pos_ref.transpose()<<std::endl;
 
