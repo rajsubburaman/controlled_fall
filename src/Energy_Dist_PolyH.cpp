@@ -91,6 +91,7 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
     edp_dat[_eff_ind].fxd_body.clear();
     edp_dat[_eff_ind].mv_body.clear();
     edp_dat[_eff_ind].h_crad.clear();
+    edp_dat[_eff_ind].mvback_ID.clear();
 
     for(unsigned int j=0; j<_fxd_body.size();j++)
     {
@@ -104,7 +105,7 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
     }
     for(unsigned int k=0; k<_mvback_ID.size(); k++)
     {
-        edp_dat[_eff_ind].mvback_ID.push_back(_mv_body[k]);
+        edp_dat[_eff_ind].mvback_ID.push_back(_mvback_ID[k]);
     }
 
     edp_dat[_eff_ind].plane_ref = _plane_ref;
@@ -549,9 +550,6 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
     endEff_tgt.clear();
     vel_cmd.clear();
 
-    Vector3d vel_limit(0.1,0.1,0.1);
-    Vector3d des_Lhpos(0.1,0.5,0.025);
-    Vector3d des_Rhpos(0.7,-0.33,1.13);
 
     Vector3d rel_effpos(0.0,0.0,0.0), rel_effvel(0.0,0.0,0.0), CoG_vel(0.0,0.0,0.0), loc_pos(0.0,0.0,0.0);
     Vector3d base_ref(0.0,0.0,0.0), prime_ref(0.0,0.0,0.0), normV(0.0,0.0,0.0);
@@ -613,12 +611,15 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
                 }*/
 
          // Rotate plane contact
+         if(eff_ID==0)
+	 {
            if(robMod_edp.GetBodyName(edp_dat[0].mv_body[0])=="LSoftHand")
                rot_planeCon(-1*edp_dat[0].rot_plane_ang(edp_dat[0].fall_dir),"Z");
            else if(robMod_edp.GetBodyName(edp_dat[0].mv_body[0])=="RSoftHand")
                rot_planeCon(edp_dat[0].rot_plane_ang(edp_dat[0].fall_dir),"Z");
            else
                std::cout<<"No valid end effector selected !!!"<<std::endl;
+	 }
 
         //if((std::abs(Qe_ref(3))>=0.9)||(std::abs(Qe_ref(4))>=0.9))
         if(endEff_cur[0](2)<=0.15)
@@ -1291,7 +1292,7 @@ void Energy_Dist_PolyH::endEff_PosRef2(const Vector3d &_base_ref, const Vector3d
     std::cout<<"Position reference (after rolling prevention): "<<Pos_ref.transpose()<<std::endl;
 }
 
-void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, Vector3d &_base_ref, const Vector3d &_primary_Cref,
+void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, const Vector3d &_base_ref, const Vector3d &_primary_Cref,
                                        const Vector3d &_cg_pos, const Vector3d &_cg_acc, const double &_sec_Crad,
                                        const unsigned int &_chain_ind, const double &_plane_ref, Vector3d &Pos_ref)
 {
@@ -1383,6 +1384,8 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, Vector3d &_b
     std::cout<<"position reference (knee plane projection): "<<pt_mv.transpose()<<std::endl;
 
     // Extend hand to max in x direction
+    if(_eff_ID==0)
+    {
     Vector3d v1(0.0,0.0,0.0), v2(0.0,0.0,0.0);
     v1 = _base_ref; v2 = pt_mv;
     v1(_plane_ref) = 0; v2(_plane_ref) = 0;
@@ -1408,6 +1411,7 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, Vector3d &_b
         std::cout<<pt_mv.transpose()<<std::endl;
         if((pt_mv-v1).norm()>=max_len)
             break;
+    }
     }
     pt_mv(0) = pt_mv(0) + 0.3;
     Pos_ref = pt_mv;
