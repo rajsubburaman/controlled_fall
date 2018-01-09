@@ -630,7 +630,7 @@ void controlled_fall_mod::hand_selection()
                         edp_struct[0].n_endEff = 1;
                         edp_struct[0].plane_ref <<0.0,2.0,2.0;
                         edp_struct[0].offset_pos <<0.3,0.0,0.0;
-                        edp_fb<<-1.25,-0.25,0;
+                        edp_fb<<-1.25,-0.5,0;
                         robot1->Get_hand_cpts("RSoftHand",edp_struct[0].mvbody_ID);
                         robot1->Get_hand_crad(tempQ,edp_struct[0].h_crad);
                         std::cout<<"Rightside Fall !!!"<<std::endl;
