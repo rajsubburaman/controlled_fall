@@ -1162,10 +1162,9 @@ void Energy_Dist_PolyH::endEff_PosRef2(const Vector3d &_base_ref, const Vector3d
     std::cout<<"Position reference (after rolling prevention): "<<Pos_ref.transpose()<<std::endl;
 }
 
-void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID,const Vector3d &_base_ref, const Vector3d &_primary_Cref,
-                                       const Vector3d &_cg_pos, const Vector3d &_cg_acc,
-                                       const double &_sec_Crad, const unsigned int &_chain_ind,
-                                       const double &_plane_ref, Vector3d &Pos_ref)
+void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, Vector3d &_base_ref, const Vector3d &_primary_Cref,
+                                       const Vector3d &_cg_pos, const Vector3d &_cg_acc, const double &_sec_Crad,
+                                       const unsigned int &_chain_ind, const double &_plane_ref, Vector3d &Pos_ref)
 {
     gen_func.start_block("position reference - optimal method X");
     std::cout<<"base: "<<_base_ref.transpose()<<std::endl;
