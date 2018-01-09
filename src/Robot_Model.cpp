@@ -627,7 +627,7 @@ void Robot_Model::Axis_ang_Mat(const Vector3d &_axisV, const double &_angle, Mat
 {
     //std::cout << "Axis: " << _axisV.transpose() << std::endl;
     //std::cout << "Angle: " << _angle << std::endl;
-  if(std::abs(_angle)>0){
+  //if(std::abs(_angle)>0){
     tfScalar ang = _angle;
     tf::Vector3 axis;
     axis = tf::Vector3(_axisV[0], _axisV[1], _axisV[2]);
@@ -654,11 +654,11 @@ void Robot_Model::Axis_ang_Mat(const Vector3d &_axisV, const double &_angle, Mat
     //std::cout << des_RotMat << std::endl;
     _ortMat = Matrix3d::Identity();
     _ortMat = des_RotMat;
-  }
+  /*}
   else
   {
     _ortMat = Matrix3d::Identity();
-  }
+  }*/
 }
 
 void Robot_Model::Get_Ort_err(const Matrix3d &_cur_Ort, const Matrix3d &_des_Ort, Vector3d &_ort_err)
