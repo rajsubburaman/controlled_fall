@@ -88,7 +88,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3d98974f-5570-4b22-8a12-f3d7923d7686" name="Default" comment="">
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/.idea/workspace.xml" afterPath="$PROJECT_DIR$/.idea/workspace.xml" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/Energy_Dist_PolyH.h" afterPath="$PROJECT_DIR$/include/Energy_Dist_PolyH.h" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp" afterPath="$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp" />
     </list>
     <ignored path="controlled_fall.iws" />
@@ -141,11 +141,11 @@
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="Energy_Dist_PolyH.cpp" pinned="false" current-in-tab="false">
+      <file leaf-file-name="Energy_Dist_PolyH.cpp" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="123">
-              <caret line="1164" column="35" selection-start-line="1164" selection-start-column="35" selection-end-line="1164" selection-end-column="35" />
+            <state relative-caret-position="339">
+              <caret line="583" column="61" selection-start-line="583" selection-start-column="61" selection-end-line="583" selection-end-column="61" />
               <folding />
             </state>
           </provider>
@@ -161,11 +161,11 @@
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="Energy_Dist_PolyH.h" pinned="false" current-in-tab="true">
+      <file leaf-file-name="Energy_Dist_PolyH.h" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/include/Energy_Dist_PolyH.h">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="159">
-              <caret line="116" column="9" selection-start-line="116" selection-start-column="9" selection-end-line="116" selection-end-column="9" />
+            <state relative-caret-position="303">
+              <caret line="124" column="23" selection-start-line="124" selection-start-column="23" selection-end-line="124" selection-end-column="51" />
               <folding />
             </state>
           </provider>
@@ -1061,12 +1061,12 @@
       <workItem from="1514371691770" duration="10130000" />
       <workItem from="1514967431881" duration="10874000" />
       <workItem from="1515438687927" duration="2040000" />
-      <workItem from="1515489502081" duration="558000" />
+      <workItem from="1515489502081" duration="1168000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="1606605000" />
+    <option name="totallyTimeSpent" value="1607215000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="65" y="24" width="1301" height="744" extended-state="6" />
@@ -1512,18 +1512,18 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp">
+    <entry file="file://$PROJECT_DIR$/include/Energy_Dist_PolyH.h">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="123">
-          <caret line="1164" column="35" selection-start-line="1164" selection-start-column="35" selection-end-line="1164" selection-end-column="35" />
+        <state relative-caret-position="303">
+          <caret line="124" column="23" selection-start-line="124" selection-start-column="23" selection-end-line="124" selection-end-column="51" />
           <folding />
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/include/Energy_Dist_PolyH.h">
+    <entry file="file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="159">
-          <caret line="116" column="9" selection-start-line="116" selection-start-column="9" selection-end-line="116" selection-end-column="9" />
+        <state relative-caret-position="339">
+          <caret line="583" column="61" selection-start-line="583" selection-start-column="61" selection-end-line="583" selection-end-column="61" />
           <folding />
         </state>
       </provider>

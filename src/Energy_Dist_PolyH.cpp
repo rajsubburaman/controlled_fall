@@ -575,7 +575,7 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
                 angle = 1.0472;  //1.0472
                 else
                     angle = 2.0944; // 2.0944
-                endEff_Fpolyg(eff_ID,normV,angle,prime_ref,rel_effpos);
+                endEff_Fpolyg(eff_ID,j,normV,angle,prime_ref,rel_effpos);
                 /*if((j==1)&&((std::abs(CoG_vel(0))>=0.1)||(std::abs(CoG_vel(1))>=0.1)))
                     if(offset_PCon2(waist_cur,CoG_vel,rel_effpos,prime_ref))
                     {
@@ -1379,8 +1379,9 @@ void Energy_Dist_PolyH::endEff_PosRefY(const Vector3d &_base_ref, const Vector3d
 }
 
 
-void Energy_Dist_PolyH::endEff_Fpolyg(const unsigned int &_chain_ind, const Vector3d &_plane_normal,
-                                      const double &_angle, const Vector3d & _prime_ref, Vector3d &_pos_ref)
+void Energy_Dist_PolyH::endEff_Fpolyg(const unsigned int &_eff_ID, const unsigned int &_chain_ind,
+                                      const Vector3d &_plane_normal, const double &_angle,
+                                      const Vector3d & _prime_ref, Vector3d &_pos_ref)
 {
  Vector3d max_pos(0.0,0.0,0.0), body_loc_pos(0.0,0.0,0.0), temp_P1(0.0,0.0,0.0), temp_P2(0.0,0.0,0.0);
     double lnk_length = 0;
@@ -1388,8 +1389,8 @@ void Energy_Dist_PolyH::endEff_Fpolyg(const unsigned int &_chain_ind, const Vect
     Matrix3d Ort_Mat;
  VectorXd tempQ;
     tempQ = VectorXd::Zero(robMod_edp.dof_count);
-    temp_P1 = CalcBodyToBaseCoordinates(robMod_edp,tempQ,edp_dat[0].mv_body[_chain_ind-1],body_loc_pos,true);
-    temp_P2 = CalcBodyToBaseCoordinates(robMod_edp,tempQ,edp_dat[0].mv_body[_chain_ind],body_loc_pos,true);
+    temp_P1 = CalcBodyToBaseCoordinates(robMod_edp,tempQ,edp_dat[_eff_ID].mv_body[_chain_ind-1],body_loc_pos,true);
+    temp_P2 = CalcBodyToBaseCoordinates(robMod_edp,tempQ,edp_dat[_eff_ID].mv_body[_chain_ind],body_loc_pos,true);
     robot_edp->eucl_distance(temp_P1,temp_P2,lnk_length);
 
     max_pos = _prime_ref;
