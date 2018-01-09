@@ -418,6 +418,7 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
     //eff_pose_desVel << 0.05,0.05,0.1,0.1,0.1,0.05,0.05,0.1,0.1,0.1;
     std::cout<<"eff pose error: "<<eff_pose_err.transpose()<<std::endl;
     std::cout<<"eff vel error: "<<eff_vel_err.transpose()<<std::endl;
+    std::cout<<"JAcobian size: "<<J_eff.rows()<<" x "<<J_eff.cols()<<std::endl;
     //std::cout<<"gain vector: "<<tempK.transpose()<<std::endl;
     //std::cout<<"Keff vector: "<<tempKeff.transpose()<<std::endl;
 

@@ -63,6 +63,8 @@ public:
     void Get_COG(const VectorXd &q0, const VectorXd &qd0, double &_tot_mass, Vector3d &_CoM);
 
     void Get_RPY(const Matrix3d &Ort_Mat, Vector3d &eul_ang);
+    
+    void Get_Quat(const Matrix3d &Ort_Mat, Vector4d &quat_val);
 
     void Quat_Eul(const Vector4d &Quat, Vector3d &Eul);
 
@@ -84,6 +86,8 @@ public:
     void Get_hand_cpts(const char *h_name, std::vector<unsigned int> &h_cpts);
 
     void Get_hand_crad(const VectorXd &_q0, std::vector<double> &_h_crad);
+    
+    void Get_body_cpts(std::vector<unsigned int> &b_cpts);
 
     void compute_capPoint(const Vector3d &CoG_vel,const double &rob_ht, Vector3d &cap_point);
 

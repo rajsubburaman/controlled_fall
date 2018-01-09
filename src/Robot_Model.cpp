@@ -479,6 +479,19 @@ void Robot_Model::Get_hand_crad(const VectorXd &_q0, std::vector<double> &_h_cra
     _h_crad.push_back(shldr_dist);
 }
 
+void Robot_Model::Get_body_cpts(std::vector<unsigned int> &b_cpts)
+{
+    unsigned int size_of_Bcon;
+    std::string body_cpts[] = {"base_ctrl1", "bk_ctrl1" };
+
+    size_of_Bcon = sizeof(body_cpts)/ sizeof(body_cpts[0]);
+    std::cout<<"size of body cpts: "<<size_of_Bcon<<std::endl;
+    for(unsigned int i=0; i<size_of_Bcon; i++)
+    {
+        b_cpts.push_back(Robot1.GetBodyId(body_cpts[i].c_str()));
+    }
+}
+
 void Robot_Model::compute_capPoint(const Vector3d &CoG_vel, const double &rob_ht, Vector3d &cap_point)
 {
     cap_point.setZero(3);
@@ -545,13 +558,27 @@ void Robot_Model::Get_COG(const VectorXd &q0, const VectorXd &qd0, double &_tot_
 void Robot_Model::Get_RPY(const Matrix3d &Ort_Mat, Vector3d &eul_ang)
 {
     tfScalar r,p,y;
-    tf::Matrix3x3 tfOrt,tfOrt_des, tfOrt_int;
+    tf::Matrix3x3 tfOrt;
     tfOrt.setValue(Ort_Mat(0,0),Ort_Mat(1,0),Ort_Mat(2,0),
                    Ort_Mat(0,1),Ort_Mat(1,1),Ort_Mat(2,1),
                    Ort_Mat(0,2),Ort_Mat(1,2),Ort_Mat(2,2));
     tf::Matrix3x3(tfOrt).getRPY(r,p,y,1);
     eul_ang.setZero(3);
     eul_ang(0) = r; eul_ang(1) = p; eul_ang(2) = y;
+}
+
+void Robot_Model::Get_Quat(const Matrix3d &Ort_Mat, Vector4d &quat_val)
+{
+    tf::Matrix3x3 tfOrt;
+    tfOrt.setValue(Ort_Mat(0,0),Ort_Mat(1,0),Ort_Mat(2,0),
+                   Ort_Mat(0,1),Ort_Mat(1,1),Ort_Mat(2,1),
+                   Ort_Mat(0,2),Ort_Mat(1,2),Ort_Mat(2,2));
+    tf::Quaternion ortQt;
+    tf::Matrix3x3(tfOrt).getRotation(ortQt);
+    quat_val(0) = ortQt.getW();
+    quat_val(1) = ortQt.getX();
+    quat_val(2) = ortQt.getY();
+    quat_val(3) = ortQt.getZ();
 }
 
 void Robot_Model::Quat_Eul(const Vector4d &Quat, Vector3d &Eul)
@@ -600,6 +627,7 @@ void Robot_Model::Axis_ang_Mat(const Vector3d &_axisV, const double &_angle, Mat
 {
     //std::cout << "Axis: " << _axisV.transpose() << std::endl;
     //std::cout << "Angle: " << _angle << std::endl;
+  if(std::abs(_angle)>0){
     tfScalar ang = _angle;
     tf::Vector3 axis;
     axis = tf::Vector3(_axisV[0], _axisV[1], _axisV[2]);
@@ -626,6 +654,11 @@ void Robot_Model::Axis_ang_Mat(const Vector3d &_axisV, const double &_angle, Mat
     //std::cout << des_RotMat << std::endl;
     _ortMat = Matrix3d::Identity();
     _ortMat = des_RotMat;
+  }
+  else
+  {
+    _ortMat = Matrix3d::Identity();
+  }
 }
 
 void Robot_Model::Get_Ort_err(const Matrix3d &_cur_Ort, const Matrix3d &_des_Ort, Vector3d &_ort_err)
