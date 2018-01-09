@@ -681,6 +681,24 @@ void Robot_Model::Get_COG_Velocity(const VectorXd &q0, const VectorXd &qd0, Vect
     _cogVel = tempCoG_Vel;
 }
 
+void Robot_Model::Get_Quat_AngVel(const Vector4d &_quat_dt, const Vector4d &_quat_t, const double &_dt,
+		                  Vector3d &_ang_Vel)
+{
+   Vector4d quat_rate(0.0,0.0,0.0,0.0);
+   Vector3d tempV(0.0,0.0,0.0);
+    quat_rate = (_quat_t - _quat_dt)/_dt;
+    MatrixXd t_mat;
+    t_mat = MatrixXd::Zero(3,4);
+
+    t_mat << -1*_quat_t(1), _quat_t(0), _quat_t(3), -1*_quat_t(2),
+            -1*_quat_t(2), -1*_quat_t(3), _quat_t(0), _quat_t(1),
+            -1*_quat_t(3), _quat_t(2), -1*_quat_t(1), _quat_t(0);
+    std::cout<<t_mat*quat_rate<<std::endl;
+    tempV = t_mat*quat_rate;
+   _ang_Vel = tempV;
+    std::cout<<"desired ort angVel: "<<_ang_Vel.transpose()<<std::endl;
+}
+
 MatrixXd Robot_Model::Get_pseudoInverse(const MatrixXd &Jmat)
 {
     MatrixXd pJmat;

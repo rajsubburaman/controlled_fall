@@ -92,6 +92,9 @@ public:
     void compute_capPoint(const Vector3d &CoG_vel,const double &rob_ht, Vector3d &cap_point);
 
     Matrix3d Get_des_Orientation(const Matrix3d &cur_Ort, const Vector3d &rpy);
+    
+    void Get_Quat_AngVel(const Vector4d &_quat_dt, const Vector4d &_quat_t, const double &_dt,
+		                  Vector3d &_ang_Vel);
 
     MatrixXd Get_pseudoInverse(const MatrixXd &Jmat);
 

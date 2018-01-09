@@ -404,7 +404,9 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
                 //torso_Ort_ind.push_back(2);
                 robot1->Get_NullSpace(Q_sense,edp_struct[0].fxdbody_ID,torso_Ort_ind,true,Na);
             }
-            energy_dist->control_endEff(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref);
+            energy_dist->control_endEff(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref);	
+	    if(edp_struct[0].fall_dir==2)
+	      energy_dist->control_backPts(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref);
             edp_qd_ref = Na*edp_struct[0].qd_ref;
         }
     }
@@ -623,6 +625,7 @@ void controlled_fall_mod::hand_selection()
                         robot1->Get_hand_crad(tempQ,edp_struct[0].h_crad);
 			robot1->Get_hand_cpts("RSoftHand",edp_struct[1].mvbody_ID);
                         robot1->Get_hand_crad(tempQ,edp_struct[1].h_crad);
+			robot1->Get_body_cpts(edp_struct[0].mvback_ID);
 			edp_fb<<0.0,1.25,0.0;
                         std::cout<<"Backward Fall !!!"<<std::endl;
                         break;
@@ -643,52 +646,6 @@ void controlled_fall_mod::hand_selection()
     edp_struct[0].fall_dir = minInd;
     gen_func.end_block("hand selection");
 }
-
-/*void controlled_fall_mod::energy_dist_ctrl_struct()
-{
-    unsigned int n_endEff, nCtrl_body;
-    n_endEff = edp_struct[0].n_endEff;
-    nCtrl_body = edp_struct[0].mvbody_ID.size();
-    Vector3i _Ort_seq(0,0,0);
-    Vector3d rpy(0.0,0.0,0.0), waist_curPos(0.0,0.0,0.0), eff_loc_Pos(0.0,0.0,0.0);
-
-    std::vector<Matrix3d> eff_curOrt;
-    std::vector<Vector3d> eff_curPos;
-    std::vector<Vector3d> eff_tgtPos;
-    std::vector<Vector3d> eff_vel_cmd;
-
-    VectorXd end_Eff_refVel;
-    unsigned int nOrt;
-    for(unsigned int i=0;i<n_endEff;i++)
-    {
-        _Ort_seq<<1,1,1;
-       for(unsigned int j=0; j<edp_struct[i].mvbody_ID.size(); j++)
-       {
-           if(j==0)
-           eff_curOrt.push_back(CalcBodyWorldOrientation(rob_mod,Q_sense,edp_struct[i].mvbody_ID[0],true).transpose());
-           eff_curPos.push_back(CalcBodyToBaseCoordinates(rob_mod,Q_sense,edp_struct[i].mvbody_ID[j],eff_loc_Pos,true));
-       }
-
-        energy_dist->endEff_OrtCtrl(edp_struct[i].mvbody_ID,edp_struct[i].ort_ref);
-        std::cout<<"Orientation reference: "<<edp_struct[i].ort_ref[0]<<std::endl;
-        energy_dist->sel_Ort(edp_struct[i].Ort_ind_ctrl,_Ort_seq);
-        nOrt = edp_struct[i].Ort_ind_ctrl.size();
-        waist_curPos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("Waist"),eff_loc_Pos,true);
-        energy_dist->endEff_desPos(waist_curPos,eff_curPos,i,edp_struct[i].ref_Pos,eff_vel_cmd);
-
-        if(end_Eff_refVel.size()==0)
-            end_Eff_refVel = VectorXd::Zero((3+nOrt+(nCtrl_body-1)*3)*n_endEff);
-        for(unsigned int k=0;k<nCtrl_body;k++)
-        {
-            end_Eff_refVel.segment(i*(3+nOrt)+nOrt+(k*3),3) = eff_vel_cmd[k];
-        }
-        eff_curOrt.clear();
-        eff_curPos.clear();
-        eff_vel_cmd.clear();
-    }
-    std::cout<<"end effector ref velocity: "<<std::endl;
-    std::cout<<end_Eff_refVel.transpose()<<std::endl;
-}*/
 
 void controlled_fall_mod::energy_dist_input()
 {
@@ -730,7 +687,7 @@ void controlled_fall_mod::energy_dist_input()
         }
 
         energy_dist->energy_dist_init(edp_struct[0].n_endEff,edp_struct[j].fxdbody_ID,edp_struct[j].mvbody_ID,
-                                      edp_struct[0].mvbody_ID,edp_struct[j].h_crad,dt,edp_struct[j].Kp,
+                                      edp_struct[0].mvback_ID,edp_struct[j].h_crad,dt,edp_struct[j].Kp,
                                       edp_struct[j].Kd,edp_struct[j].primary_refID, edp_struct[0].plane_ref,
                                       edp_struct[j].offset_pos,edp_struct[0].v_angle,j);
     }

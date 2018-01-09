@@ -100,6 +100,9 @@ public:
     void proj_cPts(const unsigned int &_effID, const Vector3d &_hpos_ref, Vector3d &_normV, double &_angle);
 
     void control_endEff(const double &_step_time, const double &_current_time, VectorXd &_qd_endEff);
+    
+    void control_backPts(const double &_step_time, const double &_current_time,
+                                        VectorXd &_qd_backPts);
 
     void nullspace_qd(const MatrixXd &_Jeff, const MatrixXd &_Kgain, const MatrixXd &_Dgain,
                       const VectorXd &_pos_err, const VectorXd &_vel_err,
@@ -128,6 +131,10 @@ public:
                         const Vector3d &_cg_pos, const Vector3d &_cg_acc,
                         const double &_sec_Crad, const unsigned int &_chain_ind,
                         const double &_plane_ref, Vector3d &Pos_ref);
+    
+    void endEff_PosRefB(const unsigned int &_eff_ID, const Vector3d &_base_ref,
+                                       const Vector3d &_primary_Cref, const double &_sec_Crad,
+                                       const unsigned int &_chain_ind, const double &_plane_ref, Vector3d &Pos_ref);
 
     void endEff_PosRefY(const Vector3d &_base_ref, const Vector3d &_primary_Cref, const double &_sec_Crad,
                         const unsigned int &_chain_ind, const double &_plane_ref, Vector3d &Pos_ref);

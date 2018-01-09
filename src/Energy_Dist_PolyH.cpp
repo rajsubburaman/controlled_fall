@@ -58,8 +58,8 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
             edp_dat[_eff_ind].polyg_Axis = "Y";
             edp_dat[_eff_ind].norm_cmp << 1.0,0.0,0.0;
             edp_dat[_eff_ind].normV <<0.0,1.0,0.0;
-            edp_dat[0].ort_NormX <<0.4,0.0,0.6;
-            edp_dat[0].ort_NormY <<0.4,-0.6,0.0;
+            edp_dat[0].ort_NormX <<0.2,0.0,0.8;
+            edp_dat[0].ort_NormY <<0.6,-0.4,0.0;
             break;
         case 1:
             edp_dat[_eff_ind].polyg_Axis = "X";
@@ -450,6 +450,63 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
     gen_func.end_block("End Effector Control");
 }
 
+void Energy_Dist_PolyH::control_backPts(const double &_step_time, const double &_current_time,
+                                        VectorXd &_qd_backPts)
+{
+    gen_func.start_block("Back Contact Points Control");
+    unsigned int n_bkPts = edp_dat[0].mvback_ID.size();
+    unsigned int ctrl_dim = 1;
+    Vector3d body_loc_pos(0.0,0.0,0.0), bk_pos_cur(0.0,0.0,0.0), bk_vel_cur(0.0,0.0,0.0);
+    VectorXd bk_pos_err, bk_vel_err, bk_vel_ref, tempK, tempD, tempKeff, endEff_qdref;
+    MatrixXd J_back, pi_J_back, tempJ;
+    double current_time = _step_time*edp_dat[0].traj_count;
+
+    // K and D gain matrices
+    tempK = VectorXd::Ones(n_bkPts*ctrl_dim);
+    tempD = tempK;
+    tempKeff = tempK;
+    tempK = tempK*(edp_dat[0].Kp*((-1.2*_current_time)/(-1.2-_current_time+1)));
+    MatrixXd Kgain;
+    Kgain = tempK.asDiagonal();
+    tempD = tempD*(edp_dat[0].Kd*((-1.2*_current_time)/(-1.2-_current_time+1)));
+    MatrixXd Dgain, Ns;
+    Dgain = tempD.asDiagonal();
+
+    // Initialization of the variables
+    J_back = MatrixXd::Zero(ctrl_dim*n_bkPts,robMod_edp.dof_count);
+    endEff_qdref = VectorXd::Zero(robMod_edp.dof_count);
+    pi_J_back = MatrixXd:: Zero(robMod_edp.dof_count,ctrl_dim);
+    bk_vel_ref = VectorXd::Zero(ctrl_dim*n_bkPts);
+    bk_pos_err = VectorXd::Zero(ctrl_dim*n_bkPts);
+    bk_vel_err = VectorXd::Zero(ctrl_dim*n_bkPts);
+
+    endEff_qdref = _qd_backPts;   //  storing end-effector qd values
+    for(unsigned int j=0; j<n_bkPts; j++)
+    {
+        bk_pos_cur = CalcBodyToBaseCoordinates(robMod_edp,Qe_ref,edp_dat[0].mvback_ID[j],body_loc_pos,true);
+        bk_vel_cur = CalcPointVelocity(robMod_edp,Qe_ref,Qde_ref,edp_dat[0].mvback_ID[j],body_loc_pos,true);
+
+        std::cout<<"Current Position: "<<std::endl;
+        std::cout<<bk_pos_cur.transpose()<<std::endl;
+        std::cout<<"Desired Position: "<<std::endl;
+        std::cout<<edp_dat[0].bkpos_ref[j].transpose()<<std::endl;
+
+        tempJ = MatrixXd::Zero(3,robMod_edp.dof_count);
+        CalcPointJacobian(robMod_edp,Qe_ref,edp_dat[0].mvback_ID[j],body_loc_pos,tempJ,true);
+        J_back.block(j*ctrl_dim,0,ctrl_dim,robMod_edp.dof_count) = tempJ.block(0,0,ctrl_dim,robMod_edp.dof_count);
+        bk_pos_err.segment(j*ctrl_dim,ctrl_dim) = edp_dat[0].bkpos_ref[j].head(ctrl_dim)-bk_pos_cur.head(ctrl_dim);
+        bk_vel_err.segment(j*ctrl_dim,ctrl_dim) = bk_vel_err.segment(j*ctrl_dim,ctrl_dim) - bk_vel_cur.head(ctrl_dim);
+    }
+    //std::cout<<"back points Jacobian: "<<J_back<<std::endl;
+    //std::cout<<"bk_pos_err: "<<bk_pos_err.transpose()<<std::endl;
+    _qd_backPts = robot_edp->Get_pseudoInverse(J_back)*((Kgain*bk_pos_err) + (Dgain*bk_vel_err));
+    robot_edp->Get_Jacob_NullSpace(Qe_ref,J_back,Ns);
+    _qd_backPts = _qd_backPts + (Ns*endEff_qdref);
+    std::cout<<"back control qd: "<<_qd_backPts.transpose()<<std::endl;
+    gen_func.end_block("Back Contact Points Control");
+}
+
+
 void Energy_Dist_PolyH::nullspace_qd(const MatrixXd &_Jeff, const MatrixXd &_Kgain, const MatrixXd &_Dgain,
                                      const VectorXd &_pos_err, const VectorXd &_vel_err,
                                      VectorXd &_qd)
@@ -577,9 +634,8 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
                    endEff_PosRefX(eff_ID,base_ref,prime_ref,_cg_pos,_cg_acc,edp_dat[eff_ID].h_crad[j],
                               edp_dat[eff_ID].mv_body[j],edp_dat[eff_ID].plane_ref(j), rel_effpos);
                 else if(edp_dat[0].fall_dir==2)
-                   //endEff_PosRefB(eff_ID,base_ref,prime_ref,edp_dat[eff_ID].h_crad[j],
-                                  //edp_dat[eff_ID].mv_body[j],edp_dat[eff_ID].plane_ref(j),rel_effpos);
-		  std::cout<<"no posrefb module yet!!"<<std::endl;
+                   endEff_PosRefB(eff_ID,base_ref,prime_ref,edp_dat[eff_ID].h_crad[j],
+                                  edp_dat[eff_ID].mv_body[j],edp_dat[eff_ID].plane_ref(j),rel_effpos);		  
                 else if((edp_dat[0].fall_dir==1)||(edp_dat[0].fall_dir==3))
                    endEff_PosRefY(base_ref, prime_ref, edp_dat[eff_ID].h_crad[j],
                                edp_dat[eff_ID].mv_body[j],edp_dat[eff_ID].plane_ref(j), rel_effpos);
@@ -591,9 +647,9 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
             else
             {
                 if(j==1)
-                angle = 1.0472;  //1.0472
+                  angle = 1.0472;  //1.0472
                 else
-                    angle = 2.0944; // 2.0944
+                  angle = 2.0944; // 2.0944
                 endEff_Fpolyg(eff_ID,j,normV,angle,prime_ref,rel_effpos);                
                 edp_dat[eff_ID].eff_MaxPos.push_back(rel_effpos);
             }
@@ -1359,7 +1415,7 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, const Vector
     std::cout<<"normV: "<<normV.transpose()<<std::endl;
     std::cout<<" Energy reducing contact ang1: "<<ang1<<std::endl;
     Matrix3d RotY;
-    double rot_ang = 0.0, dist_thres = 0.05;
+    double rot_ang = 0.0, dist_thres = 0.0;
     double ini_diff = 0.0;
     ini_diff = pt_mv(2) - _primary_Cref(2);
     double rot_dir;
@@ -1420,6 +1476,115 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, const Vector
     gen_func.end_block("position reference - optimal method X");
 }
 
+void Energy_Dist_PolyH::endEff_PosRefB(const unsigned int &_eff_ID, const Vector3d &_base_ref,
+                                       const Vector3d &_primary_Cref, const double &_sec_Crad,
+                                       const unsigned int &_chain_ind, const double &_plane_ref, Vector3d &Pos_ref)
+{
+    gen_func.start_block("position reference - optimal method B");
+    std::cout<<"base: "<<_base_ref.transpose()<<std::endl;
+    std::cout<<"primary con_ref: "<<_primary_Cref.transpose()<<std::endl;
+    Vector3d pt_waist(0.0,0.0,0.0), pt_mv(0.0,0.0,0.0), loc_pos(0.0,0.0,0.0), normV(0.0,-1.0,0.0);
+    double ang1, ang2, p_Crad, max_len;
+    bool vel_cor = false;
+    // std::string hand_name = robMod_edp.GetBodyName(edp_dat[0].mv_body[0]);
+    robot_edp->eucl_distance(_base_ref,_primary_Cref,p_Crad);
+    max_len = p_Crad;  //
+    std::cout<<"max_len: "<<max_len<<std::endl;
+    pt_mv = CalcBodyToBaseCoordinates(robMod_edp,Qe_ref,_chain_ind,loc_pos,true);
+    std::cout<<"current hand pos: "<<pt_mv.transpose()<<std::endl;
+
+    // Maximum Energy Reduction Contact
+    Vector3d Bmv_vec(0.0,0.0,0.0), norm_Bmv(0.0,0.0,0.0), B_pref_vec(0.0,0.0,0.0), Vel_vec(0.0,0.0,0.0),
+            normal_Pmv(0.0,0.0,0.0), max_Bmv_vec(0.0,0.0,0.0), pref_mv_vec(0.0,0.0,0.0), norm_cmp(1.0,0.0,0.0);
+
+    if(_eff_ID==0)
+    {
+    norm_cmp = edp_dat[0].norm_cmp;
+    normV = edp_dat[0].normV;
+    Bmv_vec = pt_mv - _base_ref;
+    B_pref_vec = _primary_Cref - _base_ref;
+    Bmv_vec(_plane_ref) = 0;
+    B_pref_vec(_plane_ref) = 0;
+    norm_Bmv = Bmv_vec/Bmv_vec.norm();
+
+    // Check the location of hand wrt knee
+    // Check the X location of hands wrt knee
+    if(pt_mv(0)>_primary_Cref(0))
+    {
+        ang1 = gen_func.Get_planarAngle(B_pref_vec,Bmv_vec,B_pref_vec.cross(Bmv_vec),_plane_ref);
+        std::cout<<"hand pos check wrt knee (angle): "<<ang1<<std::endl;
+        norm_Bmv = (gen_func.Get_rotMat(-1*ang1,edp_dat[0].polyg_Axis.c_str()).transpose())*norm_Bmv;
+    }
+    else
+    {
+        std::cout<<"Hand is behind the knee!!!"<<std::endl;
+    }
+
+    /*if(pt_mv(0)>_base_ref(0))
+    {
+        pt_mv(0) = _base_ref(0) - 0.05;
+        Bmv_vec = pt_mv - _base_ref;
+        Bmv_vec(_plane_ref) = 0;
+        norm_Bmv = Bmv_vec/Bmv_vec.norm();
+    }
+    else
+    {
+        std::cout<<"Hand is behind the pelvis!!!"<<std::endl;
+    }*/
+    std::cout<<"plane_ref: "<<_plane_ref<<std::endl;
+    max_Bmv_vec = norm_Bmv*max_len;
+    pt_mv = max_Bmv_vec + _base_ref;
+    std::cout<<"Max hand contact pos: "<<pt_mv.transpose()<<std::endl;
+
+    Vector3d temp_pCon(0.0,0.0,0.0);
+    temp_pCon = _primary_Cref;
+    temp_pCon(2) = temp_pCon(2) + 0.025;
+    pref_mv_vec = pt_mv - temp_pCon;
+    pref_mv_vec(_plane_ref) = 0;
+    ang1 = gen_func.Get_planarAngle(pref_mv_vec,norm_cmp,normV,_plane_ref);
+
+    std::cout<<"pref_mv: "<<pref_mv_vec.transpose()<<std::endl;
+    std::cout<<"norm_cmp: "<<norm_cmp.transpose()<<std::endl;
+    std::cout<<"normV: "<<normV.transpose()<<std::endl;
+    std::cout<<" Energy reducing contact ang1: "<<ang1<<std::endl;
+    Matrix3d RotY;
+    double rot_ang = 0.0, dist_thres = 0.025;
+    double ini_diff = 0.0;
+    ini_diff = pt_mv(2) - _primary_Cref(2);
+    double rot_dir;
+    rot_dir = 1;
+
+    std::cout<<"Rot Axis: "<<edp_dat[0].polyg_Axis<<std::endl;
+    std::cout<<"Rot dir: "<<rot_dir<<std::endl;
+    std::cout<<"ini_diff: "<<ini_diff<<std::endl;
+
+    if((ini_diff<=dist_thres)&&(ini_diff>0.0))
+        rot_ang = 0.0;
+    else
+    {
+        rot_ang = ang1*rot_dir;
+        std::cout<<"rot_ang: "<<rot_ang<<std::endl;
+        std::cout<<"before: "<<pref_mv_vec.transpose()<<std::endl;
+        pref_mv_vec = gen_func.Get_rotMat(rot_ang,edp_dat[0].polyg_Axis.c_str()).transpose()*pref_mv_vec;
+        std::cout<<"after: "<<pref_mv_vec.transpose()<<std::endl;
+        pt_mv = pref_mv_vec+temp_pCon;
+        pt_mv(_plane_ref) = 0;
+    }
+    std::cout<<"position reference (knee plane projection): "<<pt_mv.transpose()<<std::endl;
+    pt_mv(1) = _primary_Cref(1) + 0.25;
+    /*Vector3d bk_ctrl_pos(0.0,0.0,0.0);
+        bk_ctrl_pos = CalcBodyToBaseCoordinates(robMod_edp,Qe_ref,edp_dat[0].mvback_ID[0],loc_pos,true);
+        if(pt_mv(0)<bk_ctrl_pos(0))
+            pt_mv(0) = bk_ctrl_pos(0);*/
+    }
+    else
+    {
+        pt_mv(0) = _base_ref(0) + 0.5;
+        pt_mv(2) = _base_ref(2) + 0.25;
+    }
+    Pos_ref = pt_mv;
+    gen_func.end_block("position reference - method B");
+}
 
 void Energy_Dist_PolyH::endEff_PosRefY(const Vector3d &_base_ref, const Vector3d &_primary_Cref,
                                        const double &_sec_Crad, const unsigned int &_chain_ind,

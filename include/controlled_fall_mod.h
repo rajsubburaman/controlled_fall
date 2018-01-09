@@ -92,6 +92,7 @@ struct EDP_Struct
     double Kp, Kd;
     std::vector<unsigned int> fxdbody_ID;
     std::vector<unsigned int> mvbody_ID;
+    std::vector<unsigned int> mvback_ID;
     std::vector<Vector3d> ref_Pos;
     std::vector<unsigned int> Ort_ind_ctrl;
     std::vector<Matrix3d> ort_ref;
