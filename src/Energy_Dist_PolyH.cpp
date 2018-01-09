@@ -575,15 +575,7 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
                 angle = 1.0472;  //1.0472
                 else
                     angle = 2.0944; // 2.0944
-                endEff_Fpolyg(eff_ID,j,normV,angle,prime_ref,rel_effpos);
-                /*if((j==1)&&((std::abs(CoG_vel(0))>=0.1)||(std::abs(CoG_vel(1))>=0.1)))
-                    if(offset_PCon2(waist_cur,CoG_vel,rel_effpos,prime_ref))
-                    {
-                        proj_cPts(eff_ID,prime_ref,normV,angle);
-                        endEff_Fpolyg(j,normV,angle,prime_ref,rel_effpos);
-                        edp_dat[0].eff_MaxPos[0] = prime_ref;
-                        std::cout<<"Contact positions rotated !!!"<<std::endl;
-                    }*/
+                endEff_Fpolyg(eff_ID,j,normV,angle,prime_ref,rel_effpos);                
                 edp_dat[eff_ID].eff_MaxPos.push_back(rel_effpos);
             }
             prime_ref = rel_effpos;
@@ -601,9 +593,9 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
 
          // Rotate plane contact
            if(robMod_edp.GetBodyName(edp_dat[0].mv_body[0])=="LSoftHand")
-               rot_planeCon(-1*1.4,"Z");
+               rot_planeCon(-1*edp_dat[0].rot_plane_ang(edp_dat[0].fall_dir),"Z");
            else if(robMod_edp.GetBodyName(edp_dat[0].mv_body[0])=="RSoftHand")
-               rot_planeCon(1.4,"Z");
+               rot_planeCon(edp_dat[0].rot_plane_ang(edp_dat[0].fall_dir),"Z");
            else
                std::cout<<"No valid end effector selected !!!"<<std::endl;
 
@@ -1399,14 +1391,14 @@ void Energy_Dist_PolyH::endEff_Fpolyg(const unsigned int &_eff_ID, const unsigne
     edp_dat[0].fall_ang.minCoeff(&minInd);
     if(minInd==0)
     {
-        if(robMod_edp.GetBodyName(edp_dat[0].mv_body[0])=="LSoftHand")
+        if(robMod_edp.GetBodyName(edp_dat[_eff_ID].mv_body[0])=="LSoftHand")
             max_pos = max_pos + (lnk_length*edp_dat[0].normV);
         else
             max_pos = max_pos + (-1.0*lnk_length*edp_dat[0].normV);
     }
     else
     {
-        if(robMod_edp.GetBodyName(edp_dat[0].mv_body[0])=="LSoftHand")
+        if(robMod_edp.GetBodyName(edp_dat[_eff_ID].mv_body[0])=="LSoftHand")
             max_pos = max_pos + (lnk_length*edp_dat[0].norm_cmp);
         else
             max_pos = max_pos + (lnk_length*edp_dat[0].norm_cmp);
