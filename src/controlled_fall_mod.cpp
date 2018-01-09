@@ -730,9 +730,9 @@ void controlled_fall_mod::energy_dist_input()
         }
 
         energy_dist->energy_dist_init(edp_struct[0].n_endEff,edp_struct[j].fxdbody_ID,edp_struct[j].mvbody_ID,
-                                      edp_struct[j].h_crad,dt,edp_struct[j].Kp,edp_struct[j].Kd,
-                                     edp_struct[j].primary_refID, edp_struct[0].plane_ref, edp_struct[j].offset_pos,
-                                     edp_struct[0].v_angle,j);
+                                      edp_struct[0].mvbody_ID,edp_struct[j].h_crad,dt,edp_struct[j].Kp,
+                                      edp_struct[j].Kd,edp_struct[j].primary_refID, edp_struct[0].plane_ref,
+                                      edp_struct[j].offset_pos,edp_struct[0].v_angle,j);
     }
     edp_struct[0].fxdbody_ID.push_back(rob_mod.GetBodyId("l_sole"));
     edp_struct[0].fxdbody_ID.push_back(rob_mod.GetBodyId("r_sole"));
