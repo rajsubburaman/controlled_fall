@@ -114,10 +114,10 @@ public:
     void endEff_PosRef2(const Vector3d &_base_ref, const Vector3d &_primary_Cref, const double &_sec_Crad,
                         const unsigned int &_chain_ind, const double &_plane_ref, Vector3d &Pos_ref);
 
-    void endEff_PosRefX(const Vector3d &_base_ref, const Vector3d &_primary_Cref,
-                                           const Vector3d &_cg_pos, const Vector3d &_cg_acc,
-                                           const double &_sec_Crad, const unsigned int &_chain_ind,
-                                           const double &_plane_ref, Vector3d &Pos_ref);
+    void endEff_PosRefX(const unsigned int &_eff_ID, Vector3d &_base_ref, const Vector3d &_primary_Cref,
+                        const Vector3d &_cg_pos, const Vector3d &_cg_acc,
+                        const double &_sec_Crad, const unsigned int &_chain_ind,
+                        const double &_plane_ref, Vector3d &Pos_ref);
 
     void endEff_PosRefY(const Vector3d &_base_ref, const Vector3d &_primary_Cref, const double &_sec_Crad,
                         const unsigned int &_chain_ind, const double &_plane_ref, Vector3d &Pos_ref);

@@ -414,7 +414,7 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
         }
     }
 
-    pi_J_eff = robot_edp->Get_pseudoInverse(J_eff);
+    //pi_J_eff = robot_edp->Get_pseudoInverse(J_eff);
     //eff_pose_desVel << 0.05,0.05,0.1,0.1,0.1,0.05,0.05,0.1,0.1,0.1;
     std::cout<<"eff pose error: "<<eff_pose_err.transpose()<<std::endl;
     std::cout<<"eff vel error: "<<eff_vel_err.transpose()<<std::endl;
@@ -548,21 +548,24 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
         edp_dat[0].freeze_posref = true;
     if(!eff_posref_set)
     {
-        if(edp_dat[eff_ID].eff_MaxPos.size()>=3)
+        if(edp_dat[eff_ID].eff_MaxPos.size()>=endEff_cur.size())
         edp_dat[eff_ID].eff_MaxPos.clear();
         for(unsigned int j=0; j<endEff_cur.size(); j++)
         {
             if(j==0)
             {
-                //endEff_PosRef(base_ref, prime_ref, edp_dat[eff_ID].h_crad[j],
-                //              edp_dat[eff_ID].mv_body[j],edp_dat[eff_ID].plane_ref(j), rel_effpos);
-                //endEff_PosRef2(base_ref, prime_ref, edp_dat[eff_ID].h_crad[j],
-                //              edp_dat[eff_ID].mv_body[j],edp_dat[eff_ID].plane_ref(j), rel_effpos);
-                //endEff_PosRefX(base_ref,prime_ref,_cg_pos,_cg_acc,edp_dat[eff_ID].h_crad[j],
-                //               edp_dat[eff_ID].mv_body[j],edp_dat[eff_ID].plane_ref(j), rel_effpos);
-                endEff_PosRefY(base_ref, prime_ref, edp_dat[eff_ID].h_crad[j],
+                if(edp_dat[0].fall_dir==0)
+                   endEff_PosRefX(eff_ID,base_ref,prime_ref,_cg_pos,_cg_acc,edp_dat[eff_ID].h_crad[j],
+                              edp_dat[eff_ID].mv_body[j],edp_dat[eff_ID].plane_ref(j), rel_effpos);
+                else if(edp_dat[0].fall_dir==2)
+                   //endEff_PosRefB(eff_ID,base_ref,prime_ref,edp_dat[eff_ID].h_crad[j],
+                                  //edp_dat[eff_ID].mv_body[j],edp_dat[eff_ID].plane_ref(j),rel_effpos);
+		  std::cout<<"no posrefb module yet!!"<<std::endl;
+                else if((edp_dat[0].fall_dir==1)||(edp_dat[0].fall_dir==3))
+                   endEff_PosRefY(base_ref, prime_ref, edp_dat[eff_ID].h_crad[j],
                                edp_dat[eff_ID].mv_body[j],edp_dat[eff_ID].plane_ref(j), rel_effpos);
-                //rel_effpos = rel_effpos + edp_dat[eff_ID].offset_pos;
+                else
+                   std::cout<<"No valid fall direction: "<<edp_dat[0].fall_dir<<std::endl;
                 proj_cPts(eff_ID,rel_effpos,normV,angle);
                 edp_dat[eff_ID].eff_MaxPos.push_back(rel_effpos);
             }
@@ -572,7 +575,7 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
                 angle = 1.0472;  //1.0472
                 else
                     angle = 2.0944; // 2.0944
-                endEff_Fpolyg(j,normV,angle,prime_ref,rel_effpos);
+                endEff_Fpolyg(eff_ID,normV,angle,prime_ref,rel_effpos);
                 /*if((j==1)&&((std::abs(CoG_vel(0))>=0.1)||(std::abs(CoG_vel(1))>=0.1)))
                     if(offset_PCon2(waist_cur,CoG_vel,rel_effpos,prime_ref))
                     {
@@ -1159,7 +1162,7 @@ void Energy_Dist_PolyH::endEff_PosRef2(const Vector3d &_base_ref, const Vector3d
     std::cout<<"Position reference (after rolling prevention): "<<Pos_ref.transpose()<<std::endl;
 }
 
-void Energy_Dist_PolyH::endEff_PosRefX(const Vector3d &_base_ref, const Vector3d &_primary_Cref,
+void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID,const Vector3d &_base_ref, const Vector3d &_primary_Cref,
                                        const Vector3d &_cg_pos, const Vector3d &_cg_acc,
                                        const double &_sec_Crad, const unsigned int &_chain_ind,
                                        const double &_plane_ref, Vector3d &Pos_ref)
