@@ -653,6 +653,7 @@ void controlled_fall_mod::energy_dist_input()
     Vector3d body_loc_pos(0.0,0.0,0.0);
     std::string ref_link[] = {"LLowLeg","RLowLeg"};
     edp_struct[0].fxdbody_ID.clear();
+    std::cout<<"No. of end effectors: "<<edp_struct[0].n_endEff<<std::endl;
     for(unsigned int j=0; j<edp_struct[0].n_endEff; j++)
     {
         if(edp_struct[j].mvbody_ID[0] == rob_mod.GetBodyId("LSoftHand"))
