@@ -353,10 +353,10 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
     tempK = VectorXd::Ones((3+nOrt+(nCtlr_bod*3))*n_endEff);
     tempD = tempK;
     tempKeff = tempK;
-    tempK = tempK*(edp_dat[0].Kp*((-1.75*current_time)/(-1.75-current_time+1)));
+    tempK = tempK*(edp_dat[0].Kp*((-1.25*current_time)/(-1.25-current_time+1)));
     MatrixXd Kgain;
     Kgain = tempK.asDiagonal();
-    tempD = tempD*(edp_dat[0].Kd*((-1.75*current_time)/(-1.75-current_time+1)));
+    tempD = tempD*(edp_dat[0].Kd*((-1.25*current_time)/(-1.25-current_time+1)));
     MatrixXd Dgain;
     Dgain = tempD.asDiagonal();
 

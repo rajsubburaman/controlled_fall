@@ -385,7 +385,7 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
         {
             energy_dist->Q_update(Q_sense,Qd_sense);
             energy_dist->edist_update_ctrl_struct(edp_struct[0].freeze_pos,robCOM,CoG_Acc);
-            //pause_Sim.call(srv);
+            pause_Sim.call(srv);
             if((std::abs(Q_sense(3))>=D_ang_th)||(std::abs(Q_sense(4))>=D_ang_th))    //0.65 for side fall and 1.0 for forward
             {
                //pause_Sim.call(srv);
@@ -548,7 +548,8 @@ void controlled_fall_mod::hand_selection()
     unsigned int minInd, temp_minInd;
     unsigned int velInd;
     double Fangle = 0.0, Fangle2 = 0.0;
-    Vector4d ang_comp(0.0,0.0,0.0,0.0), temp_ang_comp(0.0,0.0,0.0,0.0);
+    Vector4d ang_comp(0.0,0.0,0.0,0.0), temp_ang_comp(0.0,0.0,0.0,0.0), sgn_ang_comp(0.0,0.0,0.0,0.0);
+    Vector3d normVec(0.0,0.0,1.0);
     VectorXd tempQ;
     tempQ = VectorXd::Zero(rob_mod.dof_count);
     MatrixXd normMat = MatrixXd::Zero(4,3);
@@ -561,6 +562,7 @@ void controlled_fall_mod::hand_selection()
                 for(unsigned int i=0;i<4;i++)
                 {
                     robot1->Planar_angleWN(normMat.row(i),CoG_vel,2,ang_comp(i));
+		    robot1->Planar_angle(normMat.row(i),CoG_vel,normVec,2,sgn_ang_comp(i));
                 }
                 Fangle = ang_comp.minCoeff(&minInd);
                 temp_ang_comp = ang_comp;
@@ -644,6 +646,7 @@ void controlled_fall_mod::hand_selection()
 
     edp_struct[0].v_angle = ang_comp;
     edp_struct[0].fall_dir = minInd;
+    std::cout<<"fall angle: "<<sgn_ang_comp.transpose()<<std::endl;
     gen_func.end_block("hand selection");
 }
 
