@@ -50,7 +50,7 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
  eff_posref_set = false;
 
  unsigned int minInd;
- edp_dat[_eff_ind].fall_ang.minCoeff(&minInd);
+ edp_dat[0].fall_ang.minCoeff(&minInd);
 
     switch (minInd)
     {
