@@ -52,7 +52,7 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
     eff_posref_set = false;
     
     unsigned int minInd;
-    edp_dat[0].fall_ang.minCoeff(&minInd);    
+    edp_dat[0].fall_ang.array().abs().minCoeff(&minInd);    
 
     
     switch (minInd)
@@ -61,8 +61,11 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
             edp_dat[_eff_ind].polyg_Axis = "Y";
             edp_dat[_eff_ind].norm_cmp << 1.0,0.0,0.0;
             edp_dat[_eff_ind].normV <<0.0,1.0,0.0;
-            edp_dat[0].ort_NormX <<0.2,0.0,0.8;
+            edp_dat[0].ort_NormX <<0.2,0.0,0.8;	   
+	    if(robMod_edp.GetBodyName(_mv_body[0])=="LSoftHand")
             edp_dat[0].ort_NormY <<0.2,-0.8,0.0;
+	    else
+	    edp_dat[0].ort_NormY <<-0.2,-0.8,0.0;  
             break;
         case 1:
             edp_dat[_eff_ind].polyg_Axis = "X";
@@ -147,7 +150,7 @@ void Energy_Dist_PolyH::edist_init_ctrl_struct(const unsigned int &_fall_dir, co
         std::vector<Vector3d> eff_vel_cmd;
         edp_dat[0].fall_dir = _fall_dir;
 
-        edp_dat[0].rot_plane_ang << 0.7854, 1.4, 1.57, 1.4;
+        edp_dat[0].rot_plane_ang << 1.4, 1.4, 1.57, 1.4;
 
         VectorXd end_Eff_refVel;
         unsigned int nOrt;
@@ -271,7 +274,7 @@ void Energy_Dist_PolyH::proj_cPts(const unsigned int &_effID, const Vector3d &_h
     std::string lnk_name = " ";
     lnk_name = robMod_edp.GetBodyName(edp_dat[_effID].mv_body[0]);
 
-    edp_dat[0].fall_ang.minCoeff(&minInd);
+    edp_dat[0].fall_ang.array().abs().minCoeff(&minInd);
     std::cout<<"fall direction: "<<minInd<<std::endl;
     if(minInd==0)
     {
@@ -637,7 +640,7 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
     base_ref = waist_cur;
     prime_ref = edp_dat[eff_ID].primary_ref;
     std::cout<<"eff_posref_set: "<<eff_posref_set<<std::endl;
-    if(endEff_cur[0](2)<=0.15)
+    if(endEff_cur[0](2)<=0.25)
         edp_dat[0].freeze_posref = true;
     if(!eff_posref_set)
     {
@@ -671,17 +674,7 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
                 edp_dat[eff_ID].eff_MaxPos.push_back(rel_effpos);
             }
             prime_ref = rel_effpos;
-        }
-
-        // Rotate the forward polygon
-        /*if(edp_dat[0].traj_count<=10)
-           cog_vel_ref = CoG_vel;
-
-            if((std::abs(CoG_vel(0))>=0.1)||(std::abs(CoG_vel(1))>=0.1))
-                if(offset_PCon(waist_cur,cog_vel_ref))
-                {
-                    std::cout<<"Contact positions rotated !!!"<<std::endl;
-                }*/
+        }       
 
          // Rotate plane contact
          if(eff_ID==0)
@@ -693,9 +686,12 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
            else
                std::cout<<"No valid end effector selected !!!"<<std::endl;
 	 }
+	 
+	 //Rotate Upper Body Polygon
+	 //rot_UBody_polyg(base_ref);
 
         //if((std::abs(Qe_ref(3))>=0.9)||(std::abs(Qe_ref(4))>=0.9))
-        if(endEff_cur[0](2)<=0.15)
+        if(endEff_cur[0](2)<=0.3)
         {
             eff_posref_set = true;
             update_stop_ort(0) = Qe_ref(3);
@@ -1006,7 +1002,9 @@ void Energy_Dist_PolyH::endEff_OrtCtrl(const unsigned int &_eff_ID, const unsign
     xyz = xyz_ini*des_Rot;
     std::cout<<"Rotated co-ordinate frame: "<<std::endl;
     std::cout<<xyz<<std::endl;*/
-
+    unsigned int minInd = 0;
+    edp_dat[0].fall_ang.array().abs().minCoeff(&minInd);
+    double Fangle = edp_dat[0].fall_ang(minInd);
     for(unsigned int i=0;i<_bodyID.size();i++)
     {
         std::cout<<"_eff_ID: "<<_eff_ID<<std::endl;
@@ -1031,6 +1029,7 @@ void Energy_Dist_PolyH::endEff_OrtCtrl(const unsigned int &_eff_ID, const unsign
             cur_normV = xyz_ini.col(1);
             std::cout << "current norm vector Y: " << (cur_normV / cur_normV.norm()).transpose() << std::endl;
 	     std::cout << "desired norm vector Y: " << edp_dat[_eff_ID].ort_NormY.transpose() << std::endl;
+	     std::cout<<"desired norm vector Y (rotated): "<<gen_func.Get_rotMat(Fangle,"Z")*(edp_dat[_eff_ID].ort_NormY) <<std::endl;
             cur_normV = cur_normV/cur_normV.norm();
             axisV = (edp_dat[_eff_ID].ort_NormY.cross(cur_normV));
             robot_edp->Planar_angle(edp_dat[_eff_ID].ort_NormY,cur_normV,axisV,2,Angle);
@@ -1495,7 +1494,7 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, const Vector
             break;
     }
     }
-    //pt_mv(0) = pt_mv(0) + 0.2;
+    //pt_mv(0) = pt_mv(0) + 0.3;
     Pos_ref = pt_mv;
     std::cout<<"Position reference (after x extension): "<<Pos_ref.transpose()<<std::endl;
 
@@ -1720,7 +1719,7 @@ void Energy_Dist_PolyH::endEff_Fpolyg(const unsigned int &_eff_ID, const unsigne
     max_pos = _prime_ref;
     //max_pos(1) = max_pos(1) + lnk_length;
     std::cout<<"prime ref: "<<max_pos.transpose()<<std::endl;
-    edp_dat[0].fall_ang.minCoeff(&minInd);
+    edp_dat[0].fall_ang.array().abs().minCoeff(&minInd);
     if(minInd==0)
     {
         if(robMod_edp.GetBodyName(edp_dat[_eff_ID].mv_body[0])=="LSoftHand")
@@ -1816,6 +1815,24 @@ bool Energy_Dist_PolyH::offset_PCon2(const Vector3d &_base_ref, const Vector3d &
             }
     gen_func.end_block("offset primary contact");
     return (pCon_rot);
+}
+
+void Energy_Dist_PolyH::rot_UBody_polyg(const Vector3d &_base_ref)
+{
+  gen_func.start_block("rotate upper body polygon");
+    Vector3d temp_vec(0.0,0.0,0.0);
+    unsigned int minInd = 0;
+    edp_dat[0].fall_ang.array().abs().minCoeff(&minInd);
+  double _angle = edp_dat[0].fall_ang(minInd);
+  std::cout<<"Fall angle: "<<_angle<<std::endl;
+    for(unsigned int k=0; k<edp_dat[0].eff_MaxPos.size();k++)
+    {
+        temp_vec = edp_dat[0].eff_MaxPos[k] - _base_ref;
+        edp_dat[0].eff_MaxPos[k] = (gen_func.Get_rotMat(_angle,"Z")*temp_vec) + _base_ref;
+        std::cout<<"Contact [L] (after fall angle rot): "<<edp_dat[0].eff_MaxPos[k].transpose()<<std::endl;
+    }
+
+    gen_func.end_block("rotate upper body polygon");
 }
 
 void Energy_Dist_PolyH::roll_prev_con(const Vector3d &_cg_pos, const Vector3d &_cg_acc, const Vector3d &_cur_hpos,

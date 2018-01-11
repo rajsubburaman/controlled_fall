@@ -385,7 +385,7 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
         {
             energy_dist->Q_update(Q_sense,Qd_sense);
             energy_dist->edist_update_ctrl_struct(edp_struct[0].freeze_pos,robCOM,CoG_Acc);
-            pause_Sim.call(srv);
+            //pause_Sim.call(srv);
             if((std::abs(Q_sense(3))>=D_ang_th)||(std::abs(Q_sense(4))>=D_ang_th))    //0.65 for side fall and 1.0 for forward
             {
                //pause_Sim.call(srv);
@@ -396,14 +396,14 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
                    std::cout<<"Damping set to the joints!!"<<std::endl;
                }
             }
-            if((!esh_struct->enable)||(esh_struct->qd_ref(0)==0))
+            /*if((!esh_struct->enable)||(esh_struct->qd_ref(0)==0))
             {
                 std::cout<<"Uses local null space proj !!!"<<std::endl;
                 std::vector<unsigned int> torso_Ort_ind;
                 //torso_Ort_ind.clear();
                 //torso_Ort_ind.push_back(2);
                 robot1->Get_NullSpace(Q_sense,edp_struct[0].fxdbody_ID,torso_Ort_ind,true,Na);
-            }
+            }*/
             energy_dist->control_endEff(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref);	
 	    if(edp_struct[0].fall_dir==2)
 	      energy_dist->control_backPts(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref);
@@ -446,7 +446,7 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
     robot1->eucl_distance(robCOM,ref_Fpos,dist);
     std::cout<<"CoG length: "<<dist<<std::endl;
     
-     // Stop active control of the robot
+    // Stop active control of the robot
     if(resCF==1)
         stop_ctrl();
 
@@ -644,9 +644,10 @@ void controlled_fall_mod::hand_selection()
                         break;
                 }
 
-    edp_struct[0].v_angle = ang_comp;
+    edp_struct[0].v_angle = sgn_ang_comp;
     edp_struct[0].fall_dir = minInd;
-    std::cout<<"fall angle: "<<sgn_ang_comp.transpose()<<std::endl;
+    std::cout<<"fall angle: "<<ang_comp.transpose()<<std::endl;
+    std::cout<<"fall angle (sign): "<<sgn_ang_comp.transpose()<<std::endl;
     gen_func.end_block("hand selection");
 }
 

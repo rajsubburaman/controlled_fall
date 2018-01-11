@@ -146,6 +146,8 @@ public:
 
     bool offset_PCon2(const Vector3d &_base_ref, const Vector3d &_cog_vel, const Vector3d &_sec_Con,
                       Vector3d &_prim_Con);
+    
+    void rot_UBody_polyg(const Vector3d &_base_ref);
 
     void roll_prev_con(const Vector3d &_cg_pos, const Vector3d &_cg_acc, const Vector3d &_cur_hpos,
                        const Vector3d &_primary_Cref, double &_absX_hpos);
