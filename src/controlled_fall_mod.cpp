@@ -599,7 +599,7 @@ void controlled_fall_mod::hand_selection()
                             {
                                 robot1->Get_hand_cpts("RSoftHand",edp_struct[0].mvbody_ID);
                                 edp_struct[0].offset_pos <<0.0,0.3,0.0;
-                                edp_fb<<0.75,-0.25,0;
+                                edp_fb<<0.75,-0.5,0;
                             }
                             else
                             {
