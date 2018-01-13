@@ -459,7 +459,7 @@ void controlled_fall_mod::stop_ctrl()
     if(edp_struct[0].mvbody_ID.size()>0)
     cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,edp_struct[0].mvbody_ID[0],hand_loc_pos,true);
     std_srvs::Empty srv;
-    if((cut_off_pos(2)<=0.15)&&(cut_off_pos(2)>0.001))
+    if((cut_off_pos(2)<=0.1)&&(cut_off_pos(2)>0.001))
     {
         //pause_Sim.call(srv);
         esh_struct->enable = 0;
@@ -648,6 +648,10 @@ void controlled_fall_mod::hand_selection()
     edp_struct[0].fall_dir = minInd;
     std::cout<<"fall angle: "<<ang_comp.transpose()<<std::endl;
     std::cout<<"fall angle (sign): "<<sgn_ang_comp.transpose()<<std::endl;
+    // for 45 deg fall (push direction >=6)
+    edp_fb = gen_func.Get_rotMat(sgn_ang_comp(minInd),"Z")*edp_fb;
+    std::cout<<"Rotated cg_vel: "<<edp_fb.transpose()<<std::endl;
+
     gen_func.end_block("hand selection");
 }
 
