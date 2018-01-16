@@ -620,16 +620,43 @@ void controlled_fall_mod::hand_selection()
                         std::cout<<"Leftside Fall !!!"<<std::endl;
                         break;
                     case 2:
+		         std::cout<<"Backward Fall !!!"<<std::endl;
                         edp_struct[0].n_endEff = 2;
                         edp_struct[0].plane_ref <<1.0,2.0,2.0;
                         edp_struct[1].plane_ref <<1.0,2.0,2.0;
+			if(Fangle<=5)
+			{
                         robot1->Get_hand_cpts("LSoftHand",edp_struct[0].mvbody_ID);                        
                         robot1->Get_hand_crad(tempQ,edp_struct[0].h_crad);
 			robot1->Get_hand_cpts("RSoftHand",edp_struct[1].mvbody_ID);
                         robot1->Get_hand_crad(tempQ,edp_struct[1].h_crad);
 			robot1->Get_body_cpts(edp_struct[0].mvback_ID);
-			edp_fb<<0.0,1.25,0.0;
-                        std::cout<<"Backward Fall !!!"<<std::endl;
+			edp_fb<<0.0,1.25,0.0;   //-0.25,1.25,0.0
+			}
+			else
+			{
+			  temp_ang_comp(minInd) = 1000;
+                            std::cout<<"temp_ang_comp: "<<temp_ang_comp.transpose()<<std::endl;
+                            Fangle2 = temp_ang_comp.minCoeff(&temp_minInd);
+                            if(CoG_vel(1)>0)
+                            {
+                                robot1->Get_hand_cpts("LSoftHand",edp_struct[0].mvbody_ID);                        
+                                robot1->Get_hand_crad(tempQ,edp_struct[0].h_crad);
+			        robot1->Get_hand_cpts("RSoftHand",edp_struct[1].mvbody_ID);
+                                robot1->Get_hand_crad(tempQ,edp_struct[1].h_crad);
+			        robot1->Get_body_cpts(edp_struct[0].mvback_ID);
+                                edp_fb<<0.0,1.25,0;
+                            }
+                            else
+                            {
+                               robot1->Get_hand_cpts("RSoftHand",edp_struct[0].mvbody_ID);                        
+                               robot1->Get_hand_crad(tempQ,edp_struct[0].h_crad);
+			       robot1->Get_hand_cpts("LSoftHand",edp_struct[1].mvbody_ID);
+                               robot1->Get_hand_crad(tempQ,edp_struct[1].h_crad);
+			       robot1->Get_body_cpts(edp_struct[0].mvback_ID);
+                               edp_fb<<0.0,-1.25,0;
+                            }                            
+			}                       
                         break;
                     case 3:
                         edp_struct[0].n_endEff = 1;

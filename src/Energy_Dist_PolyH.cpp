@@ -81,7 +81,10 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
 	    if(_eff_ind==0)
 	    {	   
             edp_dat[_eff_ind].ort_NormX <<0.4,0.0,0.6;
+	    if(robMod_edp.GetBodyName(_mv_body[0])=="LSoftHand")
             edp_dat[_eff_ind].ort_NormY <<0.6,0.4,0.0;	 
+	    else
+	      edp_dat[_eff_ind].ort_NormY <<-0.6,0.4,0.0;	
 	    }
 	    else if(_eff_ind==1)
 	    {
@@ -127,13 +130,7 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
     edp_dat[_eff_ind].Kp = _Kp;
     edp_dat[_eff_ind].Kd = _Kd;
     edp_dat[_eff_ind].primary_refID = _primary_refID;
-    edp_dat[_eff_ind].offset_pos = _offset_pos;
-    
-    std::cout<<"After Orientation intialization (after)!!"<<std::endl;
-    std::cout<<edp_dat[0].ort_NormX.transpose()<<std::endl;
-    std::cout<<edp_dat[0].ort_NormY.transpose()<<std::endl;
-    std::cout<<edp_dat[1].ort_NormX.transpose()<<std::endl;
-    std::cout<<edp_dat[1].ort_NormY.transpose()<<std::endl;
+    edp_dat[_eff_ind].offset_pos = _offset_pos; 
 }
 
 void Energy_Dist_PolyH::edist_init_ctrl_struct(const unsigned int &_fall_dir, const Vector3d &_cg_pos, const Vector3d &_cg_acc)
@@ -640,7 +637,7 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
     base_ref = waist_cur;
     prime_ref = edp_dat[eff_ID].primary_ref;
     std::cout<<"eff_posref_set: "<<eff_posref_set<<std::endl;
-    if(endEff_cur[0](2)<=0.25)
+    if(endEff_cur[0](2)<=0.2)
         edp_dat[0].freeze_posref = true;
     if(!eff_posref_set)
     {
@@ -691,7 +688,7 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
 	 //rot_UBody_polyg(base_ref);
 
         //if((std::abs(Qe_ref(3))>=0.9)||(std::abs(Qe_ref(4))>=0.9))
-        if(endEff_cur[0](2)<=0.3)
+        if(endEff_cur[0](2)<=0.25)
         {
             eff_posref_set = true;
             update_stop_ort(0) = Qe_ref(3);
@@ -1583,7 +1580,7 @@ void Energy_Dist_PolyH::endEff_PosRefB(const unsigned int &_eff_ID, const Vector
     std::cout<<"Rot dir: "<<rot_dir<<std::endl;
     std::cout<<"ini_diff: "<<ini_diff<<std::endl;
 
-    if((ini_diff<=dist_thres))
+    if((ini_diff<=dist_thres)&&(ini_diff>0.0))
         rot_ang = 0.0;
     else
     {
@@ -1596,7 +1593,7 @@ void Energy_Dist_PolyH::endEff_PosRefB(const unsigned int &_eff_ID, const Vector
         pt_mv(_plane_ref) = 0;
     }
     std::cout<<"position reference (knee plane projection): "<<pt_mv.transpose()<<std::endl;
-    pt_mv(1) = _primary_Cref(1) + 0.15;
+    pt_mv(1) = _primary_Cref(1) + 0.15*gen_func.signVal(_primary_Cref(1));
     /*Vector3d bk_ctrl_pos(0.0,0.0,0.0);
         bk_ctrl_pos = CalcBodyToBaseCoordinates(robMod_edp,Qe_ref,edp_dat[0].mvback_ID[0],loc_pos,true);
         if(pt_mv(0)<bk_ctrl_pos(0))
