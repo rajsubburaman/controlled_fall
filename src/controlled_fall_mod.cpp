@@ -583,7 +583,7 @@ void controlled_fall_mod::hand_selection()
                     std::cout<<"Forward Fall !!!"<<std::endl;
                         edp_struct[0].n_endEff = 1;
                         edp_struct[0].plane_ref <<1.0,2.0,2.0;
-                        if(Fangle<=5)
+                        if(Fangle<=1)
                         {
                             robot1->Get_hand_cpts("LSoftHand",edp_struct[0].mvbody_ID);
                             robot1->Get_hand_crad(tempQ,edp_struct[0].h_crad);
@@ -631,7 +631,7 @@ void controlled_fall_mod::hand_selection()
 			robot1->Get_hand_cpts("RSoftHand",edp_struct[1].mvbody_ID);
                         robot1->Get_hand_crad(tempQ,edp_struct[1].h_crad);
 			robot1->Get_body_cpts(edp_struct[0].mvback_ID);
-			edp_fb<<0.0,1.25,0.0;   //-0.25,1.25,0.0
+			edp_fb<<0.0,1.0,0.0;   //-0.25,1.25,0.0
 			}
 			else
 			{
@@ -645,7 +645,7 @@ void controlled_fall_mod::hand_selection()
 			        robot1->Get_hand_cpts("RSoftHand",edp_struct[1].mvbody_ID);
                                 robot1->Get_hand_crad(tempQ,edp_struct[1].h_crad);
 			        robot1->Get_body_cpts(edp_struct[0].mvback_ID);
-                                edp_fb<<0.0,1.25,0;
+                                edp_fb<<0.0,1.0,0;
                             }
                             else
                             {
@@ -654,7 +654,7 @@ void controlled_fall_mod::hand_selection()
 			       robot1->Get_hand_cpts("LSoftHand",edp_struct[1].mvbody_ID);
                                robot1->Get_hand_crad(tempQ,edp_struct[1].h_crad);
 			       robot1->Get_body_cpts(edp_struct[0].mvback_ID);
-                               edp_fb<<0.0,-1.25,0;
+                               edp_fb<<0.0,-1.0,0;
                             }                            
 			}                       
                         break;
