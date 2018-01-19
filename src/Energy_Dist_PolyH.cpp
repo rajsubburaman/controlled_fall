@@ -1710,8 +1710,8 @@ void Energy_Dist_PolyH::endEff_PosRefY(const Vector3d &_base_ref, const Vector3d
 
     Pos_ref = pt_mv;
     Pos_ref(0) = _primary_Cref(0)+0.2;                           
-    Pos_ref(1) = _primary_Cref(1)+h_ydes+0.1*(edp_dat[0].norm_cmp(1));
-    Pos_ref(2) = _primary_Cref(2)+h_des-0.2;
+    Pos_ref(1) = _primary_Cref(1)+h_ydes+0.2*(edp_dat[0].norm_cmp(1));
+    Pos_ref(2) = _primary_Cref(2)+h_des;
     
     /*Pos_ref(0) = _primary_Cref(0)+0.2;                           
     Pos_ref(1) = _primary_Cref(1)+0.2;
