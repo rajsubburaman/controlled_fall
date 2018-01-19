@@ -688,7 +688,7 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
 	 }
 	 
 	 //Rotate Upper Body Polygon
-	 //rot_UBody_polyg(base_ref);
+	 rot_UBody_polyg(base_ref);
 
         //if((std::abs(Qe_ref(3))>=0.9)||(std::abs(Qe_ref(4))>=0.9))
         if(endEff_cur[0](2)<=0.3)
@@ -1032,7 +1032,7 @@ void Energy_Dist_PolyH::endEff_OrtCtrl(const unsigned int &_eff_ID, const unsign
 	     std::cout<<"desired norm vector Y (rotated): "<<gen_func.Get_rotMat(Fangle,"Z")*(edp_dat[_eff_ID].ort_NormY) <<std::endl;
             cur_normV = cur_normV/cur_normV.norm();
             axisV = (edp_dat[_eff_ID].ort_NormY.cross(cur_normV));
-            robot_edp->Planar_angle(edp_dat[_eff_ID].ort_NormY,cur_normV,axisV,2,Angle);
+            robot_edp->Planar_angle(gen_func.Get_rotMat(Fangle,"Z")*edp_dat[_eff_ID].ort_NormY,cur_normV,axisV,2,Angle);
             std::cout<<"Angle(Y axis): "<<Angle<<std::endl;
 	    if(Angle!=0)
             robot_edp->Axis_ang_Mat(axisV,Angle,des_RotY);
