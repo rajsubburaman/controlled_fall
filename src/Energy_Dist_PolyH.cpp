@@ -81,7 +81,10 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
 	    if(_eff_ind==0)
 	    {	   
             edp_dat[_eff_ind].ort_NormX <<0.4,0.0,0.6;
+	    if(robMod_edp.GetBodyName(_mv_body[0])=="LSoftHand")
             edp_dat[_eff_ind].ort_NormY <<0.6,0.4,0.0;	 
+	    else
+	      edp_dat[_eff_ind].ort_NormY <<-0.6,0.4,0.0;
 	    }
 	    else if(_eff_ind==1)
 	    {
@@ -129,11 +132,11 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
     edp_dat[_eff_ind].primary_refID = _primary_refID;
     edp_dat[_eff_ind].offset_pos = _offset_pos;
     
-    std::cout<<"After Orientation intialization (after)!!"<<std::endl;
+    /*std::cout<<"After Orientation intialization (after)!!"<<std::endl;
     std::cout<<edp_dat[0].ort_NormX.transpose()<<std::endl;
     std::cout<<edp_dat[0].ort_NormY.transpose()<<std::endl;
     std::cout<<edp_dat[1].ort_NormX.transpose()<<std::endl;
-    std::cout<<edp_dat[1].ort_NormY.transpose()<<std::endl;
+    std::cout<<edp_dat[1].ort_NormY.transpose()<<std::endl;*/
 }
 
 void Energy_Dist_PolyH::edist_init_ctrl_struct(const unsigned int &_fall_dir, const Vector3d &_cg_pos, const Vector3d &_cg_acc)
@@ -640,7 +643,7 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
     base_ref = waist_cur;
     prime_ref = edp_dat[eff_ID].primary_ref;
     std::cout<<"eff_posref_set: "<<eff_posref_set<<std::endl;
-    if(endEff_cur[0](2)<=0.25)
+    if(endEff_cur[0](2)<=0.25)  // 0.2(back_interm), 0.2(back_13_14_), 0.15(side_interm_fall), 0.15(side_interm_roll_6_7_)
         edp_dat[0].freeze_posref = true;
     if(!eff_posref_set)
     {
@@ -688,10 +691,10 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
 	 }
 	 
 	 //Rotate Upper Body Polygon
-	 rot_UBody_polyg(base_ref);
+	 rot_UBody_polyg(base_ref);  // no (back_interm), no (back_13_14_), yes(side_interm_fall), yes(side_interm_roll_6_7_)
 
         //if((std::abs(Qe_ref(3))>=0.9)||(std::abs(Qe_ref(4))>=0.9))
-        if(endEff_cur[0](2)<=0.3)
+        if(endEff_cur[0](2)<=0.3)    // 0.25 (back_interm), 0.25 (back_13_14_), 0.2(side_interm_fall), 0.2(side_interm_roll_6_7_)
         {
             eff_posref_set = true;
             update_stop_ort(0) = Qe_ref(3);
@@ -1032,7 +1035,7 @@ void Energy_Dist_PolyH::endEff_OrtCtrl(const unsigned int &_eff_ID, const unsign
 	     std::cout<<"desired norm vector Y (rotated): "<<gen_func.Get_rotMat(Fangle,"Z")*(edp_dat[_eff_ID].ort_NormY) <<std::endl;
             cur_normV = cur_normV/cur_normV.norm();
             axisV = (edp_dat[_eff_ID].ort_NormY.cross(cur_normV));
-            robot_edp->Planar_angle(gen_func.Get_rotMat(Fangle,"Z")*edp_dat[_eff_ID].ort_NormY,cur_normV,axisV,2,Angle);
+            robot_edp->Planar_angle(gen_func.Get_rotMat(Fangle,"Z")*edp_dat[_eff_ID].ort_NormY,cur_normV,axisV,2,Angle);  // no (back_interm), no (back_13_14_), yes(side_interm_fall), yes(side_interm_roll_6_7_)
             std::cout<<"Angle(Y axis): "<<Angle<<std::endl;
 	    if(Angle!=0)
             robot_edp->Axis_ang_Mat(axisV,Angle,des_RotY);
@@ -1583,7 +1586,7 @@ void Energy_Dist_PolyH::endEff_PosRefB(const unsigned int &_eff_ID, const Vector
     std::cout<<"Rot dir: "<<rot_dir<<std::endl;
     std::cout<<"ini_diff: "<<ini_diff<<std::endl;
 
-    if((ini_diff<=dist_thres))
+    if((ini_diff<=dist_thres)&&(ini_diff>0.0))
         rot_ang = 0.0;
     else
     {
@@ -1596,7 +1599,7 @@ void Energy_Dist_PolyH::endEff_PosRefB(const unsigned int &_eff_ID, const Vector
         pt_mv(_plane_ref) = 0;
     }
     std::cout<<"position reference (knee plane projection): "<<pt_mv.transpose()<<std::endl;
-    pt_mv(1) = _primary_Cref(1) + 0.15;
+    pt_mv(1) = _primary_Cref(1) + 0.15*gen_func.signVal(_primary_Cref(1));
     /*Vector3d bk_ctrl_pos(0.0,0.0,0.0);
         bk_ctrl_pos = CalcBodyToBaseCoordinates(robMod_edp,Qe_ref,edp_dat[0].mvback_ID[0],loc_pos,true);
         if(pt_mv(0)<bk_ctrl_pos(0))
@@ -1623,7 +1626,7 @@ void Energy_Dist_PolyH::endEff_PosRefY(const Vector3d &_base_ref, const Vector3d
     bool vel_cor = false;
     std::string hand_name = robMod_edp.GetBodyName(edp_dat[0].mv_body[0]);
     robot_edp->eucl_distance(_base_ref,_primary_Cref,p_Crad);
-    max_len = p_Crad*1.25;
+    max_len = p_Crad;
     std::cout<<"max_len: "<<max_len<<std::endl;
     pt_waist = CalcBodyToBaseCoordinates(robMod_edp,Qe_ref,robMod_edp.GetBodyId("Waist"),loc_pos,true);
     pt_mv = CalcBodyToBaseCoordinates(robMod_edp,Qe_ref,_chain_ind,loc_pos,true);
@@ -1657,8 +1660,22 @@ void Energy_Dist_PolyH::endEff_PosRefY(const Vector3d &_base_ref, const Vector3d
 
     max_Bmv_vec = norm_Bmv*max_len;
     pt_mv = max_Bmv_vec + _base_ref;
+    
+    double ini_diff = 0.0;
+    ini_diff = pt_mv(2) - _primary_Cref(2);
+    double hy,hz,h_des = 0.1,h_ydes;
+    if(ini_diff>0.025)
+    {
+    hy = pt_mv(1) - _primary_Cref(1);
+    hz = pt_mv(2) - _primary_Cref(2);
+    h_ydes = (h_des*hy)/hz;
+    }
+    else
+    {
+      h_ydes = 0;
+    }
 
-    pref_mv_vec = pt_mv - _primary_Cref;
+    /*pref_mv_vec = pt_mv - _primary_Cref;
     ang1 = gen_func.Get_planarAngle(pref_mv_vec,norm_cmp,normV,_plane_ref);
 
     std::cout<<"max hand point: "<<pt_mv.transpose()<<std::endl;
@@ -1692,10 +1709,19 @@ void Energy_Dist_PolyH::endEff_PosRefY(const Vector3d &_base_ref, const Vector3d
         std::cout<<"after: "<<pref_mv_vec.transpose()<<std::endl;
         pt_mv = pref_mv_vec+_primary_Cref;
         pt_mv(_plane_ref) = 0;
-    }
+    }*/
+    
+    
 
     Pos_ref = pt_mv;
-    Pos_ref(0) = _primary_Cref(0)+0.2;
+    Pos_ref(0) = _primary_Cref(0)+0.2;                           
+    Pos_ref(1) = _primary_Cref(1)+h_ydes+0.1*(edp_dat[0].norm_cmp(1));
+    Pos_ref(2) = _primary_Cref(2)+h_des-0.2;
+    
+    /*Pos_ref(0) = _primary_Cref(0)+0.2;                           
+    Pos_ref(1) = _primary_Cref(1)+0.2;
+    Pos_ref(2) = _primary_Cref(2)-0.2;*/
+    
     //Pos_ref(1) = Pos_ref(1) + gen_func.signVal(Pos_ref(1))*0.3;
     std::cout<<"position reference (after energy reduction contact): "<<Pos_ref.transpose()<<std::endl;
     gen_func.end_block("position reference - method Y");
