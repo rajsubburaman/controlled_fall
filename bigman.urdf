@@ -375,12 +375,36 @@ The coordinate frame called base_link is rigidly attached to the robot root body
     <child link="Waist"/>
     <origin rpy="0 0 0" xyz="0 0 0"/>
   </joint>
+
+<!-- Base contact points for controlled fall -->
 <link name="base_ctrl1"/>
 <joint name="base_ctrl1_joint" type="fixed">
     <parent link="Waist"/>
     <child link="base_ctrl1"/>
     <origin xyz="-0.225 0 0.03" rpy="0 0 0" />
 </joint>
+
+<link name="Bframe_mid"/>
+<joint name="Bframe_mid_joint" type="fixed">
+    <parent link="Waist"/>
+    <child link="Bframe_mid"/>
+    <origin xyz="-0.225 0 0.0325" rpy="0 0 0" />
+</joint>
+
+<link name="Bframe_Lb"/>
+<joint name="Bframe_Lb_joint" type="fixed">
+    <parent link="Waist"/>
+    <child link="Bframe_Lb"/>
+    <origin xyz="-0.175 0.09 0.07" rpy="0 0 0" />
+</joint>
+
+<link name="Bframe_Rb"/>
+<joint name="Bframe_Rb_joint" type="fixed">
+    <parent link="Waist"/>
+    <child link="Bframe_Rb"/>
+    <origin xyz="-0.175 -0.09 0.07" rpy="0 0 0" />
+</joint>
+
   <!-- ********************TORSO******************** -->
   <!-- first real link of the robot, inertial reference frame -->
   <!-- Scale factor for meshes -->
@@ -537,6 +561,106 @@ and to define the end effectors of the robot-->
     <limit effort="120" lower="-2.84488668074" upper="2.84488668074" velocity="6.283"/>
     <dynamics damping="3.0" friction="0"/>
   </joint>
+  <!-- Torso protection contact points for controlled fall -->
+  <!-- Left side contact points for controlled fall -->
+<link name="Pframe_Lfrnt_1"/>
+<joint name="Pframe_Lfrnt_1_joint" type="fixed">
+    <parent link="TorsoProtections"/>
+    <child link="Pframe_Lfrnt_1"/>
+    <origin xyz="0.23 -0.185 0.0" rpy="0 0 0" /> 
+</joint>
+
+<link name="Pframe_Lfrnt_2"/>
+<joint name="Pframe_Lfrnt_2_joint" type="fixed">
+    <parent link="TorsoProtections"/>
+    <child link="Pframe_Lfrnt_2"/>
+    <origin xyz="0.23 -0.185 0.25" rpy="0 0 0" /> 
+</joint>
+
+<link name="Pframe_Lfrnt_3"/>
+<joint name="Pframe_Lfrnt_3_joint" type="fixed">
+    <parent link="TorsoProtections"/>
+    <child link="Pframe_Lfrnt_3"/>
+    <origin xyz="0.15 -0.185 0.35" rpy="0 0 0" /> 
+</joint>
+
+<link name="Pframe_Lmid_4"/>
+<joint name="Pframe_Lmid_4_joint" type="fixed">
+    <parent link="TorsoProtections"/>
+    <child link="Pframe_Lmid_4"/>
+    <origin xyz="-0.05 -0.185 0.35" rpy="0 0 0" /> 
+</joint>
+
+<link name="Pframe_Lbk_1"/>
+<joint name="Pframe_Lbk_1_joint" type="fixed">
+    <parent link="TorsoProtections"/>
+    <child link="Pframe_Lbk_1"/>
+    <origin xyz="-0.175 -0.185 0.2" rpy="0 0 0" /> 
+</joint>
+
+<link name="Pframe_Lbk_2"/>
+<joint name="Pframe_Lbk_2_joint" type="fixed">
+    <parent link="TorsoProtections"/>
+    <child link="Pframe_Lbk_2"/>
+    <origin xyz="-0.32 -0.185 0.02" rpy="0 0 0" /> 
+</joint>
+
+<link name="Pframe_Lbk_3"/>
+<joint name="Pframe_Lbk_3_joint" type="fixed">
+    <parent link="TorsoProtections"/>
+    <child link="Pframe_Lbk_3"/>
+    <origin xyz="-0.3 -0.1825 -0.165" rpy="0 0 0" /> 
+</joint>
+
+<!-- Right side contact points for controlled fall -->
+<link name="Pframe_Rfrnt_1"/>
+<joint name="Pframe_Rfrnt_1_joint" type="fixed">
+    <parent link="TorsoProtections"/>
+    <child link="Pframe_Rfrnt_1"/>
+    <origin xyz="0.23 0.185 0.0" rpy="0 0 0" /> 
+</joint>
+
+<link name="Pframe_Rfrnt_2"/>
+<joint name="Pframe_Rfrnt_2_joint" type="fixed">
+    <parent link="TorsoProtections"/>
+    <child link="Pframe_Rfrnt_2"/>
+    <origin xyz="0.23 0.185 0.25" rpy="0 0 0" /> 
+</joint>
+
+<link name="Pframe_Rfrnt_3"/>
+<joint name="Pframe_Rfrnt_3_joint" type="fixed">
+    <parent link="TorsoProtections"/>
+    <child link="Pframe_Rfrnt_3"/>
+    <origin xyz="0.15 0.185 0.35" rpy="0 0 0" /> 
+</joint>
+
+<link name="Pframe_Rmid_4"/>
+<joint name="Pframe_Rmid_4_joint" type="fixed">
+    <parent link="TorsoProtections"/>
+    <child link="Pframe_Rmid_4"/>
+    <origin xyz="-0.05 0.185 0.35" rpy="0 0 0" /> 
+</joint>
+
+<link name="Pframe_Rbk_1"/>
+<joint name="Pframe_Rbk_1_joint" type="fixed">
+    <parent link="TorsoProtections"/>
+    <child link="Pframe_Rbk_1"/>
+    <origin xyz="-0.175 0.185 0.2" rpy="0 0 0" /> 
+</joint>
+
+<link name="Pframe_Rbk_2"/>
+<joint name="Pframe_Rbk_2_joint" type="fixed">
+    <parent link="TorsoProtections"/>
+    <child link="Pframe_Rbk_2"/>
+    <origin xyz="-0.32 0.185 0.02" rpy="0 0 0" /> 
+</joint>
+
+<link name="Pframe_Rbk_3"/>
+<joint name="Pframe_Rbk_3_joint" type="fixed">
+    <parent link="TorsoProtections"/>
+    <child link="Pframe_Rbk_3"/>
+    <origin xyz="-0.3 0.1825 -0.165" rpy="0 0 0" /> 
+</joint>
   <!-- ********************NECK********************* -->
   <!-- LINKS -->
   <link name="NeckYaw">
