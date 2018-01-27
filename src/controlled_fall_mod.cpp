@@ -271,6 +271,8 @@ void controlled_fall_mod::Extract_data()
          robCOM(k) = robState.cog_pos[k];
          CoG_vel(k) = robState.cog_vel[k];
          CoG_Acc(k) = robState.cog_acc[k];
+	 energyData.CoG.push_back(robState.cog_pos[k]);
+	 energyData.CoG.push_back(robState.cog_acc[k]);
      }
 
     res_LHforce = (sqrt(pow(robState.Lwrist_force[0],2.0)+pow(robState.Lwrist_force[1],2.0)
@@ -449,7 +451,14 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
     // Stop active control of the robot
     if(resCF==1)
         stop_ctrl();
-
+    
+    // Publishing energy data
+    energyData.KE = RigidBodyDynamics::Utils::CalcKineticEnergy(rob_mod,Q_sense,Qd_sense,true);
+    energyData.PE = RigidBodyDynamics::Utils::CalcPotentialEnergy(rob_mod,Q_sense,true);
+    energyData.TE = (energyData.PE + energyData.KE);
+    pub_energy.publish(energyData);
+    energyData.CoG.clear();
+       
     gen_func.end_block("Fall Strategy Execution");
 }
 
@@ -599,7 +608,7 @@ void controlled_fall_mod::hand_selection()
                             {
                                 robot1->Get_hand_cpts("RSoftHand",edp_struct[0].mvbody_ID);
                                 edp_struct[0].offset_pos <<0.0,0.3,0.0;
-                                edp_fb<<0.75,-0.5,0;
+                                edp_fb<<0.75,-0.25,0;
                             }
                             else
                             {
@@ -935,7 +944,7 @@ void controlled_fall_mod::eshaping_ctrl_struct()
         //esh_struct->torso_Ort.push_back(j);
     }
     energy_step->eshaping_init(esh_struct->fxd_body,esh_struct->torso_Ort,K);
-    gen_func.end_block("eshaping control structure");
+    gen_func.end_block("eshaping control structure");    
 }
 
 bool controlled_fall_mod::eshaping_eval()
