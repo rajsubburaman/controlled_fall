@@ -449,6 +449,13 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
     // Stop active control of the robot
     if(resCF==1)
         stop_ctrl();
+    
+    // Publishing energy data
+    energyData.KE = RigidBodyDynamics::Utils::CalcKineticEnergy(rob_mod,Q_sense,Qd_sense,true);
+    energyData.PE = RigidBodyDynamics::Utils::CalcPotentialEnergy(rob_mod,Q_sense,true);
+    energyData.TE = (energyData.PE + energyData.KE);
+    pub_energy.publish(energyData);
+    energyData.CoG.clear();
 
     gen_func.end_block("Fall Strategy Execution");
 }

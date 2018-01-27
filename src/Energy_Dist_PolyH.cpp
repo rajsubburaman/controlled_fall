@@ -147,7 +147,7 @@ void Energy_Dist_PolyH::edist_init_ctrl_struct(const unsigned int &_fall_dir, co
         std::vector<Vector3d> eff_vel_cmd;
         edp_dat[0].fall_dir = _fall_dir;
 
-        edp_dat[0].rot_plane_ang << 1.4, 1.4, 1.57, 1.4;
+        edp_dat[0].rot_plane_ang << 1.4, 1.4, 1.0, 1.4;
 
         VectorXd end_Eff_refVel;
         unsigned int nOrt;
