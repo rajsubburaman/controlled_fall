@@ -71,7 +71,7 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
             edp_dat[_eff_ind].polyg_Axis = "X";
             edp_dat[_eff_ind].norm_cmp << 0.0,1.0,0.0;
             edp_dat[_eff_ind].normV <<-1.0,0.0,0.0;
-            edp_dat[0].ort_NormX <<0.4,0.0,0.6;
+            edp_dat[0].ort_NormX <<0.25,0.0,0.75;
             edp_dat[0].ort_NormY <<1.0,0.0,0.0;
             break;
         case 2:	  
@@ -93,7 +93,7 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
             edp_dat[_eff_ind].polyg_Axis = "X";
             edp_dat[_eff_ind].norm_cmp << 0.0,-1.0,0.0;
             edp_dat[_eff_ind].normV <<1.0,0.0,0.0;
-            edp_dat[0].ort_NormX <<0.4,0.0,0.6;
+            edp_dat[0].ort_NormX <<0.25,0.0,0.75;
             edp_dat[0].ort_NormY <<-1.0,0.0,0.0;
             break;
         default:
@@ -1708,14 +1708,14 @@ void Energy_Dist_PolyH::endEff_PosRefY(const Vector3d &_base_ref, const Vector3d
         pt_mv(_plane_ref) = 0;
     }*/
 
-    Pos_ref = pt_mv;
+    /*Pos_ref = pt_mv;
     Pos_ref(0) = _primary_Cref(0)+0.2;                           
-    Pos_ref(1) = _primary_Cref(1)+h_ydes+0.1*(edp_dat[0].norm_cmp(1));
-    Pos_ref(2) = _primary_Cref(2)+h_des-0.2;
+    Pos_ref(1) = _primary_Cref(1)+h_ydes+0.2*(edp_dat[0].norm_cmp(1));
+    Pos_ref(2) = _primary_Cref(2)+h_des-0.2;*/
     
-    /*Pos_ref(0) = _primary_Cref(0)+0.2;                           
-    Pos_ref(1) = _primary_Cref(1)+0.2;
-    Pos_ref(2) = _primary_Cref(2)-0.2;*/
+    Pos_ref(0) = _primary_Cref(0)+0.2;                           
+    Pos_ref(1) = _primary_Cref(1)+ gen_func.signVal(_primary_Cref(1))*0.3;
+    Pos_ref(2) = _primary_Cref(2)-0.2;
     //Pos_ref(1) = Pos_ref(1) + gen_func.signVal(Pos_ref(1))*0.3;
     std::cout<<"position reference (after energy reduction contact): "<<Pos_ref.transpose()<<std::endl;
     gen_func.end_block("position reference - method Y");
