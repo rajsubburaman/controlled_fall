@@ -287,6 +287,7 @@ void controlled_fall_mod::Extract_data()
     std::cout<<Qd_sense.transpose()<<std::endl;*/
     std::cout<<"CG pos: "<<robCOM.transpose()<<std::endl;
     std::cout<<"CG acc: "<<CoG_Acc.transpose()<<std::endl;
+    std::cout<<"CG vel: "<<CoG_vel.transpose()<<std::endl;
     std::cout<<"IMU orientation: "<<Q_sense.segment(3,3).transpose()<<std::endl;
     std::cout<<"IMU angular velocity: "<<Qd_sense.segment(3,3).transpose()<<std::endl;
     // Computation of Qdd
@@ -465,12 +466,14 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
 void controlled_fall_mod::stop_ctrl()
 {
     Vector3d cut_off_pos(0.0,0.0,0.0), hand_loc_pos(0.0,0.0,0.0);
-    if(edp_struct[0].mvbody_ID.size()>0)
-    cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,edp_struct[0].mvbody_ID[0],hand_loc_pos,true);
+    //if(edp_struct[0].mvbody_ID.size()>0)
+    //cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,edp_struct[0].mvbody_ID[0],hand_loc_pos,true);
+      cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LLowLeg"),hand_loc_pos,true);
     std_srvs::Empty srv;
-    if((cut_off_pos(2)<=0.15)&&(cut_off_pos(2)>0.001))
+    std::cout<<"cut off pos: "<<cut_off_pos.transpose()<<std::endl;
+    if((cut_off_pos(2)<=0.15)&&(cut_off_pos(2)>0.001)) // 0.15
     {
-        //pause_Sim.call(srv);
+        pause_Sim.call(srv);
         esh_struct->enable = 0;
         step_struct->enable = 0;
         edp_struct[0].enable = 0;
