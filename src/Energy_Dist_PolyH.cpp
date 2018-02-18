@@ -82,9 +82,9 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
 	    {	   
             edp_dat[_eff_ind].ort_NormX <<0.4,0.0,0.6;
 	    if(robMod_edp.GetBodyName(_mv_body[0])=="LSoftHand")
-            edp_dat[_eff_ind].ort_NormY <<0.6,0.4,0.0;	 
+            edp_dat[_eff_ind].ort_NormY <<0.4,0.6,0.0;	 //0.6,0.4,0.0
 	    else
-	      edp_dat[_eff_ind].ort_NormY <<-0.6,0.4,0.0;	
+	      edp_dat[_eff_ind].ort_NormY <<-0.4,0.6,0.0;	
 	    }
 	    else if(_eff_ind==1)
 	    {
@@ -147,7 +147,7 @@ void Energy_Dist_PolyH::edist_init_ctrl_struct(const unsigned int &_fall_dir, co
         std::vector<Vector3d> eff_vel_cmd;
         edp_dat[0].fall_dir = _fall_dir;
 
-        edp_dat[0].rot_plane_ang << 1.4, 1.4, 1.0, 1.4;
+        edp_dat[0].rot_plane_ang << 1.4, 1.4, 0.5, 1.4;
 
         VectorXd end_Eff_refVel;
         unsigned int nOrt;
@@ -844,7 +844,7 @@ void Energy_Dist_PolyH::backPts_PosRef(std::vector<Vector3d> &_backPos_tgt)
             else
                 rot_ang = ang_thres-ang1;
             std::cout<<"rot_ang: "<<rot_ang<<std::endl;
-            rel_bodyPos = (gen_func.Get_rotMat(rot_ang,edp_dat[0].polyg_Axis.c_str()).transpose()*(p12_vec_n))*dist + pt1;
+            rel_bodyPos = (gen_func.Get_rotMat(rot_ang,edp_dat[0].polyg_Axis.c_str()).transpose()*(p12_vec_n))*dist + pt1;	    
             std::cout<<"body pt pos "<<b<<": "<<rel_bodyPos.transpose()<<std::endl;
             _backPos_tgt.push_back(rel_bodyPos);
         }
@@ -1593,7 +1593,9 @@ void Energy_Dist_PolyH::endEff_PosRefB(const unsigned int &_eff_ID, const Vector
         pt_mv(_plane_ref) = 0;
     }
     std::cout<<"position reference (knee plane projection): "<<pt_mv.transpose()<<std::endl;
+    //pt_mv = _primary_Cref;
     pt_mv(1) = _primary_Cref(1) + 0.15*gen_func.signVal(_primary_Cref(1));
+        
     /*Vector3d bk_ctrl_pos(0.0,0.0,0.0);
         bk_ctrl_pos = CalcBodyToBaseCoordinates(robMod_edp,Qe_ref,edp_dat[0].mvback_ID[0],loc_pos,true);
         if(pt_mv(0)<bk_ctrl_pos(0))
@@ -1602,7 +1604,8 @@ void Energy_Dist_PolyH::endEff_PosRefB(const unsigned int &_eff_ID, const Vector
     else
     {
         pt_mv(0) = _base_ref(0) + 0.5;
-        pt_mv(2) = _base_ref(2) + 0.25;
+	//pt_mv(1) = _base_ref(1) - 0.35;
+        pt_mv(2) = _base_ref(2) + 0.35;
     }
     Pos_ref = pt_mv;
     gen_func.end_block("position reference - method B");
