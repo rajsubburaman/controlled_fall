@@ -682,6 +682,9 @@ void controlled_fall_mod::hand_selection()
     edp_struct[0].fall_dir = minInd;
     std::cout<<"fall angle: "<<ang_comp.transpose()<<std::endl;
     std::cout<<"fall angle (sign): "<<sgn_ang_comp.transpose()<<std::endl;
+    // for 45 deg fall (push direction >=6)
+    /*edp_fb = gen_func.Get_rotMat(sgn_ang_comp(minInd),"Z")*edp_fb;
+    std::cout<<"Rotated cg_vel: "<<edp_fb.transpose()<<std::endl;*/
     gen_func.end_block("hand selection");
 }
 
