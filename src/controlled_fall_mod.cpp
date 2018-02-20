@@ -196,7 +196,7 @@ void controlled_fall_mod::init_Pubs() {
     l_sole_accZ = n.advertise<std_msgs::Float64>("bigman/l_sole_accZ",1);
 
     //pub_energy = n.advertise<controlled_fall::energyState>("bigman/energy",1);
-    pub_energy = n.advertise<custom_msg::energyCState>("bigman/energy",1);
+    //pub_energy = n.advertise<custom_msg::energyCState>("bigman/energy",1);
 
     pub_ctrl_state = n.advertise<controlled_fall::stateCtrl>("bigman/controller_state",1);
 }
@@ -454,11 +454,11 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
         stop_ctrl();
     
     // Publishing energy data
-    energyData.KE = RigidBodyDynamics::Utils::CalcKineticEnergy(rob_mod,Q_sense,Qd_sense,true);
+   /* energyData.KE = RigidBodyDynamics::Utils::CalcKineticEnergy(rob_mod,Q_sense,Qd_sense,true);
     energyData.PE = RigidBodyDynamics::Utils::CalcPotentialEnergy(rob_mod,Q_sense,true);
     energyData.TE = (energyData.PE + energyData.KE);
     pub_energy.publish(energyData);
-    energyData.CoG.clear();
+    energyData.CoG.clear();*/
        
     gen_func.end_block("Fall Strategy Execution");
 }
@@ -471,9 +471,9 @@ void controlled_fall_mod::stop_ctrl()
       cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LLowLeg"),hand_loc_pos,true);
     std_srvs::Empty srv;
     std::cout<<"cut off pos: "<<cut_off_pos.transpose()<<std::endl;
-    if((cut_off_pos(2)<=0.15)&&(cut_off_pos(2)>0.001)) // 0.15
+    if((cut_off_pos(2)<=0.175)&&(cut_off_pos(2)>0.001)) // 0.15
     {
-        pause_Sim.call(srv);
+        //pause_Sim.call(srv);
         esh_struct->enable = 0;
         step_struct->enable = 0;
         edp_struct[0].enable = 0;
