@@ -48,6 +48,13 @@ struct energy_dist
     bool freeze_posref;
 };
 
+struct optConParam
+{
+  bool con_param_received;
+  double xPos;
+  double attack_ang1, attack_ang2;
+};
+
 class Energy_Dist_PolyH
 {
 private:
@@ -63,10 +70,11 @@ private:
     double larm_len, rarm_len;
     bool eff_posref_set, update_edp, edp_gen_traj;
     double f_ang_th, up_ang_th, abs_Xprev_pos;
+    double edp_fb_angle;
     unsigned int edp_traj_count;
 
     energy_dist *edp_dat;
-
+    optConParam *opt_con_struct;
 
 
 public:
@@ -95,7 +103,7 @@ public:
 
     void edist_init_ctrl_struct(const unsigned int &_fall_dir, const Vector3d &_cg_pos, const Vector3d &_cg_acc);
 
-    void edist_update_ctrl_struct(bool &_eff_posref_set, const Vector3d &_cg_pos, const Vector3d &_cg_acc);
+    void edist_update_ctrl_struct(bool &_eff_posref_set, bool &_opt_con_recev, const double &_opt_Xpos, const Vector2d &_opt_attack_angles, const Vector3d &_cg_pos, const Vector3d &_cg_acc, double &_edp_fb_angle);
 
     void proj_cPts(const unsigned int &_effID, const Vector3d &_hpos_ref, Vector3d &_normV, double &_angle);
 

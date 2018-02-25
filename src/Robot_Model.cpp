@@ -148,7 +148,7 @@ void Robot_Model::Planar_angle(const Vector3d &v1, const Vector3d &v2, const Vec
     Angle = atan2((V1.cross(V2)).norm(),V1.dot(V2));
     //Angle = (180/PI)*Angle;
     sgn = Sign(vn.dot(V1.cross(V2)));
-    Angle = sgn*Angle;
+    Angle = sgn*Angle;  
 }
 
 void Robot_Model::BodySpatialJacobian_Base(Model &model,const Math::VectorNd &Q, unsigned int body_id,

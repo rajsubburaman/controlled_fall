@@ -18,6 +18,8 @@ Energy_Dist_PolyH::Energy_Dist_PolyH(Model &_model0, const VectorXd &q0, const V
     cubic_func = new Cubic_Func(robMod_edp.dof_count-6,3);
     edp_dat = new energy_dist[2];
     edp_dat[0].traj_count = 1;
+    opt_con_struct = new optConParam[1];
+    opt_con_struct[0].con_param_received = false;
 }
 
 Energy_Dist_PolyH::~Energy_Dist_PolyH()
@@ -150,7 +152,7 @@ void Energy_Dist_PolyH::edist_init_ctrl_struct(const unsigned int &_fall_dir, co
         std::vector<Vector3d> eff_vel_cmd;
         edp_dat[0].fall_dir = _fall_dir;
 
-        edp_dat[0].rot_plane_ang << 1.4, 1.4, 1.57, 1.4;
+        edp_dat[0].rot_plane_ang << 1.8, 1.4, 1.57, 1.4;
 
         VectorXd end_Eff_refVel;
         unsigned int nOrt;
@@ -187,7 +189,7 @@ void Energy_Dist_PolyH::edist_init_ctrl_struct(const unsigned int &_fall_dir, co
     gen_func.end_block("edist init ctrl struct");
 }
 
-void Energy_Dist_PolyH::edist_update_ctrl_struct(bool &_eff_posref_set, const Vector3d &_cg_pos, const Vector3d &_cg_acc)
+void Energy_Dist_PolyH::edist_update_ctrl_struct(bool &_eff_posref_set, bool &_opt_con_recev, const double &_opt_Xpos, const Vector2d &_opt_attack_angles, const Vector3d &_cg_pos, const Vector3d &_cg_acc, double &_edp_fb_angle)
 {
     gen_func.start_block("update control structure");
 
@@ -206,6 +208,16 @@ void Energy_Dist_PolyH::edist_update_ctrl_struct(bool &_eff_posref_set, const Ve
 
     VectorXd end_Eff_refVel;
     unsigned int nOrt;
+    std::cout<<"optimal contact received: "<<_opt_con_recev<<std::endl;
+    if(_opt_con_recev)
+    {
+      std::cout<<"edp optimal data !!!"<<std::endl;
+      opt_con_struct[0].xPos = _opt_Xpos;
+      opt_con_struct[0].attack_ang1 = _opt_attack_angles(0);
+      opt_con_struct[0].attack_ang2 = _opt_attack_angles(1);
+      opt_con_struct[0].con_param_received = _opt_con_recev;
+    }
+    
     for(unsigned int i=0;i<n_endEff;i++)
     {
         edp_dat[i].primary_ref = CalcBodyToBaseCoordinates(robMod_edp,Qe_ref,edp_dat[i].primary_refID,eff_loc_Pos,true);
@@ -219,7 +231,7 @@ void Energy_Dist_PolyH::edist_update_ctrl_struct(bool &_eff_posref_set, const Ve
         nOrt = edp_dat[i].Ort_ind_ctrl.size();
         waist_curPos = CalcBodyToBaseCoordinates(robMod_edp,Qe_ref,robMod_edp.GetBodyId("Waist"),eff_loc_Pos,true);
         endEff_desPos(waist_curPos,eff_curPos,i,_cg_pos,_cg_acc,edp_dat[i].pos_ref,eff_vel_cmd);
-
+        _edp_fb_angle = edp_fb_angle;
         if(end_Eff_refVel.size()==0)
             end_Eff_refVel = VectorXd::Zero((3+nOrt+(nCtrl_body-1)*3)*n_endEff);
         for(unsigned int k=0;k<nCtrl_body;k++)
@@ -336,6 +348,7 @@ void Energy_Dist_PolyH::proj_cPts(const unsigned int &_effID, const Vector3d &_h
     v2 = _p2-_p1;
     vn = v1.cross(v2);
     robot_edp->Planar_angle(v1,v2,vn,1,_angle);
+    std::cout<<"Planar_angle: "<<_angle<<std::endl;
 
 }
 
@@ -663,13 +676,25 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
                    std::cout<<"No valid fall direction: "<<edp_dat[0].fall_dir<<std::endl;
                 proj_cPts(eff_ID,rel_effpos,normV,angle);
                 edp_dat[eff_ID].eff_MaxPos.push_back(rel_effpos);
+		
+		edp_fb_angle = angle;
             }
             else
             {
+	      if(!opt_con_struct[0].con_param_received)
+	      {
                 if(j==1)
                   angle = 1.0472;  //1.0472
                 else
                   angle = 2.0944; // 2.0944
+	      }
+	      else
+	      {
+		if(j==1)
+                  angle = opt_con_struct[0].attack_ang1;  //1.0472
+                else
+                  angle = 1.5708 + opt_con_struct[0].attack_ang2; // 2.0944
+	      }
                 endEff_Fpolyg(eff_ID,j,normV,angle,prime_ref,rel_effpos);                
                 edp_dat[eff_ID].eff_MaxPos.push_back(rel_effpos);
             }
@@ -1402,6 +1427,8 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, const Vector
     B_pref_vec(_plane_ref) = 0;
     norm_Bmv = Bmv_vec/Bmv_vec.norm();
 
+    if(!opt_con_struct[0].con_param_received)
+    {
     // Check the location of hand wrt knee
     // Check the X location of hands wrt knee
     if(pt_mv(0)<_primary_Cref(0))
@@ -1430,7 +1457,7 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, const Vector
     max_Bmv_vec = norm_Bmv*max_len;
     pt_mv = max_Bmv_vec + _base_ref;
     std::cout<<"Max hand contact pos: "<<pt_mv.transpose()<<std::endl;
-
+    
     pref_mv_vec = pt_mv - _primary_Cref;
     pref_mv_vec(_plane_ref) = 0;
     ang1 = gen_func.Get_planarAngle(pref_mv_vec,norm_cmp,normV,_plane_ref);
@@ -1493,6 +1520,15 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, const Vector
         if((pt_mv-v1).norm()>=max_len)
             break;
     }
+    }
+    }
+    else
+    {
+      // Optimal contact position
+      pt_mv = _primary_Cref;
+      pt_mv(0) = opt_con_struct[0].xPos+0.1;
+      pt_mv(1) = _base_ref(1);
+      pt_mv(2) = pt_mv(2)-0.1;
     }
     //pt_mv(0) = pt_mv(0) + 0.3;
     Pos_ref = pt_mv;

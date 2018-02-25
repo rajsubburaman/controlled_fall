@@ -151,6 +151,7 @@ void controlled_fall_mod::init_Param()
 void controlled_fall_mod::init_Subs()
 {
     sub1 = n.subscribe("bigman/state", 1, &controlled_fall_mod::robot_state_Callback, this);
+    sub_tip = n.subscribe("bigman/tip_cfall_param", 1, &controlled_fall_mod::tip_state_Callback, this);
 
 }
 
@@ -209,6 +210,7 @@ void controlled_fall_mod::init_Srvs()
     CtrlStrategy_Server = n.advertiseService("activate_cfall_strategy",&controlled_fall_mod::strategy_call,this);
     set_pid_client = n.serviceClient<custom_srvs::set_pid>("SetPID");
     set_pose_client = n.serviceClient<gazebo_msgs::SetModelState>("gazebo/set_model_state");
+    call_opt_con = n.serviceClient<custom_srvs::OptConCall>("Comp_OpCon");
 }
 
 void controlled_fall_mod::robot_state_Callback(const custom_msg::robot_state &msg_rob_state)
@@ -216,6 +218,13 @@ void controlled_fall_mod::robot_state_Callback(const custom_msg::robot_state &ms
     robState = msg_rob_state;
     readSim = true;
 }
+
+void controlled_fall_mod::tip_state_Callback(const custom_msg::tip_cfall& msg_opt_con)
+{
+    opt_con_param = msg_opt_con;
+    opt_con_received = true;
+}
+
 
 void controlled_fall_mod::UpdateSim_timestep()
 {
@@ -298,6 +307,10 @@ void controlled_fall_mod::Extract_data()
 void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
 {
     gen_func.start_block("Fall Strategy Execution");
+    std::cout<<"Strategy activated: "<<std::endl;
+    std::cout<<"Energy shaping: "<<esh_struct->enable<<std::endl;
+    std::cout<<"Energy distribution: "<<edp_struct[0].enable<<std::endl;
+    std::cout<<"Stepping : "<<step_struct->enable<<std::endl;
     MatrixXd Na;
     VectorXd qd_ref, esh_qd_ref, step_qd_ref, edp_qd_ref;
     q_update = VectorXd::Zero(rob_mod.dof_count);
@@ -308,6 +321,7 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
     edp_qd_ref = esh_qd_ref;
 
     std_srvs::Empty srv;
+    custom_srvs::OptConCall call_OptCon_srv;
 
     // Energy Shaping
     if((resCF==2)&&(esh_struct->fxd_body.size()==0))
@@ -316,12 +330,14 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
     }
     else if(resCF==1)
     {
-
-        /*if(!esh_struct->eval_proc)
-        {
-            esh_struct->eval = eshaping_eval();
-            esh_struct->eval_proc = true;
-        }*/
+        if(!opt_call)
+	{
+	  call_OptCon_srv.request.fall_dir = 0;
+	  call_OptCon_srv.request.sim_tip = 1;
+	  call_opt_con.call(call_OptCon_srv);
+	  opt_call = true;
+	}
+       
         if((esh_struct->enable))//&&(esh_struct->eval))
           {
                 eshaping_TIP_ctrlU();
@@ -376,19 +392,39 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
     // Energy distribution polyhedron
     if((resCF==1)&&(edp_struct[0].enable)&&(!edp_struct[0].initialize))
     {
+      
         hand_selection();
         energy_dist->Q_update(Q_sense,Qd_sense);
         energy_dist_input();
         energy_dist->edist_init_ctrl_struct(edp_struct[0].fall_dir,robCOM,CoG_Acc);
-        edp_struct[0].initialize = true;
+        edp_struct[0].initialize = true;	
     }
     else if(resCF==1)
     {
         if(edp_struct[0].enable)
         {
+	   // Optimal contact parameters
+              if((opt_con_received)&&(!opt_con_stored))
+              {		
+                 opt_xpos = opt_con_param.des_xpos;		 
+                 opt_attack_angle(0) = opt_con_param.attack_angles[0];
+                 opt_attack_angle(1) = opt_con_param.attack_angles[1];
+                 opt_energy_inj = opt_con_param.energy_inj_vel;          
+                 /*edp_fb.setZero(3);  
+                 edp_fb(0) = opt_energy_inj;      
+                 edp_fb = gen_func.Get_rotMat(edp_struct[0].v_angle(edp_struct[0].fall_dir),"Z")*edp_fb;*/
+		 opt_con_stored = true;				 
+              }	  
+	  
             energy_dist->Q_update(Q_sense,Qd_sense);
-            energy_dist->edist_update_ctrl_struct(edp_struct[0].freeze_pos,robCOM,CoG_Acc);
-            //pause_Sim.call(srv);
+            energy_dist->edist_update_ctrl_struct(edp_struct[0].freeze_pos,opt_con_stored,opt_xpos,opt_attack_angle,robCOM,CoG_Acc,edp_esh_fb_angle);
+            std::cout<<"edp feedback angle: "<<edp_esh_fb_angle<<std::endl;
+	    Vector3d tempV(1.0,0.0,0.0);
+	    if(opt_con_received)
+	      tempV(0) = 0.9*opt_energy_inj;
+	    
+	    edp_fb = gen_func.Get_rotMat(edp_esh_fb_angle,"Z")*tempV;
+	    std::cout<<"edp feedback angle: "<<edp_fb.transpose()<<std::endl;
             if((std::abs(Q_sense(3))>=D_ang_th)||(std::abs(Q_sense(4))>=D_ang_th))    //0.65 for side fall and 1.0 for forward
             {
                //pause_Sim.call(srv);
@@ -413,7 +449,8 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
             edp_qd_ref = Na*edp_struct[0].qd_ref;
         }
     }
-
+    
+   
     // COG control
     VectorXd qd_cog;
     qd_cog = VectorXd::Zero(Q_sense.size());

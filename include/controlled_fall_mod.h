@@ -35,6 +35,7 @@
 #include <custom_srvs/InitCtrlFall.h>
 #include <custom_srvs/onlineGainModf.h>
 #include <custom_srvs/set_pid.h>
+#include <custom_srvs/OptConCall.h>
 #include <controlled_fall/CtrlFall_Strategies.h>
 #include <random>
 #include <geometry_msgs/Pose.h>
@@ -44,6 +45,7 @@
 #include <controlled_fall/energyState.h>
 #include <custom_msg/energyCState.h>
 #include <custom_msg/robot_state.h>
+#include <custom_msg/tip_cfall.h>
 #include <controlled_fall/stateCtrl.h>
 #include <General_Func.h>
 #include <TIP_Model.h>
@@ -111,7 +113,7 @@ private:
     ros::NodeHandle n;
 
     // Subscribers
-    ros::Subscriber sub1;
+    ros::Subscriber sub1, sub_tip;
 
     // Publishers
     ros::Publisher larm_1, larm_2, larm_3, larm_4, larm_5, larm_6, larm_7,
@@ -123,7 +125,7 @@ private:
     ros::Publisher cg_velZ, l_sole_accZ, pub_ctrl_state;
 
     // Services
-    ros::ServiceClient pause_Sim, set_pid_client, set_pose_client;
+    ros::ServiceClient pause_Sim, set_pid_client, set_pose_client, call_opt_con;
     ros::ServiceServer Cfall_service;
     ros::ServiceServer Modify_Gain;
     ros::ServiceServer CtrlStrategy_Server;
@@ -146,6 +148,7 @@ private:
     double umax, u_dt, Keff, Kellip, qd_limit, K;
     double jKp, jKi, jKd;
     double D_ang_th, sh_ang_th;
+    double edp_esh_fb_angle;
     bool cg_ctrl_enable;
 
     std::map<std::string, double> jnt_angs;
@@ -155,17 +158,25 @@ private:
     VectorXd Q_sense, Qd_sense, IMU_sense, j_Ulimit, j_Llimit;
     Vector3d robCOM, CoG_vel, CoG_vel_dt, CoG_Acc, Lh_des, Lleg_ref, Lleg_cur;
     Vector3d nVec, eff_des_vel, vel_limit, edp_fb;
-
+    
     MatrixXd pid_ini, pid_fall;
+    
+    // optimal contact parameters
+    double opt_xpos, opt_energy_inj;
+    Vector2d opt_attack_angle;    
 
     //controlled_fall::energyState energyData;
     custom_msg::energyCState energyData;
     custom_msg::robot_state robState;
+    custom_msg::tip_cfall opt_con_param;
     controlled_fall::stateCtrl ctrlStateData;
 
 public:
     bool readSim = false;
     bool eff_posref_set = false;
+    bool opt_call = false;
+    bool opt_con_received = false;
+    bool opt_con_stored = false;
     unsigned int count, traj_count, resCF;
     Vector2d d_impF;
 
@@ -193,6 +204,8 @@ public:
 
     // subscriber callback
     void robot_state_Callback(const custom_msg::robot_state &msg_rob_state);
+    
+    void tip_state_Callback(const custom_msg::tip_cfall &msg_opt_con);
 
     // publishers
     void pub_control_state(const double &comp_time);
