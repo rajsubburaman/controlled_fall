@@ -152,7 +152,7 @@ void Energy_Dist_PolyH::edist_init_ctrl_struct(const unsigned int &_fall_dir, co
         std::vector<Vector3d> eff_vel_cmd;
         edp_dat[0].fall_dir = _fall_dir;
 
-        edp_dat[0].rot_plane_ang << 1.8, 1.4, 1.57, 1.4;
+        edp_dat[0].rot_plane_ang << 1.57, 1.4, 1.57, 1.4;
 
         VectorXd end_Eff_refVel;
         unsigned int nOrt;
@@ -352,7 +352,7 @@ void Energy_Dist_PolyH::proj_cPts(const unsigned int &_effID, const Vector3d &_h
 
 }
 
-void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_current_time, VectorXd &_qd_endEff)
+void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_current_time, VectorXd &_qd_endEff, VectorXd &_cart_err, VectorXd &_hand_pos, VectorXd &_hand_ort)
 {
     gen_func.start_block("END EFFECTOR CONTROL");
     unsigned int n_endEff = edp_dat[0].n_endEff;
@@ -388,7 +388,7 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
     eff_vel_cur = VectorXd::Zero(6);
 
     tempV =VectorXd::Zero(6);
-
+    _cart_err = VectorXd::Zero(9);
     for(unsigned int j=0;j<n_endEff;j++)
     {
         for(unsigned int k=0; k<nCtlr_bod+1;k++)
@@ -403,7 +403,12 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
             {
 
             eff_Ort_cur = CalcBodyWorldOrientation(robMod_edp,Qe_ref,edp_dat[j].mv_body[k],true).transpose();
-
+            Vector3d eul_ortH(0.0,0.0,0.0);
+	    robot_edp->Get_RPY(eff_Ort_cur,eul_ortH);
+	    _hand_ort.tail(3) = eul_ortH;
+	    
+	    robot_edp->Get_RPY(edp_dat[j].des_Ort[k],eul_ortH);
+	    _hand_ort.head(3) = eul_ortH;
             /*std::cout<<"Current Orientation: "<<std::endl;
             std::cout<<eff_Ort_cur<<std::endl;
             std::cout<<"Desired Orientation: "<<std::endl;
@@ -427,7 +432,8 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
                     tempP = VectorXd::Zero(6);
                     tempP.head(3) = eff_ort_err;
                     tempP.tail(3) = edp_dat[j].pos_ref[k] - eff_pos_cur;
-
+                    _hand_pos.head(3) = edp_dat[j].pos_ref[k];
+		    _hand_pos.tail(3) = eff_pos_cur;
                     tempV =VectorXd::Zero(6);
                     tempV = eff_vel_cur;
 
@@ -470,6 +476,8 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
 
     //pi_J_eff = robot_edp->Get_pseudoInverse(J_eff);
     //eff_pose_desVel << 0.05,0.05,0.1,0.1,0.1,0.05,0.05,0.1,0.1,0.1;
+    
+    _cart_err = eff_pose_err;
     std::cout<<"eff pose error: "<<eff_pose_err.transpose()<<std::endl;
     std::cout<<"eff vel error: "<<eff_vel_err.transpose()<<std::endl;
     std::cout<<"JAcobian size: "<<J_eff.rows()<<" x "<<J_eff.cols()<<std::endl;
@@ -653,7 +661,7 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
     base_ref = waist_cur;
     prime_ref = edp_dat[eff_ID].primary_ref;
     std::cout<<"eff_posref_set: "<<eff_posref_set<<std::endl;
-    if(endEff_cur[0](2)<=0.25)
+    if(endEff_cur[0](2)<=0.1)
         edp_dat[0].freeze_posref = true;
     if(!eff_posref_set)
     {
@@ -693,7 +701,7 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
 		if(j==1)
                   angle = opt_con_struct[0].attack_ang1;  //1.0472
                 else
-                  angle = 1.5708 + opt_con_struct[0].attack_ang2; // 2.0944
+                  angle = 1.5708 + (1.5708-opt_con_struct[0].attack_ang1); // 2.0944
 	      }
                 endEff_Fpolyg(eff_ID,j,normV,angle,prime_ref,rel_effpos);                
                 edp_dat[eff_ID].eff_MaxPos.push_back(rel_effpos);
@@ -716,7 +724,7 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
 	 rot_UBody_polyg(base_ref);
 
         //if((std::abs(Qe_ref(3))>=0.9)||(std::abs(Qe_ref(4))>=0.9))
-        if(endEff_cur[0](2)<=0.3)
+        if(endEff_cur[0](2)<=0.15)
         {
             eff_posref_set = true;
             update_stop_ort(0) = Qe_ref(3);
@@ -738,9 +746,9 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
 
         if(eff_posref_set)
         {
-            rot_effPos_max = (Base_Ort_Mat*(effPos_max-waist_cur))+waist_cur;
-            effPos_max = rot_effPos_max;
-            std::cout<<"rotated effector position max: "<<effPos_max.transpose()<<std::endl;
+            //rot_effPos_max = (Base_Ort_Mat*(effPos_max-waist_cur))+waist_cur;
+            //effPos_max = rot_effPos_max;
+            //std::cout<<"rotated effector position max: "<<effPos_max.transpose()<<std::endl;
         }
 
         rel_effpos = effPos_max;
@@ -1526,9 +1534,9 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, const Vector
     {
       // Optimal contact position
       pt_mv = _primary_Cref;
-      pt_mv(0) = opt_con_struct[0].xPos+0.1;
+      pt_mv(0) = opt_con_struct[0].xPos;
       pt_mv(1) = _base_ref(1);
-      pt_mv(2) = pt_mv(2)-0.1;
+      pt_mv(2) = pt_mv(2);
     }
     //pt_mv(0) = pt_mv(0) + 0.3;
     Pos_ref = pt_mv;

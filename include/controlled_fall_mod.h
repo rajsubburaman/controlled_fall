@@ -46,6 +46,7 @@
 #include <custom_msg/energyCState.h>
 #include <custom_msg/robot_state.h>
 #include <custom_msg/tip_cfall.h>
+#include <custom_msg/cfallErrData.h>
 #include <controlled_fall/stateCtrl.h>
 #include <General_Func.h>
 #include <TIP_Model.h>
@@ -122,7 +123,7 @@ private:
             rleg_1, rleg_2, rleg_3, rleg_4, rleg_5, rleg_6,
             torso_1, torso_2, torso_3, neck_1, neck_2, pub_energy;
 
-    ros::Publisher cg_velZ, l_sole_accZ, pub_ctrl_state;
+    ros::Publisher cg_velZ, l_sole_accZ, pub_ctrl_state, pub_cart_err;
 
     // Services
     ros::ServiceClient pause_Sim, set_pid_client, set_pose_client, call_opt_con;
@@ -164,11 +165,14 @@ private:
     // optimal contact parameters
     double opt_xpos, opt_energy_inj;
     Vector2d opt_attack_angle;    
+    
+    VectorXd cart_hand_err, hand_posD, hand_ortD;
 
     //controlled_fall::energyState energyData;
     custom_msg::energyCState energyData;
     custom_msg::robot_state robState;
     custom_msg::tip_cfall opt_con_param;
+    custom_msg::cfallErrData cartC_err;
     controlled_fall::stateCtrl ctrlStateData;
 
 public:

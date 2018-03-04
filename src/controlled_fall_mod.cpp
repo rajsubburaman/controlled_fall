@@ -146,6 +146,10 @@ void controlled_fall_mod::init_Param()
     edp_struct[0].freeze_pos = 0;
     edp_struct[0].set_damp = 0;
     edp_struct[0].initialize = false;
+    
+    cart_hand_err = VectorXd::Zero(12);
+    hand_posD = VectorXd::Zero(6);
+    hand_ortD = VectorXd::Zero(6);
 }
 
 void controlled_fall_mod::init_Subs()
@@ -200,6 +204,7 @@ void controlled_fall_mod::init_Pubs() {
     //pub_energy = n.advertise<custom_msg::energyCState>("bigman/energy",1);
 
     pub_ctrl_state = n.advertise<controlled_fall::stateCtrl>("bigman/controller_state",1);
+    pub_cart_err = n.advertise<custom_msg::cfallErrData>("bigman/cart_err",1);
 }
 // ROS Service initialization
 void controlled_fall_mod::init_Srvs()
@@ -301,6 +306,40 @@ void controlled_fall_mod::Extract_data()
     std::cout<<"IMU angular velocity: "<<Qd_sense.segment(3,3).transpose()<<std::endl;
     // Computation of Qdd
 
+    
+    // publish cartesian data    
+    /*if((cart_hand_err(0)==0)||(cartC_err.desH_pos.size()<1))
+    {
+      if(cartC_err.desH_pos.size()>0)
+      {
+      cartC_err.desH_ort.clear();
+      cartC_err.desH_pos.clear();
+      cartC_err.curH_pos.clear();
+      cartC_err.curH_ort.clear();
+      cartC_err.cart_err.clear();
+      }
+      for(unsigned int jj=0; jj<cart_hand_err.size(); jj++)
+	{	     	     
+	      cartC_err.cart_err.push_back(cart_hand_err(jj));
+	       if(jj<3)	
+	       {
+		 cartC_err.desH_pos.push_back(hand_posD(jj));
+		 cartC_err.desH_ort.push_back(hand_ortD(jj));
+	       }
+	       else if((jj>=3)&&(jj<6))
+	       {
+		 cartC_err.curH_pos.push_back(hand_posD(jj));
+		 cartC_err.curH_ort.push_back(hand_ortD(jj));
+	       }
+	}	   
+    }
+    pub_cart_err.publish(cartC_err);
+    cartC_err.desH_ort.clear();
+    cartC_err.desH_pos.clear();
+    cartC_err.curH_pos.clear();
+    cartC_err.curH_ort.clear();
+    cartC_err.cart_err.clear();*/
+    
     gen_func.end_block("Extract Data");
 }
 
@@ -337,7 +376,8 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
 	  call_opt_con.call(call_OptCon_srv);
 	  opt_call = true;
 	}
-       
+	
+      
         if((esh_struct->enable))//&&(esh_struct->eval))
           {
                 eshaping_TIP_ctrlU();
@@ -419,11 +459,11 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
             energy_dist->Q_update(Q_sense,Qd_sense);
             energy_dist->edist_update_ctrl_struct(edp_struct[0].freeze_pos,opt_con_stored,opt_xpos,opt_attack_angle,robCOM,CoG_Acc,edp_esh_fb_angle);
             std::cout<<"edp feedback angle: "<<edp_esh_fb_angle<<std::endl;
-	    Vector3d tempV(1.0,0.0,0.0);
+	    Vector3d tempV(0.5,0.25,0.0);
 	    if(opt_con_received)
 	      tempV(0) = 0.9*opt_energy_inj;
 	    
-	    edp_fb = gen_func.Get_rotMat(edp_esh_fb_angle,"Z")*tempV;
+	    //edp_fb = gen_func.Get_rotMat(edp_esh_fb_angle,"Z")*tempV;
 	    std::cout<<"edp feedback angle: "<<edp_fb.transpose()<<std::endl;
             if((std::abs(Q_sense(3))>=D_ang_th)||(std::abs(Q_sense(4))>=D_ang_th))    //0.65 for side fall and 1.0 for forward
             {
@@ -443,7 +483,30 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
                 //torso_Ort_ind.push_back(2);
                 robot1->Get_NullSpace(Q_sense,edp_struct[0].fxdbody_ID,torso_Ort_ind,true,Na);
             }*/
-            energy_dist->control_endEff(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref);	
+	    
+            energy_dist->control_endEff(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref,cart_hand_err,hand_posD,hand_ortD);
+	    
+	// Collect cartesian data for end-eff
+	/*cartC_err.desH_ort.clear();
+        cartC_err.desH_pos.clear();
+        cartC_err.curH_pos.clear();
+        cartC_err.curH_ort.clear();
+        cartC_err.cart_err.clear();
+	    for(unsigned int jj=0; jj<cart_hand_err.size(); jj++)
+	    {	     	     
+	      cartC_err.cart_err.push_back(cart_hand_err(jj));
+	       if(jj<3)	
+	       {
+		 cartC_err.desH_pos.push_back(hand_posD(jj));
+		 cartC_err.desH_ort.push_back(hand_ortD(jj));
+	       }
+	       else if((jj>=3)&&(jj<6))
+	       {
+		 cartC_err.curH_pos.push_back(hand_posD(jj));
+		 cartC_err.curH_ort.push_back(hand_ortD(jj));
+	       }
+	    }*/    
+	    
 	    if(edp_struct[0].fall_dir==2)
 	      energy_dist->control_backPts(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref);
             edp_qd_ref = Na*edp_struct[0].qd_ref;
@@ -502,13 +565,13 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
 
 void controlled_fall_mod::stop_ctrl()
 {
-    Vector3d cut_off_pos(0.0,0.0,0.0), hand_loc_pos(0.0,0.0,0.0);
+    Vector3d cut_off_pos(0.0,0.0,0.0),cut_off_pos1(0.0,0.0,0.0), hand_loc_pos(0.0,0.0,0.0);
     //if(edp_struct[0].mvbody_ID.size()>0)
-    //cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,edp_struct[0].mvbody_ID[0],hand_loc_pos,true);
-      cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LLowLeg"),hand_loc_pos,true);
+    cut_off_pos1 = CalcBodyToBaseCoordinates(rob_mod,Q_sense,edp_struct[0].mvbody_ID[0],hand_loc_pos,true);
+    cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LLowLeg"),hand_loc_pos,true);
     std_srvs::Empty srv;
-    std::cout<<"cut off pos: "<<cut_off_pos.transpose()<<std::endl;
-    if((cut_off_pos(2)<=0.175)&&(cut_off_pos(2)>0.001)) // 0.15
+    //std::cout<<"cut off pos: "<<cut_off_pos.transpose()<<std::endl;
+    if((cut_off_pos(2)<=0.175)&&(cut_off_pos(2)>0.001)&&(cut_off_pos1(2)<=0.2)) // 0.15
     {
         //pause_Sim.call(srv);
         esh_struct->enable = 0;

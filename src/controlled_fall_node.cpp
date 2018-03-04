@@ -28,7 +28,7 @@ int main(int argc, char **argv)
     controlledFall_mod = new controlled_fall_mod(*_model);
     controlledFall_mod->Init();
 
-    ros::Rate rate(500);
+    ros::Rate rate(250);
     ros::Time last_time = ros::Time::now();
 
     while(ros::ok())
