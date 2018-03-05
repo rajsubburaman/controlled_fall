@@ -398,7 +398,6 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
                                                     body_loc_pos,true);
             eff_vel_cur = CalcPointVelocity6D(robMod_edp,Qe_ref,Qde_ref,edp_dat[j].mv_body[k],
                                               body_loc_pos,true);
-
             if(k==0)
             {
 
@@ -416,12 +415,17 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
 
             eff_ort_err = 1.5*0.5*((eff_Ort_cur.col(0).cross(edp_dat[j].des_Ort[k].col(0))) + (eff_Ort_cur.col(1).cross(edp_dat[j].des_Ort[k].col(1))) +
                                    (eff_Ort_cur.col(2).cross(edp_dat[j].des_Ort[k].col(2))));
+	    Vector3d int_pos(0.0,0.0,0.0), int_vel(0.0,0.0,0.0);
+	    edist_cart_traj_gen(edp_dat[j].pos_ref[k],eff_pos_cur,current_time,int_pos,int_vel);
+	    Matrix3d _int_Ort;
+	    _int_Ort = Matrix3d::Identity();
+	    edist_ort_traj_gen(eff_Ort_cur,edp_dat[j].des_Ort[k],current_time,_int_Ort);
             }
             std::cout<<"Current Position: "<<std::endl;
             std::cout<<eff_pos_cur.transpose()<<std::endl;
             std::cout<<"Desired Position: "<<std::endl;
             std::cout<<edp_dat[j].pos_ref[k].transpose()<<std::endl;
-
+            
             tempJ = MatrixXd::Zero(6,robMod_edp.dof_count);
             CalcPointJacobian6D(robMod_edp,Qe_ref,edp_dat[j].mv_body[k],body_loc_pos,tempJ,true);
            
@@ -1972,4 +1976,53 @@ void Energy_Dist_PolyH::max_endEffPos()
     std::cout<<"pt1: "<<pt1.transpose()<<std::endl;
     std::cout<<"pt2: "<<pt2.transpose()<<std::endl;
     std::cout<<"left arm length: "<<larm_len<<std::endl;
+}
+
+void Energy_Dist_PolyH::edist_cart_traj_gen(const Vector3d &_pos_ref, const Vector3d &_pos_cur, const double &_cur_time, Vector3d &_int_pos_ref, Vector3d &_int_vel_ref)
+{
+    gen_func.start_block("cartesian trajectory generator");
+    std::vector<double> time_vec;
+    double hand_traj_Dt = 0.35;
+    double cur_dt = 0;
+    
+    time_vec.clear();
+    time_vec.push_back(0);
+    time_vec.push_back(hand_traj_Dt);
+    std::vector<Vector3d> pos_vec;
+    pos_vec.push_back(_pos_cur);
+    pos_vec.push_back(_pos_ref);
+    
+    cubic_func->gen_cubic_cart_via(time_vec,pos_vec,robMod_edp.GetBodyName(edp_dat[0].mv_body[0]));
+    if(_cur_time>hand_traj_Dt)
+      cur_dt = hand_traj_Dt;
+    else
+      cur_dt = _cur_time;
+    cubic_func->get_cart_traj(cur_dt,robMod_edp.GetBodyName(edp_dat[0].mv_body[0]),_int_pos_ref,_int_vel_ref);
+    std::cout<<"current time: "<<cur_dt<<std::endl;
+    std::cout<<"pos: "<<_int_pos_ref.transpose()<<std::endl;
+    std::cout<<"vel: "<<_int_vel_ref.transpose()<<std::endl;
+    time_vec.clear();
+    pos_vec.clear();
+    gen_func.end_block("cartesian trajectory generator");
+}
+
+void Energy_Dist_PolyH::edist_ort_traj_gen(const Matrix3d &_ini_Rot, const Matrix3d &_des_Rot, const double &_cur_time, Matrix3d &_dt_Rot)
+{
+    gen_func.start_block("Orientation trajectory");
+    Vector2d time_vec;
+    double hand_traj_Dt = 0.35;
+    double cur_dt = 0;
+    
+    time_vec<<0,hand_traj_Dt;
+        
+    cubic_func->quat_spline_init(robMod_edp.GetBodyName(edp_dat[0].mv_body[0]),_ini_Rot,_des_Rot,time_vec);
+    if(_cur_time>hand_traj_Dt)
+      cur_dt = hand_traj_Dt;
+    else
+      cur_dt = _cur_time;
+    
+    cubic_func->quat_spline_interpolate(cur_dt,robMod_edp.GetBodyName(edp_dat[0].mv_body[0]),_dt_Rot);
+    std::cout<<"current time: "<<cur_dt<<std::endl;
+    std::cout<<"dt rotation: "<<_dt_Rot<<std::endl;
+    gen_func.end_block("Orientation trajectory");
 }

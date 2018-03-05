@@ -163,5 +163,12 @@ public:
     void rot_planeCon(const double &_angle, const char* _axis);
 
     void max_endEffPos();
+    
+    // for spline generators
+    
+    void edist_cart_traj_gen(const Vector3d &_pos_ref, const Vector3d &_pos_cur, const double &_cur_time, Vector3d &_int_pos_ref, Vector3d &_int_vel_ref);
+    
+    void edist_ort_traj_gen(const Matrix3d &_ini_Rot, const Matrix3d &_des_Rot, const double &_cur_time, Matrix3d &_dt_Rot);
+    
 };
 #endif //CONTROLLED_FALL_ENERGY_DIST_POLYH_H
