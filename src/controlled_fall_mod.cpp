@@ -308,7 +308,7 @@ void controlled_fall_mod::Extract_data()
 
     
     // publish cartesian data    
-    /*if((cart_hand_err(0)==0)||(cartC_err.desH_pos.size()<1))
+    if((cart_hand_err(0)==0)||(cartC_err.desH_pos.size()<1))
     {
       if(cartC_err.desH_pos.size()>0)
       {
@@ -338,7 +338,7 @@ void controlled_fall_mod::Extract_data()
     cartC_err.desH_pos.clear();
     cartC_err.curH_pos.clear();
     cartC_err.curH_ort.clear();
-    cartC_err.cart_err.clear();*/
+    cartC_err.cart_err.clear();
     
     gen_func.end_block("Extract Data");
 }
@@ -487,7 +487,7 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
             energy_dist->control_endEff(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref,cart_hand_err,hand_posD,hand_ortD);
 	    
 	// Collect cartesian data for end-eff
-	/*cartC_err.desH_ort.clear();
+	cartC_err.desH_ort.clear();
         cartC_err.desH_pos.clear();
         cartC_err.curH_pos.clear();
         cartC_err.curH_ort.clear();
@@ -505,7 +505,7 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
 		 cartC_err.curH_pos.push_back(hand_posD(jj));
 		 cartC_err.curH_ort.push_back(hand_ortD(jj));
 	       }
-	    }*/    
+	    }    
 	    
 	    if(edp_struct[0].fall_dir==2)
 	      energy_dist->control_backPts(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref);
@@ -571,7 +571,7 @@ void controlled_fall_mod::stop_ctrl()
     cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LLowLeg"),hand_loc_pos,true);
     std_srvs::Empty srv;
     //std::cout<<"cut off pos: "<<cut_off_pos.transpose()<<std::endl;
-    if((cut_off_pos(2)<=0.175)&&(cut_off_pos(2)>0.001)&&(cut_off_pos1(2)<=0.2)) // 0.15
+    if((cut_off_pos(2)>0.001)&&(cut_off_pos1(2)<=0.16)) // 0.15
     {
         //pause_Sim.call(srv);
         esh_struct->enable = 0;
@@ -782,8 +782,10 @@ void controlled_fall_mod::energy_dist_input()
             }
             else
             {
-                edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LLowLeg"),body_loc_pos,true);
-                edp_struct[j].primary_refID = rob_mod.GetBodyId("LLowLeg");
+                //edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LLowLeg"),body_loc_pos,true);
+                //edp_struct[j].primary_refID = rob_mod.GetBodyId("LLowLeg");
+	      edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("Waist"),body_loc_pos,true);
+              edp_struct[j].primary_refID = rob_mod.GetBodyId("Waist");
             }
         }
         else if(edp_struct[j].mvbody_ID[0] == rob_mod.GetBodyId("RSoftHand"))

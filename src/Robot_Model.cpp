@@ -650,8 +650,8 @@ void Robot_Model::Axis_ang_Mat(const Vector3d &_axisV, const double &_angle, Mat
         des_RotMat(1, j) = tempCol[j].y();
         des_RotMat(2, j) = tempCol[j].z();
     }
-    //std::cout << "desired rotation matrix X:" << std::endl;
-    //std::cout << des_RotMat << std::endl;
+   // std::cout << "desired rotation matrix X:" << std::endl;
+   // std::cout << des_RotMat << std::endl;
     _ortMat = Matrix3d::Identity();
     _ortMat = des_RotMat;
   /*}

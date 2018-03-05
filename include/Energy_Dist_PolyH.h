@@ -34,6 +34,7 @@ struct energy_dist
     std::vector<Vector3d> bkpos_ref;
     std::vector<Vector3d> eff_prevPos;
     std::vector<Vector3d> bpts_prevPos;
+    std::vector<Vector3d> Ctraj_pos_vec;
     std::vector<double> h_crad;
     double Kp, Kd, traj_time;
     unsigned int traj_count;
@@ -166,9 +167,11 @@ public:
     
     // for spline generators
     
-    void edist_cart_traj_gen(const Vector3d &_pos_ref, const Vector3d &_pos_cur, const double &_cur_time, Vector3d &_int_pos_ref, Vector3d &_int_vel_ref);
+    void edist_cart_traj_gen(const Vector3d &_pos_ref, const Vector3d &_pos_cur, const double &_cur_time);
     
-    void edist_ort_traj_gen(const Matrix3d &_ini_Rot, const Matrix3d &_des_Rot, const double &_cur_time, Matrix3d &_dt_Rot);
+    void edist_ort_traj_gen(const Matrix3d &_ini_Rot, const Matrix3d &_des_Rot, const double &_cur_time);
+    
+    void edist_traj_int(const double &_cur_time, std::vector<Vector3d> &_int_pos, std::vector<Vector3d> &_int_vel, Matrix3d &_int_Rot);
     
 };
 #endif //CONTROLLED_FALL_ENERGY_DIST_POLYH_H
