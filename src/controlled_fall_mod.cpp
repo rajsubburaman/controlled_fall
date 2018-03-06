@@ -483,8 +483,11 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
                 //torso_Ort_ind.push_back(2);
                 robot1->Get_NullSpace(Q_sense,edp_struct[0].fxdbody_ID,torso_Ort_ind,true,Na);
             }*/
-	    
-            energy_dist->control_endEff(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref,cart_hand_err,hand_posD,hand_ortD);
+	    // std::vector<unsigned int> torso_Ort_ind;
+            //torso_Ort_ind.clear();
+            //torso_Ort_ind.push_back(2);
+            //robot1->Get_NullSpace(Q_sense,esh_struct->fxd_body,torso_Ort_ind,false,Na);
+            energy_dist->control_endEff(dt,ros::Time::now().toSec(),Na,edp_struct[0].qd_ref,cart_hand_err,hand_posD,hand_ortD);
 	    
 	// Collect cartesian data for end-eff
 	cartC_err.desH_ort.clear();
@@ -509,6 +512,7 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
 	    
 	    if(edp_struct[0].fall_dir==2)
 	      energy_dist->control_backPts(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref);
+	   
             edp_qd_ref = Na*edp_struct[0].qd_ref;
         }
     }
@@ -861,7 +865,7 @@ void controlled_fall_mod::update_q(VectorXd &_qd_ref, VectorXd &q_update)
     std::cout<<"qd_ref: "<<std::endl;
     std::cout<<_qd_ref.transpose()<<std::endl;
     qd_update.tail(rob_mod.dof_count-6) = _qd_ref;
-    q_update = Q_cur + qd_update*dt;            // for inverse kinematics control
+    q_update = Q_cur + qd_update*dt;            // for inverse kinematics control       
     //q_update = qd_update;                     // for direct joint control
 
     /*std::cout<<"dt: "<<dt<<std::endl;
@@ -1026,7 +1030,7 @@ void controlled_fall_mod::eshaping_TIP_ctrlU()
     }
 
     u_dt = ctrl_u;
-
+    
     esh_struct->cmd_vel.setZero(3);
     esh_struct->cmd_vel(0) = edp_fb(0)*(std::abs(ctrl_u));    // -0.5 for fwd 0.75 for left and right side fall
     esh_struct->cmd_vel(1) = edp_fb(1)*(std::abs(ctrl_u));    // -0.5 for fwd

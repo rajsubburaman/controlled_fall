@@ -276,8 +276,7 @@ void Cubic_Func::quat_spline_init(const std::string &_pName, const Matrix3d &_in
 }
 
 void Cubic_Func::quat_spline_interpolate(const double &_dt, const std::string &_pName, Matrix3d &_dt_Rot)
-{
-    std::cout<<"rotation matrix (begin): "<<_dt_Rot<<std::endl;
+{    
     double tau = 0.0, t0,t1;
     Vector4d x(0.0,0.0,0.0,0.0), t_vec(1.0,0.0,0.0,0.0), a1, b1, c1;
     Matrix3d Rot_t, Ri_1;
@@ -317,8 +316,7 @@ void Cubic_Func::quat_spline_interpolate(const double &_dt, const std::string &_
     tau = 1.0;
 
     x = (a1*(std::pow(tau,3.0))) + (b1*(std::pow(tau,2.0))) + (c1*tau) + t_vec;
-    Rot_t = (1/(x.transpose()*x))*Ri_1*theta_x(x);
-    std::cout<<"rotation matrix: "<<Rot_t<<std::endl;
+    Rot_t = (1/(x.transpose()*x))*Ri_1*theta_x(x);    
     _dt_Rot = Rot_t;
 }
 

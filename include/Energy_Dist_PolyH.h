@@ -76,6 +76,8 @@ private:
 
     energy_dist *edp_dat;
     optConParam *opt_con_struct;
+    
+    VectorXd Q_chk;
 
 
 public:
@@ -108,7 +110,7 @@ public:
 
     void proj_cPts(const unsigned int &_effID, const Vector3d &_hpos_ref, Vector3d &_normV, double &_angle);
 
-    void control_endEff(const double &_step_time, const double &_current_time, VectorXd &_qd_endEff, VectorXd &_cart_err, VectorXd &_hand_pos, VectorXd &_hand_ort);
+    void control_endEff(const double &_step_time, const double &_current_time,  const MatrixXd &_Ns, VectorXd &_qd_endEff, VectorXd &_cart_err, VectorXd &_hand_pos, VectorXd &_hand_ort);
     
     void control_backPts(const double &_step_time, const double &_current_time,
                                         VectorXd &_qd_backPts);

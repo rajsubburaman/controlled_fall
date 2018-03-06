@@ -8,7 +8,12 @@ Energy_Dist_PolyH::Energy_Dist_PolyH(Model &_model0, const VectorXd &q0, const V
     robMod_edp = _model0;
     Qe_ref = q0;
     Qde_ref = qd0;
-
+    Q_chk = VectorXd::Zero(robMod_edp.dof_count);
+    Q_chk << -0.05, 0.0, -0.50, 1.0, -0.45, 0.05,
+            0.05, 0.0, -0.50, 1.0, -0.45, -0.05,
+            0.0, 0.1, 0.0, 0.5, 0.25, 0.0,
+            -1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, -0.25, 0.0, -1.0,
+            0.0, 0.0, 0.0;
     update_edp = false;
     edp_gen_traj = false;
     edp_traj_count = 0;
@@ -63,7 +68,7 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
             edp_dat[_eff_ind].polyg_Axis = "Y";
             edp_dat[_eff_ind].norm_cmp << 1.0,0.0,0.0;
             edp_dat[_eff_ind].normV <<0.0,1.0,0.0;
-            edp_dat[0].ort_NormX <<0.2,0.0,0.8;	   
+            edp_dat[0].ort_NormX <<0.57,0.0,0.82;	   
 	    if(robMod_edp.GetBodyName(_mv_body[0])=="LSoftHand")
             edp_dat[0].ort_NormY <<0.2,-0.8,0.0;
 	    else
@@ -213,10 +218,10 @@ void Energy_Dist_PolyH::edist_update_ctrl_struct(bool &_eff_posref_set, bool &_o
     {
       std::cout<<"edp optimal data !!!"<<std::endl;
       opt_con_struct[0].xPos = _opt_Xpos;
-      //opt_con_struct[0].attack_ang1 = _opt_attack_angles(0);
-      //opt_con_struct[0].attack_ang2 = _opt_attack_angles(1);
-      opt_con_struct[0].attack_ang1 = 1.0472;
-      opt_con_struct[0].attack_ang2 = 1.5708-1.0472;
+      opt_con_struct[0].attack_ang1 = _opt_attack_angles(0);
+      opt_con_struct[0].attack_ang2 = _opt_attack_angles(1);
+      //opt_con_struct[0].attack_ang1 = 0.87;
+      //opt_con_struct[0].attack_ang2 = 1.5708-0.87;
       opt_con_struct[0].con_param_received = _opt_con_recev;
     }
     
@@ -354,7 +359,7 @@ void Energy_Dist_PolyH::proj_cPts(const unsigned int &_effID, const Vector3d &_h
 
 }
 
-void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_current_time, VectorXd &_qd_endEff, VectorXd &_cart_err, VectorXd &_hand_pos, VectorXd &_hand_ort)
+void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_current_time, const MatrixXd &_Ns, VectorXd &_qd_endEff, VectorXd &_cart_err, VectorXd &_hand_pos, VectorXd &_hand_ort)
 {
     gen_func.start_block("END EFFECTOR CONTROL");
     unsigned int n_endEff = edp_dat[0].n_endEff;
@@ -408,10 +413,10 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
             Vector3d eul_ortH(0.0,0.0,0.0);
 	    robot_edp->Get_RPY(eff_Ort_cur,eul_ortH);
 	    _hand_ort.tail(3) = eul_ortH;	    
-	   
-            /*std::cout<<"Current Orientation: "<<std::endl;
+	    std::cout<<"current euler: "<<eul_ortH.transpose()<<std::endl;
+            std::cout<<"Current Orientation: "<<std::endl;
             std::cout<<eff_Ort_cur<<std::endl;
-            std::cout<<"Desired Orientation: "<<std::endl;
+            /*std::cout<<"Desired Orientation: "<<std::endl;
             std::cout<<edp_dat[j].des_Ort[k]<<std::endl;*/
 	    
 	    if(edp_dat[0].traj_count<=1)
@@ -424,10 +429,12 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
 	    edist_traj_int(current_time,int_pos,int_vel,_int_Ort);
 	    robot_edp->Get_RPY(_int_Ort,eul_ortH);
 	    _hand_ort.head(3) = eul_ortH; 
+	    std::cout<<"interpolated euler: "<<eul_ortH.transpose()<<std::endl;
             //eff_ort_err = 1.5*0.5*((eff_Ort_cur.col(0).cross(edp_dat[j].des_Ort[k].col(0))) + (eff_Ort_cur.col(1).cross(edp_dat[j].des_Ort[k].col(1))) +
             //                       (eff_Ort_cur.col(2).cross(edp_dat[j].des_Ort[k].col(2))));
 	    eff_ort_err = 1.0*0.5*((eff_Ort_cur.col(0).cross(_int_Ort.col(0))) + (eff_Ort_cur.col(1).cross(_int_Ort.col(1))) +
                                   (eff_Ort_cur.col(2).cross(_int_Ort.col(2))));
+	   
 	    
             }
             std::cout<<"Current Position: "<<std::endl;
@@ -500,6 +507,10 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
     std::cout<<"eff pose error: "<<eff_pose_err.transpose()<<std::endl;
     std::cout<<"eff vel error: "<<eff_vel_err.transpose()<<std::endl;
     std::cout<<"JAcobian size: "<<J_eff.rows()<<" x "<<J_eff.cols()<<std::endl;
+    //MatrixXd Jchk;
+    //Jchk = _Ns*robot_edp->Get_pseudoInverse(J_eff);
+    //FullPivLU<MatrixXd> lu(Jchk);
+    //std::cout<<"The rank of Jeff is: "<<lu.rank()<<std::endl;
     //std::cout<<"gain vector: "<<tempK.transpose()<<std::endl;
     //std::cout<<"Keff vector: "<<tempKeff.transpose()<<std::endl;
 
