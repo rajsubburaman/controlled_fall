@@ -463,7 +463,7 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
 	    if(opt_con_received)
 	      tempV(0) = 0.9*opt_energy_inj;
 	    
-	    //edp_fb = gen_func.Get_rotMat(edp_esh_fb_angle,"Z")*tempV;
+	    edp_fb = gen_func.Get_rotMat(edp_esh_fb_angle,"Z")*tempV;
 	    std::cout<<"edp feedback angle: "<<edp_fb.transpose()<<std::endl;
             if((std::abs(Q_sense(3))>=D_ang_th)||(std::abs(Q_sense(4))>=D_ang_th))    //0.65 for side fall and 1.0 for forward
             {
@@ -571,7 +571,7 @@ void controlled_fall_mod::stop_ctrl()
     cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LLowLeg"),hand_loc_pos,true);
     std_srvs::Empty srv;
     //std::cout<<"cut off pos: "<<cut_off_pos.transpose()<<std::endl;
-    if((cut_off_pos(2)>0.001)&&(cut_off_pos1(2)<=0.16)) // 0.15
+    if((cut_off_pos(2)>0.001)&&(cut_off_pos1(2)<=0.15)) // 0.15
     {
         //pause_Sim.call(srv);
         esh_struct->enable = 0;
@@ -782,10 +782,8 @@ void controlled_fall_mod::energy_dist_input()
             }
             else
             {
-                //edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LLowLeg"),body_loc_pos,true);
-                //edp_struct[j].primary_refID = rob_mod.GetBodyId("LLowLeg");
-	      edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("Waist"),body_loc_pos,true);
-              edp_struct[j].primary_refID = rob_mod.GetBodyId("Waist");
+                edp_struct[j].primary_ref = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LLowLeg"),body_loc_pos,true);
+                edp_struct[j].primary_refID = rob_mod.GetBodyId("LLowLeg");	      
             }
         }
         else if(edp_struct[j].mvbody_ID[0] == rob_mod.GetBodyId("RSoftHand"))

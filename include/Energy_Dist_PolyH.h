@@ -36,7 +36,7 @@ struct energy_dist
     std::vector<Vector3d> bpts_prevPos;
     std::vector<Vector3d> Ctraj_pos_vec;
     std::vector<double> h_crad;
-    double Kp, Kd, traj_time;
+    double Kp, Kd, traj_time, interp_time;
     unsigned int traj_count;
     unsigned int n_endEff, primary_refID, fall_dir;
     Vector3d primary_ref;
@@ -68,6 +68,7 @@ private:
     VectorXd Qe_ref, Qde_ref;
     Vector3d update_stop_ort;
     Vector3d cog_vel_ref;
+    Vector4d int_Quat_dt;
     double larm_len, rarm_len;
     bool eff_posref_set, update_edp, edp_gen_traj;
     double f_ang_th, up_ang_th, abs_Xprev_pos;
@@ -161,7 +162,7 @@ public:
     void roll_prev_con(const Vector3d &_cg_pos, const Vector3d &_cg_acc, const Vector3d &_cur_hpos,
                        const Vector3d &_primary_Cref, double &_absX_hpos);
 
-    void rot_planeCon(const double &_angle, const char* _axis);
+    void rot_planeCon(const double &_angle, const Vector3d &_base_ref, const char* _axis);
 
     void max_endEffPos();
     

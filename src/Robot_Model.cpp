@@ -689,13 +689,18 @@ void Robot_Model::Get_Quat_AngVel(const Vector4d &_quat_dt, const Vector4d &_qua
     quat_rate = (_quat_t - _quat_dt)/_dt;
     MatrixXd t_mat;
     t_mat = MatrixXd::Zero(3,4);
-
-    t_mat << -1*_quat_t(1), _quat_t(0), _quat_t(3), -1*_quat_t(2),
+    
+    /*t_mat << -1*_quat_t(1), _quat_t(0), _quat_t(3), -1*_quat_t(2),
             -1*_quat_t(2), -1*_quat_t(3), _quat_t(0), _quat_t(1),
-            -1*_quat_t(3), _quat_t(2), -1*_quat_t(1), _quat_t(0);
-    std::cout<<t_mat*quat_rate<<std::endl;
+            -1*_quat_t(3), _quat_t(2), -1*_quat_t(1), _quat_t(0);*/
+    t_mat << -1*_quat_t(1), _quat_t(0), -1*_quat_t(3), _quat_t(2),
+            -1*_quat_t(2), _quat_t(3), _quat_t(0), -1*_quat_t(1),
+            -1*_quat_t(3), -1*_quat_t(2), _quat_t(1), _quat_t(0);	    
+   
     tempV = t_mat*quat_rate;
-   _ang_Vel = tempV;
+    std::cout<<"Enters here!!!"<<std::endl;
+   _ang_Vel = -2*tempV;
+   std::cout<<"Enters here!!!"<<std::endl;
     std::cout<<"desired ort angVel: "<<_ang_Vel.transpose()<<std::endl;
 }
 

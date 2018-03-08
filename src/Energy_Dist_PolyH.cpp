@@ -20,6 +20,7 @@ Energy_Dist_PolyH::Energy_Dist_PolyH(Model &_model0, const VectorXd &q0, const V
     edp_dat[0].traj_count = 1;
     opt_con_struct = new optConParam[1];
     opt_con_struct[0].con_param_received = false;
+    int_Quat_dt.setZero(4);
 }
 
 Energy_Dist_PolyH::~Energy_Dist_PolyH()
@@ -63,9 +64,9 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
             edp_dat[_eff_ind].polyg_Axis = "Y";
             edp_dat[_eff_ind].norm_cmp << 1.0,0.0,0.0;
             edp_dat[_eff_ind].normV <<0.0,1.0,0.0;
-            edp_dat[0].ort_NormX <<0.2,0.0,0.8;	   
+            edp_dat[0].ort_NormX <<0.26,0.0,0.96;	   
 	    if(robMod_edp.GetBodyName(_mv_body[0])=="LSoftHand")
-            edp_dat[0].ort_NormY <<0.2,-0.8,0.0;
+            edp_dat[0].ort_NormY <<0.26,-0.96,0.0;
 	    else
 	    edp_dat[0].ort_NormY <<-0.2,-0.8,0.0;  
             break;
@@ -126,6 +127,7 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
 
     edp_dat[_eff_ind].plane_ref = _plane_ref;
     edp_dat[_eff_ind].traj_time = _traj_time;
+    edp_dat[0].interp_time = 0;
     edp_dat[_eff_ind].Kp = _Kp;
     edp_dat[_eff_ind].Kd = _Kd;
     edp_dat[_eff_ind].primary_refID = _primary_refID;
@@ -213,10 +215,10 @@ void Energy_Dist_PolyH::edist_update_ctrl_struct(bool &_eff_posref_set, bool &_o
     {
       std::cout<<"edp optimal data !!!"<<std::endl;
       opt_con_struct[0].xPos = _opt_Xpos;
-      //opt_con_struct[0].attack_ang1 = _opt_attack_angles(0);
-      //opt_con_struct[0].attack_ang2 = _opt_attack_angles(1);
-      opt_con_struct[0].attack_ang1 = 1.0472;
-      opt_con_struct[0].attack_ang2 = 1.5708-1.0472;
+      opt_con_struct[0].attack_ang1 = _opt_attack_angles(0);
+      opt_con_struct[0].attack_ang2 = _opt_attack_angles(1);
+      //opt_con_struct[0].attack_ang1 = 1.0472;
+      //opt_con_struct[0].attack_ang2 = 1.5708-1.0472;
       opt_con_struct[0].con_param_received = _opt_con_recev;
     }
     
@@ -365,6 +367,7 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
     MatrixXd J_eff, pi_J_eff, tempJ, tempJ_B;
     Matrix3d tempM3, eff_Ort_cur;
     Vector3d body_loc_pos(0.0,0.0,0.0), eff_ort_err, eff_pos_cur;
+    Vector3d tempKp(1.0,1.0,1.0);
     VectorXd eff_pose_err, eff_vel_cur, eff_vel_ref, eff_vel_err, tempP, tempV;
     double current_time = _step_time*edp_dat[0].traj_count;
     VectorXd tempK,tempD,tempKeff;
@@ -372,13 +375,21 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
     tempD = tempK;
     tempKeff = tempK;
     tempK = tempK*edp_dat[0].Kp;//((-1.25*current_time)/(-1.25-current_time+1)));
+    tempK.segment(0,3) = tempKp*edp_dat[0].Kp*0.75;
+    //tempK.segment(3,3) = tempKp*edp_dat[0].Kp*1.5;
+    //tempK.segment(9,3) = tempKp*edp_dat[0].Kp*1.5;
     MatrixXd Kgain;
     Kgain = tempK.asDiagonal();
     tempD = tempD*edp_dat[0].Kd;//((-1.25*current_time)/(-1.25-current_time+1)));
+    tempD.segment(0,3) = tempKp*edp_dat[0].Kd*0.5;
+    //tempD.segment(3,3) = tempKp*edp_dat[0].Kd*1.5;
+    //tempD.segment(9,3) = tempKp*edp_dat[0].Kd*1.5;
     MatrixXd Dgain;
     Dgain = tempD.asDiagonal();
     std::vector<Vector3d> int_pos, int_vel;
-
+    
+    edp_dat[0].interp_time = edp_dat[0].interp_time + _step_time;
+    current_time = edp_dat[0].interp_time;
     // Initialization of the variables
     J_eff = MatrixXd::Zero((3+nOrt+(nCtlr_bod*3))*n_endEff,robMod_edp.dof_count);
     //_Jeff = MatrixXd::Zero((3+nOrt)*n_endEff,robMod_edp.dof_count);
@@ -389,9 +400,9 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
     eff_pose_err = VectorXd::Zero((3+nOrt+(nCtlr_bod*3))*n_endEff);
     eff_vel_err = VectorXd::Zero((3+nOrt+(nCtlr_bod*3))*n_endEff);
     eff_vel_cur = VectorXd::Zero(6);
-
+    Vector3d ang_vel(0.0,0.0,0.0);
     tempV =VectorXd::Zero(6);
-    _cart_err = VectorXd::Zero(9);
+    _cart_err = VectorXd::Zero(12);
     for(unsigned int j=0;j<n_endEff;j++)
     {
         for(unsigned int k=0; k<nCtlr_bod+1;k++)
@@ -408,6 +419,9 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
             Vector3d eul_ortH(0.0,0.0,0.0);
 	    robot_edp->Get_RPY(eff_Ort_cur,eul_ortH);
 	    _hand_ort.tail(3) = eul_ortH;	    
+	    Vector4d ini_Quat(0.0,0.0,0.0,0.0);
+	    robot_edp->Get_Quat(eff_Ort_cur,ini_Quat);
+	    std::cout<<"ini Rot: "<<eff_Ort_cur<<std::endl;
 	   
             /*std::cout<<"Current Orientation: "<<std::endl;
             std::cout<<eff_Ort_cur<<std::endl;
@@ -424,6 +438,12 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
 	    edist_traj_int(current_time,int_pos,int_vel,_int_Ort);
 	    robot_edp->Get_RPY(_int_Ort,eul_ortH);
 	    _hand_ort.head(3) = eul_ortH; 
+	    Vector4d inst_Quat(0.0,0.0,0.0,0.0);
+	    robot_edp->Get_Quat(_int_Ort,inst_Quat);	    
+	    robot_edp->Get_Quat_AngVel(int_Quat_dt,inst_Quat,_step_time,ang_vel);
+	     std::cout<<"int Quat_dt: "<<int_Quat_dt.transpose()<<std::endl;
+	    int_Quat_dt = inst_Quat;
+	    std::cout<<"inst Quat: "<<inst_Quat.transpose()<<std::endl;
             //eff_ort_err = 1.5*0.5*((eff_Ort_cur.col(0).cross(edp_dat[j].des_Ort[k].col(0))) + (eff_Ort_cur.col(1).cross(edp_dat[j].des_Ort[k].col(1))) +
             //                       (eff_Ort_cur.col(2).cross(edp_dat[j].des_Ort[k].col(2))));
 	    eff_ort_err = 1.0*0.5*((eff_Ort_cur.col(0).cross(_int_Ort.col(0))) + (eff_Ort_cur.col(1).cross(_int_Ort.col(1))) +
@@ -451,6 +471,9 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
 		    _hand_pos.tail(3) = eff_pos_cur;
                     tempV =VectorXd::Zero(6);
                     tempV = eff_vel_cur;
+		    tempV.tail(3) = int_vel[k]-tempV.tail(3);
+		    //tempV.tail(3) = -1*tempV.tail(3);
+		    tempV.head(3) = ang_vel-tempV.head(3);		    
 
                     J_eff.block(j*(3+nOrt+(nCtlr_bod*3)),0,(3+nOrt),robMod_edp.dof_count) = tempJ;
                 }
@@ -471,7 +494,8 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
                     J_eff.block(nOrt+(j*(3+nOrt+(nCtlr_bod*3))),0,3,robMod_edp.dof_count) = tempJ.block(3,0,3,robMod_edp.dof_count);
                 }
                 eff_pose_err.segment(j*(3+nOrt+(nCtlr_bod*3)),3+nOrt) = tempP;
-                eff_vel_err.segment(j*(3+nOrt+(nCtlr_bod)*3),3+nOrt) = eff_vel_ref.segment(j*(3+nOrt+(nCtlr_bod*3)),3+nOrt) - tempV;
+                //eff_vel_err.segment(j*(3+nOrt+(nCtlr_bod)*3),3+nOrt) = eff_vel_ref.segment(j*(3+nOrt+(nCtlr_bod*3)),3+nOrt) - tempV;
+		eff_vel_err.segment(j*(3+nOrt+(nCtlr_bod)*3),3+nOrt) = tempV;
             }
             else
             {
@@ -481,13 +505,14 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
                 
                 tempV =VectorXd::Zero(3);
                 tempV = eff_vel_cur.tail(3);
-		tempV = int_vel[k]-eff_vel_cur.tail(3);
+		tempV = int_vel[k]-eff_vel_cur.tail(3);		
                 sInd = j*(3+nOrt+(nCtlr_bod*3))+(3+nOrt)+((k-1)*3);
                 J_eff.block(sInd,0,3,robMod_edp.dof_count) = tempJ.block(3,0,3,robMod_edp.dof_count);
 
                 eff_pose_err.segment(sInd,3) = tempP;
                 //eff_vel_err.segment(sInd,3) = eff_vel_ref.segment(sInd,3) - tempV;
-		eff_vel_err.segment(sInd,3) = tempV;
+		eff_vel_err.segment(sInd,3) = tempV;		
+		//_cart_err.segment(sInd,3) = eff_pos_cur;
             }
         }
     }
@@ -727,14 +752,14 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
             }
             prime_ref = rel_effpos;
         }       
-
+         std::cout<<"optimal contact angle1: "<<opt_con_struct[0].attack_ang1<<std::endl;
          // Rotate plane contact
          if(eff_ID==0)
 	 {
            if(robMod_edp.GetBodyName(edp_dat[0].mv_body[0])=="LSoftHand")
-               rot_planeCon(-1*edp_dat[0].rot_plane_ang(edp_dat[0].fall_dir),"Z");
+               rot_planeCon(-1*edp_dat[0].rot_plane_ang(edp_dat[0].fall_dir),base_ref,"Z");
            else if(robMod_edp.GetBodyName(edp_dat[0].mv_body[0])=="RSoftHand")
-               rot_planeCon(edp_dat[0].rot_plane_ang(edp_dat[0].fall_dir),"Z");
+               rot_planeCon(edp_dat[0].rot_plane_ang(edp_dat[0].fall_dir),base_ref,"Z");
            else
                std::cout<<"No valid end effector selected !!!"<<std::endl;
 	 }
@@ -1549,15 +1574,14 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, const Vector
     }
     }
     }
-    //else
-    //{
+    else
+    {
       // Optimal contact position
       pt_mv = _primary_Cref;
-      //pt_mv(0) = opt_con_struct[0].xPos;
-      pt_mv(0) =  0.25;
-      pt_mv(1) = 0.0;
-      pt_mv(2) = pt_mv(2)-0.05;
-    //}
+      pt_mv(0) = opt_con_struct[0].xPos;     
+      pt_mv(1) = _base_ref(1);
+      pt_mv(2) = pt_mv(2);
+    }
     //pt_mv(0) = pt_mv(0) + 0.3;
     Pos_ref = pt_mv;
     std::cout<<"Position reference (after x extension): "<<Pos_ref.transpose()<<std::endl;
@@ -1577,7 +1601,7 @@ void Energy_Dist_PolyH::endEff_PosRefB(const unsigned int &_eff_ID, const Vector
     bool vel_cor = false;
     // std::string hand_name = robMod_edp.GetBodyName(edp_dat[0].mv_body[0]);
     robot_edp->eucl_distance(_base_ref,_primary_Cref,p_Crad);
-    max_len = p_Crad;  //
+    max_len = p_Crad;  
     std::cout<<"max_len: "<<max_len<<std::endl;
     pt_mv = CalcBodyToBaseCoordinates(robMod_edp,Qe_ref,_chain_ind,loc_pos,true);
     std::cout<<"current hand pos: "<<pt_mv.transpose()<<std::endl;
@@ -1949,15 +1973,26 @@ void Energy_Dist_PolyH::roll_prev_con(const Vector3d &_cg_pos, const Vector3d &_
     std::cout<<"target hand pos: "<<cur_hpos.transpose()<<std::endl;
 }
 
-void Energy_Dist_PolyH::rot_planeCon(const double &_angle, const char *_axis)
+void Energy_Dist_PolyH::rot_planeCon(const double &_angle, const Vector3d &_base_ref, const char *_axis)
 {
     gen_func.start_block("rotate plane contact");
     Vector3d temp_vec(0.0,0.0,0.0);
-
+    double rot_ang = 0.0;
     for(unsigned int k=1; k<edp_dat[0].eff_MaxPos.size();k++)
     {
+      if(k==1)
+      {
+	Vector3d v1(0.0,0.0,0.0), v2(0.0,0.0,0.0);
+	v1 = edp_dat[0].eff_MaxPos[k];
+	v2 = edp_dat[0].eff_MaxPos[0];
+	rot_ang = gen_func.Get_planarAngle(v1,v2,v2.cross(v1),2);
+	std::cout<<"rotate angle: "<<rot_ang<<std::endl;
+      }
         temp_vec = edp_dat[0].eff_MaxPos[k] - edp_dat[0].eff_MaxPos[0];
-        edp_dat[0].eff_MaxPos[k] = (gen_func.Get_rotMat(_angle,"Z")*temp_vec) + edp_dat[0].eff_MaxPos[0];
+        //edp_dat[0].eff_MaxPos[k] = (gen_func.Get_rotMat(_angle,"Z")*temp_vec) + edp_dat[0].eff_MaxPos[0];
+	edp_dat[0].eff_MaxPos[k] = (gen_func.Get_rotMat(rot_ang,"Z")*temp_vec) + edp_dat[0].eff_MaxPos[0];
+	if((edp_dat[0].eff_MaxPos[k](1)<0)&&(edp_dat[0].eff_MaxPos[k](1)<_base_ref(1)))
+	  edp_dat[0].eff_MaxPos[k](1) = _base_ref(1);
         std::cout<<"Contact [L] (after plane rot): "<<edp_dat[0].eff_MaxPos[k].transpose()<<std::endl;
     }
 
@@ -2000,7 +2035,7 @@ void Energy_Dist_PolyH::edist_cart_traj_gen(const Vector3d &_pos_ref, const Vect
     Vector3d body_loc_pos(0.0,0.0,0.0);
     std::vector<double> time_vec;
     std::vector<Vector3d> pos_vec;
-    double hand_traj_Dt = 1.0;
+    double hand_traj_Dt = 0.3;
     double cur_dt = 0;
     
     time_vec.clear();
@@ -2038,12 +2073,14 @@ void Energy_Dist_PolyH::edist_ort_traj_gen(const Matrix3d &_ini_Rot, const Matri
 {
     gen_func.start_block("Orientation trajectory");
     Vector2d time_vec;
-    double hand_traj_Dt = 1.0;
+    double hand_traj_Dt = 0.3;
     double cur_dt = 0;
     
     time_vec<<0,hand_traj_Dt;
         
     cubic_func->quat_spline_init(robMod_edp.GetBodyName(edp_dat[0].mv_body[0]),_ini_Rot,_des_Rot,time_vec);
+    //std::cout<<"ini_Rot: "<<_ini_Rot<<std::endl;
+    //std::cout<<"des Rot: "<<_des_Rot<<std::endl;
     /*if(_cur_time>hand_traj_Dt)
       cur_dt = hand_traj_Dt;
     else
@@ -2058,7 +2095,7 @@ void Energy_Dist_PolyH::edist_ort_traj_gen(const Matrix3d &_ini_Rot, const Matri
 void Energy_Dist_PolyH::edist_traj_int(const double &_cur_time, std::vector<Vector3d> &_int_pos, std::vector<Vector3d> &_int_vel, Matrix3d& _int_Rot)
 {
     gen_func.start_block("energy dist: interpolation call");
-    double hand_traj_Dt = 1.0;
+    double hand_traj_Dt = 0.3;
     double cur_dt = 0;
     Vector3d temp_pos(0.0,0.0,0.0), temp_vel(0.0,0.0,0.0);
      if(_cur_time>hand_traj_Dt)
@@ -2075,9 +2112,13 @@ void Energy_Dist_PolyH::edist_traj_int(const double &_cur_time, std::vector<Vect
       std::cout<<"vel: "<<temp_vel.transpose()<<std::endl;
     }      
     
+    if(_cur_time>0.3)
+      cur_dt = 0.3;
+    else
+      cur_dt = _cur_time;
     cubic_func->quat_spline_interpolate(cur_dt,robMod_edp.GetBodyName(edp_dat[0].mv_body[0]),_int_Rot);
       
     
-    std::cout<<"rot: "<<_int_Rot<<std::endl;    
+    //std::cout<<"rot: "<<_int_Rot<<std::endl;    
     gen_func.end_block("energy dist: interpolation call");
 }
