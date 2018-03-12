@@ -487,7 +487,7 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
             //torso_Ort_ind.clear();
             //torso_Ort_ind.push_back(2);
             //robot1->Get_NullSpace(Q_sense,esh_struct->fxd_body,torso_Ort_ind,false,Na);
-            energy_dist->control_endEff(dt,ros::Time::now().toSec(),Na,edp_struct[0].qd_ref,cart_hand_err,hand_posD,hand_ortD);
+            energy_dist->control_endEff(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref,cart_hand_err,hand_posD,hand_ortD);
 	    
 	// Collect cartesian data for end-eff
 	cartC_err.desH_ort.clear();
@@ -1030,6 +1030,7 @@ void controlled_fall_mod::eshaping_TIP_ctrlU()
     }
 
     u_dt = ctrl_u;
+    ctrl_u = 0;
     
     esh_struct->cmd_vel.setZero(3);
     esh_struct->cmd_vel(0) = edp_fb(0)*(std::abs(ctrl_u));    // -0.5 for fwd 0.75 for left and right side fall

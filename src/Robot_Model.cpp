@@ -94,6 +94,9 @@ void Robot_Model::construct_plane(const Vector3d &p1, const Vector3d &p2, const 
     normV = ((p3-p1).cross(p2-p1));
     coeff_vec.segment(0,3) = normV;
     coeff_vec(3) = -1*(normV.dot(p1));
+    
+    std::cout<<"p1: "<<p1.transpose()<<std::endl;
+    std::cout<<"p2: "<<p2.transpose()<<std::endl;
 
     std::cout<<"Plane coeff: "<<std::endl;
     std::cout<<coeff_vec.transpose()<<std::endl;
@@ -690,12 +693,12 @@ void Robot_Model::Get_Quat_AngVel(const Vector4d &_quat_dt, const Vector4d &_qua
     MatrixXd t_mat;
     t_mat = MatrixXd::Zero(3,4);
 
-    t_mat << -1*_quat_t(1), _quat_t(0), _quat_t(3), -1*_quat_t(2),
-            -1*_quat_t(2), -1*_quat_t(3), _quat_t(0), _quat_t(1),
-            -1*_quat_t(3), _quat_t(2), -1*_quat_t(1), _quat_t(0);
+    t_mat << -1*_quat_t(1), _quat_t(0), -1*_quat_t(3), _quat_t(2),
+            -1*_quat_t(2), _quat_t(3), _quat_t(0), -1*_quat_t(1),
+            -1*_quat_t(3), -1*_quat_t(2), _quat_t(1), _quat_t(0);
     std::cout<<t_mat*quat_rate<<std::endl;
     tempV = t_mat*quat_rate;
-   _ang_Vel = tempV;
+   _ang_Vel = -2*tempV;
     std::cout<<"desired ort angVel: "<<_ang_Vel.transpose()<<std::endl;
 }
 
