@@ -209,6 +209,7 @@ void controlled_fall_mod::init_Srvs()
     CtrlStrategy_Server = n.advertiseService("activate_cfall_strategy",&controlled_fall_mod::strategy_call,this);
     set_pid_client = n.serviceClient<custom_srvs::set_pid>("SetPID");
     set_pose_client = n.serviceClient<gazebo_msgs::SetModelState>("gazebo/set_model_state");
+    call_opt_con = n.serviceClient<custom_srvs::OptConCall>("Comp_OpCon");
 }
 
 void controlled_fall_mod::robot_state_Callback(const custom_msg::robot_state &msg_rob_state)
@@ -305,6 +306,7 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
     edp_qd_ref = esh_qd_ref;
 
     std_srvs::Empty srv;
+    custom_srvs::OptConCall call_OptCon_srv;
 
     // Energy Shaping
     if((resCF==2)&&(esh_struct->fxd_body.size()==0))
@@ -313,7 +315,13 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
     }
     else if(resCF==1)
     {
-
+        if(!opt_call)
+        {
+            call_OptCon_srv.request.fall_dir = 0;
+            call_OptCon_srv.request.sim_tip = 1;
+            call_opt_con.call(call_OptCon_srv);
+            opt_call = true;
+        }
         /*if(!esh_struct->eval_proc)
         {
             esh_struct->eval = eshaping_eval();
@@ -385,7 +393,7 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
         {
             energy_dist->Q_update(Q_sense,Qd_sense);
             energy_dist->edist_update_ctrl_struct(edp_struct[0].freeze_pos,robCOM,CoG_Acc);
-            //pause_Sim.call(srv);
+            pause_Sim.call(srv);
             if((std::abs(Q_sense(3))>=D_ang_th)||(std::abs(Q_sense(4))>=D_ang_th))    //0.65 for side fall and 1.0 for forward
             {
                //pause_Sim.call(srv);

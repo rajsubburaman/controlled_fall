@@ -35,6 +35,7 @@
 #include <custom_srvs/InitCtrlFall.h>
 #include <custom_srvs/onlineGainModf.h>
 #include <custom_srvs/set_pid.h>
+#include <custom_srvs/OptConCall.h>
 #include <controlled_fall/CtrlFall_Strategies.h>
 #include <random>
 #include <geometry_msgs/Pose.h>
@@ -123,7 +124,7 @@ private:
     ros::Publisher cg_velZ, l_sole_accZ, pub_ctrl_state;
 
     // Services
-    ros::ServiceClient pause_Sim, set_pid_client, set_pose_client;
+    ros::ServiceClient pause_Sim, set_pid_client, set_pose_client, call_opt_con;
     ros::ServiceServer Cfall_service;
     ros::ServiceServer Modify_Gain;
     ros::ServiceServer CtrlStrategy_Server;
@@ -166,6 +167,7 @@ private:
 public:
     bool readSim = false;
     bool eff_posref_set = false;
+    bool opt_call = false;
     unsigned int count, traj_count, resCF;
     Vector2d d_impF;
 

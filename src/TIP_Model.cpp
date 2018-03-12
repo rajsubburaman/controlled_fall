@@ -22,7 +22,6 @@ void TIP_Model::update_state(const Vector3d &_x_inst)
 void TIP_Model::TIP_dynamics(const double &ctrl_u, const unsigned int &_resCF,
                              Vector3d &xd_inst, double &rd)
 {
-
     double r,g,col,col_v;
     r = x_inst(2);
     g = 9.8;
@@ -43,7 +42,6 @@ void TIP_Model::TIP_dynamics(const double &ctrl_u, const unsigned int &_resCF,
         col = 1/r*(g*sin(M_PI-x_inst(1))-2*ctrl_u*x_inst(0));
         col_v = x_inst(0);
     }
-
 
     xdd(0) = (1/r)*(g*sin(M_PI-x_inst(1))-2*ctrl_u*x_inst(0))-col;
     xdd(1) = x_inst(0)-col_v;
