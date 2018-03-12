@@ -199,86 +199,85 @@ void Energy_Dist_PolyH::edist_init_ctrl_struct(const unsigned int &_fall_dir, co
 void Energy_Dist_PolyH::edist_update_ctrl_struct(bool &_eff_posref_set, bool &_opt_con_recev, const double &_opt_Xpos, const Vector2d &_opt_attack_angles, const Vector3d &_cg_pos, const Vector3d &_cg_acc, double &_edp_fb_angle)
 {
     gen_func.start_block("update control structure");
+    if(edp_dat[0].traj_count<=200) {
+        unsigned int n_endEff, nCtrl_body;
+        n_endEff = edp_dat[0].n_endEff;
+        nCtrl_body = edp_dat[0].mv_body.size();
+        Vector3i _Ort_seq(0, 0, 0);
+        Vector3d rpy(0.0, 0.0, 0.0), waist_curPos(0.0, 0.0, 0.0), eff_loc_Pos(0.0, 0.0, 0.0);
 
-    unsigned int n_endEff, nCtrl_body;
-    n_endEff = edp_dat[0].n_endEff;
-    nCtrl_body = edp_dat[0].mv_body.size();
-    Vector3i _Ort_seq(0,0,0);
-    Vector3d rpy(0.0,0.0,0.0), waist_curPos(0.0,0.0,0.0), eff_loc_Pos(0.0,0.0,0.0);
+        std::vector<Matrix3d> eff_curOrt;
+        std::vector<Vector3d> eff_curPos;
+        std::vector<Vector3d> eff_vel_cmd;
 
-    std::vector<Matrix3d> eff_curOrt;
-    std::vector<Vector3d> eff_curPos;
-    std::vector<Vector3d> eff_vel_cmd;
+        std::vector<Vector3d> bk_curPos;
+        std::vector<Vector3d> bk_vel_cmd;
 
-    std::vector<Vector3d> bk_curPos;
-    std::vector<Vector3d> bk_vel_cmd;
-
-    VectorXd end_Eff_refVel;
-    unsigned int nOrt;
-    std::cout<<"optimal contact received: "<<_opt_con_recev<<std::endl;
-    if(_opt_con_recev)
-    {
-      std::cout<<"edp optimal data !!!"<<std::endl;
-      opt_con_struct[0].xPos = _opt_Xpos;
-      opt_con_struct[0].attack_ang1 = _opt_attack_angles(0);
-      opt_con_struct[0].attack_ang2 = _opt_attack_angles(1);
-      opt_con_struct[0].attack_ang1 = 1.06;
-      opt_con_struct[0].attack_ang2 = 1.5708-opt_con_struct->attack_ang1;
-      opt_con_struct[0].con_param_received = _opt_con_recev;
-    }
-    
-    for(unsigned int i=0;i<n_endEff;i++)
-    {
-        edp_dat[i].primary_ref = CalcBodyToBaseCoordinates(robMod_edp,Qe_ref,edp_dat[i].primary_refID,eff_loc_Pos,true);
-        _Ort_seq<<1,1,1;
-        for(unsigned int j=0; j<edp_dat[i].mv_body.size(); j++)
-        {
-            eff_curOrt.push_back(CalcBodyWorldOrientation(robMod_edp,Qe_ref,edp_dat[i].mv_body[0],true).transpose());
-            eff_curPos.push_back(CalcBodyToBaseCoordinates(robMod_edp,Qe_ref,edp_dat[i].mv_body[j],eff_loc_Pos,true));
+        VectorXd end_Eff_refVel;
+        unsigned int nOrt;
+        std::cout << "optimal contact received: " << _opt_con_recev << std::endl;
+        if (_opt_con_recev) {
+            std::cout << "edp optimal data !!!" << std::endl;
+            opt_con_struct[0].xPos = _opt_Xpos;
+            opt_con_struct[0].attack_ang1 = _opt_attack_angles(0);
+            opt_con_struct[0].attack_ang2 = _opt_attack_angles(1);
+            opt_con_struct[0].attack_ang1 = 1.06;
+            opt_con_struct[0].attack_ang2 = 1.5708 - opt_con_struct->attack_ang1;
+            opt_con_struct[0].con_param_received = _opt_con_recev;
         }
 
-        nOrt = edp_dat[i].Ort_ind_ctrl.size();
-        waist_curPos = CalcBodyToBaseCoordinates(robMod_edp,Qe_ref,robMod_edp.GetBodyId("Waist"),eff_loc_Pos,true);
-        endEff_desPos(waist_curPos,eff_curPos,i,_cg_pos,_cg_acc,edp_dat[i].pos_ref,eff_vel_cmd);
-        _edp_fb_angle = edp_fb_angle;
-        if(end_Eff_refVel.size()==0)
-            end_Eff_refVel = VectorXd::Zero((3+nOrt+(nCtrl_body-1)*3)*n_endEff);
-        for(unsigned int k=0;k<nCtrl_body;k++)
-        {
-            end_Eff_refVel.segment(i*(3+nOrt)+nOrt+(k*3),3) = eff_vel_cmd[k];
+        for (unsigned int i = 0; i < n_endEff; i++) {
+            edp_dat[i].primary_ref = CalcBodyToBaseCoordinates(robMod_edp, Qe_ref, edp_dat[i].primary_refID,
+                                                               eff_loc_Pos, true);
+            _Ort_seq << 1, 1, 1;
+            for (unsigned int j = 0; j < edp_dat[i].mv_body.size(); j++) {
+                eff_curOrt.push_back(
+                        CalcBodyWorldOrientation(robMod_edp, Qe_ref, edp_dat[i].mv_body[0], true).transpose());
+                eff_curPos.push_back(
+                        CalcBodyToBaseCoordinates(robMod_edp, Qe_ref, edp_dat[i].mv_body[j], eff_loc_Pos, true));
+            }
+
+            nOrt = edp_dat[i].Ort_ind_ctrl.size();
+            waist_curPos = CalcBodyToBaseCoordinates(robMod_edp, Qe_ref, robMod_edp.GetBodyId("Waist"), eff_loc_Pos,
+                                                     true);
+            endEff_desPos(waist_curPos, eff_curPos, i, _cg_pos, _cg_acc, edp_dat[i].pos_ref, eff_vel_cmd);
+            _edp_fb_angle = edp_fb_angle;
+            if (end_Eff_refVel.size() == 0)
+                end_Eff_refVel = VectorXd::Zero((3 + nOrt + (nCtrl_body - 1) * 3) * n_endEff);
+            for (unsigned int k = 0; k < nCtrl_body; k++) {
+                end_Eff_refVel.segment(i * (3 + nOrt) + nOrt + (k * 3), 3) = eff_vel_cmd[k];
+            }
+            eff_curOrt.clear();
+            eff_curPos.clear();
+            eff_vel_cmd.clear();
         }
-        eff_curOrt.clear();
-        eff_curPos.clear();
-        eff_vel_cmd.clear();
-    }
 
-    if(edp_dat[0].fall_dir==2)
-    {
-        for(unsigned int k=0; k<edp_dat[0].mvback_ID.size(); k++)
-        {
-            bk_curPos.push_back(CalcBodyToBaseCoordinates(robMod_edp,Qe_ref,edp_dat[0].mvback_ID[k],eff_loc_Pos,true));
+        if (edp_dat[0].fall_dir == 2) {
+            for (unsigned int k = 0; k < edp_dat[0].mvback_ID.size(); k++) {
+                bk_curPos.push_back(
+                        CalcBodyToBaseCoordinates(robMod_edp, Qe_ref, edp_dat[0].mvback_ID[k], eff_loc_Pos, true));
+            }
+            backPts_desPos(waist_curPos, bk_curPos, edp_dat[0].bkpos_ref, bk_vel_cmd);
+            bk_curPos.clear();
+            bk_vel_cmd.clear();
         }
-        backPts_desPos(waist_curPos,bk_curPos,edp_dat[0].bkpos_ref,bk_vel_cmd);
-        bk_curPos.clear();
-        bk_vel_cmd.clear();
+
+        std::cout << "Traj Count: " << edp_dat[0].traj_count % 500 << std::endl;
+
+        /*if(edp_dat[0].traj_count%500==0)
+        {
+            std::cout<<"mod check: "<<edp_dat[0].traj_count%500<<std::endl;
+            eff_posref_set = false;
+        }
+         else
+        {
+            eff_posref_set = true;
+        }*/
+        _eff_posref_set = eff_posref_set;
+
+        //std::cout<<"end effector ref velocity: "<<std::endl;
+        //std::cout<<end_Eff_refVel.transpose()<<std::endl;
     }
-
-    std::cout<<"Traj Count: "<<edp_dat[0].traj_count % 500<<std::endl;
-
-    /*if(edp_dat[0].traj_count%500==0)
-    {
-        std::cout<<"mod check: "<<edp_dat[0].traj_count%500<<std::endl;
-        eff_posref_set = false;
-    }
-     else
-    {
-        eff_posref_set = true;
-    }*/
-    _eff_posref_set = eff_posref_set;
-
-    //std::cout<<"end effector ref velocity: "<<std::endl;
-    //std::cout<<end_Eff_refVel.transpose()<<std::endl;
-
     gen_func.end_block("update control structure");
 }
 
@@ -673,9 +672,10 @@ void Energy_Dist_PolyH::nullspace_qd(const MatrixXd &_Jeff, const MatrixXd &_Kga
 	       }
 	       else
 	       {
-		tempJ3 = _Jeff.block((sInd+6)+(k-1)*3,0,1,robMod_edp.dof_count);
-		temp_qd2 = robot_edp->Get_pseudoInverse(tempJ3)*(_Kgain.block(6+(k-1)*3,6+(k-1)*3,1,1)*_pos_err.segment((sInd+6)+(k-1)*3,1) + _Dgain.block(6+(k-1)*3,6+(k-1)*3,1,1)*_vel_err.segment((sInd+6)+(k-1)*3,1));
-                std::cout<<"temp_qd(last endEff contact): "<<temp_qd2.transpose()<<std::endl;
+		tempJ3 = _Jeff.block((sInd+6)+(k-1)*3+1,0,1,robMod_edp.dof_count);
+		temp_qd2 = robot_edp->Get_pseudoInverse(tempJ3)*(_Kgain.block(6+(k-1)*3+1,6+(k-1)*3+1,1,1)*_pos_err.segment((sInd+6)+(k-1)*3+1,1) + _Dgain.block(6+(k-1)*3+1,6+(k-1)*3+1,1,1)*_vel_err.segment((sInd+6)+(k-1)*3+1,1));
+               std::cout<<"pos error: "<<_pos_err.segment((sInd+6)+(k-1)*3+1,1)<<std::endl;
+               std::cout<<"temp_qd(last endEff contact): "<<temp_qd2.transpose()<<std::endl;
 	       }
                 //robot_edp->Get_Jacob_NullSpace(Qe_ref,tempJ6,Ns);
                 //std::cout<<"Ns*temp_qd: "<<(Ns*temp_qd).transpose()<<std::endl;
@@ -1596,8 +1596,8 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, const Vector
       // Optimal contact position
       pt_mv = _primary_Cref;
       //pt_mv(0) = opt_con_struct[0].xPos;
-      pt_mv(0) =  0.25;
-      pt_mv(1) = 0.0;
+      pt_mv(0) =  0.338;
+      pt_mv(1) = 0.09;
       pt_mv(2) = pt_mv(2)-0.1;
     //}
     //pt_mv(0) = pt_mv(0) + 0.3;
@@ -1816,7 +1816,7 @@ void Energy_Dist_PolyH::endEff_Fpolyg(const unsigned int &_eff_ID, const unsigne
     double lnk_length = 0;
     unsigned int minInd;
     Matrix3d Ort_Mat;
- VectorXd tempQ;
+    VectorXd tempQ;
     tempQ = VectorXd::Zero(robMod_edp.dof_count);
     temp_P1 = CalcBodyToBaseCoordinates(robMod_edp,tempQ,edp_dat[_eff_ID].mv_body[_chain_ind-1],body_loc_pos,true);
     temp_P2 = CalcBodyToBaseCoordinates(robMod_edp,tempQ,edp_dat[_eff_ID].mv_body[_chain_ind],body_loc_pos,true);
@@ -2000,20 +2000,21 @@ void Energy_Dist_PolyH::rot_planeCon(const double &_angle, const Vector3d &_base
     for(unsigned int k=1; k<edp_dat[0].eff_MaxPos.size();k++)
     {
       
-      if(k==1)
-      {
-       Vector3d v1(0.0,0.0,0.0), v2(0.0,0.0,0.0);
+      //if(k==1)
+      //{
+       Vector3d v1(0.0,0.0,0.0), v2(0.0,0.0,0.0), v3(0.96,0.26,0.0);
        v1 = edp_dat[0].eff_MaxPos[k];
        v2 = edp_dat[0].eff_MaxPos[0];
-       rot_ang = gen_func.Get_planarAngle(v1-v2,edp_dat[0].norm_cmp,edp_dat[0].norm_cmp.cross(v1-v2),2);
+       rot_ang = gen_func.Get_planarAngle(v1-v2,v3,v3.cross(v1-v2),2);
        std::cout<<"rotate angle: "<<rot_ang<<std::endl;
-     }
+     //}
         temp_vec = edp_dat[0].eff_MaxPos[k] - edp_dat[0].eff_MaxPos[0];        
 	edp_dat[0].eff_MaxPos[k] = (gen_func.Get_rotMat(rot_ang,"Z")*temp_vec) + edp_dat[0].eff_MaxPos[0];
-       if((edp_dat[0].eff_MaxPos[k](1)<0)&&(edp_dat[0].eff_MaxPos[k](1)<_base_ref(1)))
-        edp_dat[0].eff_MaxPos[k](1) = _base_ref(1);       
+       //if((edp_dat[0].eff_MaxPos[k](1)<0)&&(edp_dat[0].eff_MaxPos[k](1)<_base_ref(1)))
+        //edp_dat[0].eff_MaxPos[k](1) = _base_ref(1);
       
         //edp_dat[0].eff_MaxPos[k](1) = edp_dat[0].eff_MaxPos[0](1);
+        edp_dat[0].eff_MaxPos[k](2) = edp_dat[0].eff_MaxPos[k](2) - 0.1;
         std::cout<<"Contact [L] (after plane rot): "<<edp_dat[0].eff_MaxPos[k].transpose()<<std::endl;
     }
 
