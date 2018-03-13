@@ -1596,7 +1596,7 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, const Vector
       // Optimal contact position
       pt_mv = _primary_Cref;
       //pt_mv(0) = opt_con_struct[0].xPos;
-      pt_mv(0) =  0.25;
+      pt_mv(0) =  0.35;
       pt_mv(1) = 0.0;
       pt_mv(2) = pt_mv(2)-0.1;
     //}
