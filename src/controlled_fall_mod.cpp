@@ -529,12 +529,12 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
         }
     }
 
-    std::cout<<"energy shaping: qd_ref"<<std::endl;
-    std::cout<<esh_qd_ref.transpose()<<std::endl;
-    std::cout<<"stepping: qd_ref"<<std::endl;
-    std::cout<<step_qd_ref.transpose()<<std::endl;
-    std::cout<<"energy dist: qd_ref"<<std::endl;
-    std::cout<<edp_qd_ref.transpose()<<std::endl;
+    //std::cout<<"energy shaping: qd_ref"<<std::endl;
+    //std::cout<<esh_qd_ref.transpose()<<std::endl;
+    //std::cout<<"stepping: qd_ref"<<std::endl;
+    //std::cout<<step_qd_ref.transpose()<<std::endl;
+    //std::cout<<"energy dist: qd_ref"<<std::endl;
+    //std::cout<<edp_qd_ref.transpose()<<std::endl;
 
     qd_ref = robot1->act_joint_sel()*(esh_qd_ref + step_qd_ref + edp_qd_ref);
     update_q(qd_ref,q_update);
@@ -547,7 +547,7 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
     rfoot = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("r_sole"),loc_pos,true);
     ref_Fpos = (rfoot + lfoot)/2;
     robot1->eucl_distance(robCOM,ref_Fpos,dist);
-    std::cout<<"CoG length: "<<dist<<std::endl;
+    //std::cout<<"CoG length: "<<dist<<std::endl;
     
     // Stop active control of the robot
     if(resCF==1)
@@ -1265,7 +1265,7 @@ void controlled_fall_mod::pid_set_caller(const unsigned int &_bodyID, const unsi
     }
     else if(_body_name=="Waist")
     {
-        set_pid_srv.request.chain = "Waist";
+        set_pid_srv.request.chain = "Torso";
         p_vec.resize(3);
         i_vec = p_vec;
         d_vec = p_vec;

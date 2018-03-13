@@ -64,7 +64,7 @@ void Energy_Dist_PolyH::energy_dist_init(const double &n_endEff,
             edp_dat[_eff_ind].polyg_Axis = "Y";
             edp_dat[_eff_ind].norm_cmp << 1.0,0.0,0.0;
             edp_dat[_eff_ind].normV <<0.0,1.0,0.0;
-            edp_dat[0].ort_NormX <<0.26,0.0,0.96;	   
+            edp_dat[0].ort_NormX <<0.5,0.0,0.86;
 	    if(robMod_edp.GetBodyName(_mv_body[0])=="LSoftHand")
             edp_dat[0].ort_NormY <<0.26,-0.96,0.0;
 	    else
@@ -216,7 +216,7 @@ void Energy_Dist_PolyH::edist_update_ctrl_struct(bool &_eff_posref_set, bool &_o
       std::cout<<"edp optimal data !!!"<<std::endl;
       opt_con_struct[0].xPos = _opt_Xpos;
       opt_con_struct[0].attack_ang1 = _opt_attack_angles(0);
-      opt_con_struct[0].attack_ang2 = _opt_attack_angles(1);
+      opt_con_struct[0].attack_ang2 = 1.5708-_opt_attack_angles(0);
       //opt_con_struct[0].attack_ang1 = 1.0472;
       //opt_con_struct[0].attack_ang2 = 1.5708-1.0472;
       opt_con_struct[0].con_param_received = _opt_con_recev;
@@ -656,9 +656,19 @@ void Energy_Dist_PolyH::nullspace_qd(const MatrixXd &_Jeff, const MatrixXd &_Kga
             }
             else
             {
-                tempJ3 = _Jeff.block((sInd+6)+(k-1)*3,0,3,robMod_edp.dof_count);
-                temp_qd2 = robot_edp->Get_pseudoInverse(tempJ3)*(_Kgain.block(6+(k-1)*3,6+(k-1)*3,3,3)*_pos_err.segment((sInd+6)+(k-1)*3,3) + _Dgain.block(6+(k-1)*3,6+(k-1)*3,3,3)*_vel_err.segment((sInd+6)+(k-1)*3,3));
-                std::cout<<"temp_qd: "<<temp_qd2.transpose()<<std::endl;
+                if(k==1)
+                {
+                    tempJ3 = _Jeff.block((sInd+6)+(k-1)*3,0,3,robMod_edp.dof_count);
+                    temp_qd2 = robot_edp->Get_pseudoInverse(tempJ3)*(_Kgain.block(6+(k-1)*3,6+(k-1)*3,3,3)*_pos_err.segment((sInd+6)+(k-1)*3,3) + _Dgain.block(6+(k-1)*3,6+(k-1)*3,3,3)*_vel_err.segment((sInd+6)+(k-1)*3,3));
+                    std::cout<<"temp_qd: "<<temp_qd2.transpose()<<std::endl;
+                }
+                else
+                {
+                    tempJ3 = _Jeff.block((sInd+6)+(k-1)*3+1,0,1,robMod_edp.dof_count);
+                    temp_qd2 = robot_edp->Get_pseudoInverse(tempJ3)*(_Kgain.block(6+(k-1)*3+1,6+(k-1)*3+1,1,1)*_pos_err.segment((sInd+6)+(k-1)*3+1,1) + _Dgain.block(6+(k-1)*3+1,6+(k-1)*3+1,1,1)*_vel_err.segment((sInd+6)+(k-1)*3+1,1));
+                    std::cout<<"temp_qd: "<<temp_qd2.transpose()<<std::endl;
+                }
+
 
                 //robot_edp->Get_Jacob_NullSpace(Qe_ref,tempJ6,Ns);
                 //std::cout<<"Ns*temp_qd: "<<(Ns*temp_qd).transpose()<<std::endl;
@@ -1980,19 +1990,19 @@ void Energy_Dist_PolyH::rot_planeCon(const double &_angle, const Vector3d &_base
     double rot_ang = 0.0;
     for(unsigned int k=1; k<edp_dat[0].eff_MaxPos.size();k++)
     {
-      if(k==1)
-      {
-	Vector3d v1(0.0,0.0,0.0), v2(0.0,0.0,0.0);
+      //if(k==1)
+      //{
+	Vector3d v1(0.0,0.0,0.0), v2(0.0,0.0,0.0), v3(0.96, 0.26, 0.0);
 	v1 = edp_dat[0].eff_MaxPos[k];
 	v2 = edp_dat[0].eff_MaxPos[0];
-	rot_ang = gen_func.Get_planarAngle(v1,v2,v2.cross(v1),2);
+	rot_ang = gen_func.Get_planarAngle(v1-v2,v3,v3.cross(v1-v2),2);
 	std::cout<<"rotate angle: "<<rot_ang<<std::endl;
-      }
+      //}
         temp_vec = edp_dat[0].eff_MaxPos[k] - edp_dat[0].eff_MaxPos[0];
         //edp_dat[0].eff_MaxPos[k] = (gen_func.Get_rotMat(_angle,"Z")*temp_vec) + edp_dat[0].eff_MaxPos[0];
 	edp_dat[0].eff_MaxPos[k] = (gen_func.Get_rotMat(rot_ang,"Z")*temp_vec) + edp_dat[0].eff_MaxPos[0];
-	if((edp_dat[0].eff_MaxPos[k](1)<0)&&(edp_dat[0].eff_MaxPos[k](1)<_base_ref(1)))
-	  edp_dat[0].eff_MaxPos[k](1) = _base_ref(1);
+	//if((edp_dat[0].eff_MaxPos[k](1)<0)&&(edp_dat[0].eff_MaxPos[k](1)<_base_ref(1)))
+	  //edp_dat[0].eff_MaxPos[k](1) = _base_ref(1);
         std::cout<<"Contact [L] (after plane rot): "<<edp_dat[0].eff_MaxPos[k].transpose()<<std::endl;
     }
 
