@@ -216,7 +216,7 @@ void Energy_Dist_PolyH::edist_update_ctrl_struct(bool &_eff_posref_set, bool &_o
       std::cout<<"edp optimal data !!!"<<std::endl;
       opt_con_struct[0].xPos = _opt_Xpos;
       opt_con_struct[0].attack_ang1 = _opt_attack_angles(0);
-      opt_con_struct[0].attack_ang2 = 1.5708-_opt_attack_angles(0);
+      opt_con_struct[0].attack_ang2 = _opt_attack_angles(1);
       //opt_con_struct[0].attack_ang1 = 1.0472;
       //opt_con_struct[0].attack_ang2 = 1.5708-1.0472;
       opt_con_struct[0].con_param_received = _opt_con_recev;
@@ -375,14 +375,18 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
     tempD = tempK;
     tempKeff = tempK;
     tempK = tempK*edp_dat[0].Kp;//((-1.25*current_time)/(-1.25-current_time+1)));
-    tempK.segment(0,3) = tempKp*edp_dat[0].Kp*0.75;
-    //tempK.segment(3,3) = tempKp*edp_dat[0].Kp*1.5;
+    tempK.segment(0,3) = tempKp*edp_dat[0].Kp*0.25;
+    tempK(4) = tempKp(1)*edp_dat[0].Kp*1.5;
+    //tempK(8) = tempKp(1)*edp_dat[0].Kp*1.75;
+    //tempK.segment(4,1) = tempKp(1)*edp_dat[0].Kp*1.75;
     //tempK.segment(9,3) = tempKp*edp_dat[0].Kp*1.5;
     MatrixXd Kgain;
     Kgain = tempK.asDiagonal();
     tempD = tempD*edp_dat[0].Kd;//((-1.25*current_time)/(-1.25-current_time+1)));
-    tempD.segment(0,3) = tempKp*edp_dat[0].Kd*0.5;
-    //tempD.segment(3,3) = tempKp*edp_dat[0].Kd*1.5;
+    tempD.segment(0,3) = tempKp*edp_dat[0].Kd*0.15;
+    tempD(4) = tempKp(1)*edp_dat[0].Kd*1.0;
+    //tempD(8) = tempKp(1)*edp_dat[0].Kd*1.0;
+    //tempD.segment(4,1) = tempKp(1)*edp_dat[0].Kd*1.5;
     //tempD.segment(9,3) = tempKp*edp_dat[0].Kd*1.5;
     MatrixXd Dgain;
     Dgain = tempD.asDiagonal();
@@ -652,22 +656,22 @@ void Energy_Dist_PolyH::nullspace_qd(const MatrixXd &_Jeff, const MatrixXd &_Kga
             {
                 tempJ6 = _Jeff.block(sInd+(k*6),0,6,robMod_edp.dof_count);
                 temp_qd1 = robot_edp->Get_pseudoInverse(tempJ6)*(_Kgain.block(0,0,6,6)*_pos_err.segment(sInd+k,6) + _Dgain.block(0,0,6,6)*_vel_err.segment(sInd+k,6));
-                std::cout<<"qd (hand): "<<temp_qd1.transpose()<<std::endl;
+                //std::cout<<"qd (hand): "<<temp_qd1.transpose()<<std::endl;
             }
             else
             {
-                if(k==1)
-                {
+                //if(k==1)
+                //{
                     tempJ3 = _Jeff.block((sInd+6)+(k-1)*3,0,3,robMod_edp.dof_count);
                     temp_qd2 = robot_edp->Get_pseudoInverse(tempJ3)*(_Kgain.block(6+(k-1)*3,6+(k-1)*3,3,3)*_pos_err.segment((sInd+6)+(k-1)*3,3) + _Dgain.block(6+(k-1)*3,6+(k-1)*3,3,3)*_vel_err.segment((sInd+6)+(k-1)*3,3));
-                    std::cout<<"temp_qd: "<<temp_qd2.transpose()<<std::endl;
-                }
-                else
+                    //std::cout<<"temp_qd: "<<temp_qd2.transpose()<<std::endl;
+                //}
+                /*else
                 {
                     tempJ3 = _Jeff.block((sInd+6)+(k-1)*3+1,0,1,robMod_edp.dof_count);
                     temp_qd2 = robot_edp->Get_pseudoInverse(tempJ3)*(_Kgain.block(6+(k-1)*3+1,6+(k-1)*3+1,1,1)*_pos_err.segment((sInd+6)+(k-1)*3+1,1) + _Dgain.block(6+(k-1)*3+1,6+(k-1)*3+1,1,1)*_vel_err.segment((sInd+6)+(k-1)*3+1,1));
-                    std::cout<<"temp_qd: "<<temp_qd2.transpose()<<std::endl;
-                }
+                    //std::cout<<"temp_qd: "<<temp_qd2.transpose()<<std::endl;
+                }*/
 
 
                 //robot_edp->Get_Jacob_NullSpace(Qe_ref,tempJ6,Ns);
@@ -688,9 +692,9 @@ void Energy_Dist_PolyH::nullspace_qd(const MatrixXd &_Jeff, const MatrixXd &_Kga
         {
             _qd = _qd + temp_qd1;
         }
-        std::cout<<"End Effector "<<j<<" qd: "<<_qd.transpose()<<std::endl;
+        //std::cout<<"End Effector "<<j<<" qd: "<<_qd.transpose()<<std::endl;
     }
-    std::cout<<"projected qd vector: "<<_qd.transpose()<<std::endl;
+    //std::cout<<"projected qd vector: "<<_qd.transpose()<<std::endl;
 }
 
 
@@ -715,7 +719,7 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
     base_ref = waist_cur;
     prime_ref = edp_dat[eff_ID].primary_ref;
     std::cout<<"eff_posref_set: "<<eff_posref_set<<std::endl;
-    if(endEff_cur[0](2)<=0.1)
+    if(endEff_cur[0](2)<=0.05)
         edp_dat[0].freeze_posref = true;
     if(!eff_posref_set)
     {
@@ -1588,11 +1592,12 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, const Vector
     {
       // Optimal contact position
       pt_mv = _primary_Cref;
-      pt_mv(0) = opt_con_struct[0].xPos;     
-      pt_mv(1) = _base_ref(1);
+      pt_mv(0) = opt_con_struct[0].xPos;
+      pt_mv(1) = _base_ref(1);     
       pt_mv(2) = pt_mv(2);
+      pt_mv = gen_func.Get_rotMat(0.26,"Z")*pt_mv;
     }
-    //pt_mv(0) = pt_mv(0) + 0.3;
+    
     Pos_ref = pt_mv;
     std::cout<<"Position reference (after x extension): "<<Pos_ref.transpose()<<std::endl;
 

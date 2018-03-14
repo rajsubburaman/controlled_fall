@@ -459,12 +459,15 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
             energy_dist->Q_update(Q_sense,Qd_sense);
             energy_dist->edist_update_ctrl_struct(edp_struct[0].freeze_pos,opt_con_stored,opt_xpos,opt_attack_angle,robCOM,CoG_Acc,edp_esh_fb_angle);
             std::cout<<"edp feedback angle: "<<edp_esh_fb_angle<<std::endl;
-	    Vector3d tempV(0.5,0.25,0.0);
+	    Vector3d tempV(0.0,0.0,0.0);
 	    if(opt_con_received)
-	      tempV(0) = 0.9*opt_energy_inj;
-	    
+	    {
+	      tempV.setZero(3);
+	      tempV(0) = 1.0*opt_energy_inj;
+	    }	    
+	    tempV.setZero(3);
 	    edp_fb = gen_func.Get_rotMat(edp_esh_fb_angle,"Z")*tempV;
-	    std::cout<<"edp feedback angle: "<<edp_fb.transpose()<<std::endl;
+	    std::cout<<"edp feedback vel: "<<edp_fb.transpose()<<std::endl;
             if((std::abs(Q_sense(3))>=D_ang_th)||(std::abs(Q_sense(4))>=D_ang_th))    //0.65 for side fall and 1.0 for forward
             {
                //pause_Sim.call(srv);
@@ -828,8 +831,8 @@ void controlled_fall_mod::compute_qd()
 
     Q_comp = q_dummy.tail(rob_mod.dof_count-6);
 
-    std::cout<<"q_dummy: "<<std::endl;
-    std::cout<<q_dummy.transpose()<<std::endl;
+    //std::cout<<"q_dummy: "<<std::endl;
+    //std::cout<<q_dummy.transpose()<<std::endl;
 
     std::cout<<"Q_comp: "<<std::endl;
     std::cout<<Q_comp.transpose()<<std::endl;
@@ -841,8 +844,8 @@ void controlled_fall_mod::compute_qd()
 void controlled_fall_mod::update_q(VectorXd &_qd_ref, VectorXd &q_update)
 {
     gen_func.start_block("update_q");
-    std::cout<<"Q_cur: "<<std::endl;
-    std::cout<<Q_cur.transpose()<<std::endl;
+    //std::cout<<"Q_cur: "<<std::endl;
+    //std::cout<<Q_cur.transpose()<<std::endl;
     std::vector<unsigned int> indVec;
     indVec = robot1->Extract_indices(_qd_ref,qd_limit,"geq");
     if(indVec.size()>0)
@@ -856,8 +859,8 @@ void controlled_fall_mod::update_q(VectorXd &_qd_ref, VectorXd &q_update)
     }
     VectorXd qd_update = VectorXd::Zero(rob_mod.dof_count);
     q_update = VectorXd::Zero(rob_mod.dof_count);
-    std::cout<<"qd_ref: "<<std::endl;
-    std::cout<<_qd_ref.transpose()<<std::endl;
+    //std::cout<<"qd_ref: "<<std::endl;
+    //std::cout<<_qd_ref.transpose()<<std::endl;
     qd_update.tail(rob_mod.dof_count-6) = _qd_ref;
     q_update = Q_cur + qd_update*dt;            // for inverse kinematics control
     //q_update = qd_update;                     // for direct joint control
