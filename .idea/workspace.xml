@@ -2,83 +2,83 @@
 <project version="4">
   <component name="CMakeRunConfigurationManager" shouldGenerate="true" assignedExecutableTargets="true" buildAllGenerated="true">
     <generated>
-      <config projectName="controlled_fall" targetName="actionlib_generate_messages_py" />
-      <config projectName="controlled_fall" targetName="tf2_msgs_generate_messages_lisp" />
-      <config projectName="controlled_fall" targetName="custom_srvs_generate_messages_cpp" />
-      <config projectName="controlled_fall" targetName="actionlib_generate_messages_nodejs" />
-      <config projectName="controlled_fall" targetName="std_msgs_generate_messages_nodejs" />
-      <config projectName="controlled_fall" targetName="std_msgs_generate_messages_cpp" />
-      <config projectName="controlled_fall" targetName="controlled_fall_genlisp" />
-      <config projectName="controlled_fall" targetName="roscpp_generate_messages_eus" />
-      <config projectName="controlled_fall" targetName="controlled_fall_gencpp" />
-      <config projectName="controlled_fall" targetName="controlled_fall_generate_messages" />
-      <config projectName="controlled_fall" targetName="actionlib_msgs_generate_messages_py" />
-      <config projectName="controlled_fall" targetName="controlled_fall_generate_messages_py" />
-      <config projectName="controlled_fall" targetName="geometry_msgs_generate_messages_eus" />
-      <config projectName="controlled_fall" targetName="tf2_msgs_generate_messages_eus" />
-      <config projectName="controlled_fall" targetName="actionlib_msgs_generate_messages_cpp" />
-      <config projectName="controlled_fall" targetName="custom_srvs_generate_messages_nodejs" />
-      <config projectName="controlled_fall" targetName="controlled_fall_node" />
-      <config projectName="controlled_fall" targetName="sensor_msgs_generate_messages_cpp" />
       <config projectName="controlled_fall" targetName="tf_generate_messages_lisp" />
-      <config projectName="controlled_fall" targetName="tf2_msgs_generate_messages_nodejs" />
-      <config projectName="controlled_fall" targetName="controlled_fall_generate_messages_eus" />
-      <config projectName="controlled_fall" targetName="doxygen" />
-      <config projectName="controlled_fall" targetName="custom_srvs_generate_messages_eus" />
-      <config projectName="controlled_fall" targetName="custom_srvs_generate_messages_py" />
-      <config projectName="controlled_fall" targetName="geometry_msgs_generate_messages_nodejs" />
-      <config projectName="controlled_fall" targetName="custom_msg_generate_messages_lisp" />
-      <config projectName="controlled_fall" targetName="rosgraph_msgs_generate_messages_cpp" />
-      <config projectName="controlled_fall" targetName="actionlib_generate_messages_lisp" />
-      <config projectName="controlled_fall" targetName="tf_generate_messages_nodejs" />
-      <config projectName="controlled_fall" targetName="controlled_fall_generate_messages_lisp" />
-      <config projectName="controlled_fall" targetName="custom_msg_generate_messages_py" />
-      <config projectName="controlled_fall" targetName="controlled_fall_geneus" />
-      <config projectName="controlled_fall" targetName="_controlled_fall_generate_messages_check_deps_energyState" />
-      <config projectName="controlled_fall" targetName="roscpp_generate_messages_nodejs" />
-      <config projectName="controlled_fall" targetName="geometry_msgs_generate_messages_py" />
-      <config projectName="controlled_fall" targetName="custom_msg_generate_messages_cpp" />
-      <config projectName="controlled_fall" targetName="std_msgs_generate_messages_py" />
-      <config projectName="controlled_fall" targetName="sensor_msgs_generate_messages_eus" />
-      <config projectName="controlled_fall" targetName="tf_generate_messages_py" />
-      <config projectName="controlled_fall" targetName="rosgraph_msgs_generate_messages_nodejs" />
-      <config projectName="controlled_fall" targetName="actionlib_msgs_generate_messages_nodejs" />
-      <config projectName="controlled_fall" targetName="tf_generate_messages_cpp" />
-      <config projectName="controlled_fall" targetName="std_msgs_generate_messages_lisp" />
-      <config projectName="controlled_fall" targetName="rosgraph_msgs_generate_messages_eus" />
-      <config projectName="controlled_fall" targetName="actionlib_generate_messages_cpp" />
-      <config projectName="controlled_fall" targetName="tests" />
-      <config projectName="controlled_fall" targetName="sensor_msgs_generate_messages_py" />
-      <config projectName="controlled_fall" targetName="controlled_fall_genpy" />
-      <config projectName="controlled_fall" targetName="std_msgs_generate_messages_eus" />
-      <config projectName="controlled_fall" targetName="controlled_fall_gennodejs" />
-      <config projectName="controlled_fall" targetName="actionlib_msgs_generate_messages_eus" />
-      <config projectName="controlled_fall" targetName="roscpp_generate_messages_cpp" />
-      <config projectName="controlled_fall" targetName="controlled_fall_generate_messages_nodejs" />
-      <config projectName="controlled_fall" targetName="gtest_main" />
-      <config projectName="controlled_fall" targetName="controlled_fall_generate_messages_cpp" />
-      <config projectName="controlled_fall" targetName="roscpp_generate_messages_py" />
-      <config projectName="controlled_fall" targetName="custom_msg_generate_messages_eus" />
-      <config projectName="controlled_fall" targetName="roscpp_generate_messages_lisp" />
-      <config projectName="controlled_fall" targetName="_controlled_fall_generate_messages_check_deps_stateCtrl" />
-      <config projectName="controlled_fall" targetName="custom_srvs_generate_messages_lisp" />
-      <config projectName="controlled_fall" targetName="sensor_msgs_generate_messages_nodejs" />
-      <config projectName="controlled_fall" targetName="tf2_msgs_generate_messages_py" />
-      <config projectName="controlled_fall" targetName="_controlled_fall_generate_messages_check_deps_CtrlFall_Strategies" />
-      <config projectName="controlled_fall" targetName="geometry_msgs_generate_messages_lisp" />
-      <config projectName="controlled_fall" targetName="tf_generate_messages_eus" />
-      <config projectName="controlled_fall" targetName="download_extra_data" />
-      <config projectName="controlled_fall" targetName="run_tests" />
       <config projectName="controlled_fall" targetName="actionlib_generate_messages_eus" />
-      <config projectName="controlled_fall" targetName="custom_msg_generate_messages_nodejs" />
-      <config projectName="controlled_fall" targetName="clean_test_results" />
-      <config projectName="controlled_fall" targetName="actionlib_msgs_generate_messages_lisp" />
-      <config projectName="controlled_fall" targetName="sensor_msgs_generate_messages_lisp" />
-      <config projectName="controlled_fall" targetName="rosgraph_msgs_generate_messages_lisp" />
+      <config projectName="controlled_fall" targetName="sensor_msgs_generate_messages_py" />
+      <config projectName="controlled_fall" targetName="tf_generate_messages_cpp" />
       <config projectName="controlled_fall" targetName="geometry_msgs_generate_messages_cpp" />
-      <config projectName="controlled_fall" targetName="tf2_msgs_generate_messages_cpp" />
+      <config projectName="controlled_fall" targetName="tests" />
+      <config projectName="controlled_fall" targetName="gtest_main" />
+      <config projectName="controlled_fall" targetName="_controlled_fall_generate_messages_check_deps_CtrlFall_Strategies" />
+      <config projectName="controlled_fall" targetName="roscpp_generate_messages_eus" />
       <config projectName="controlled_fall" targetName="gtest" />
+      <config projectName="controlled_fall" targetName="geometry_msgs_generate_messages_lisp" />
+      <config projectName="controlled_fall" targetName="actionlib_msgs_generate_messages_eus" />
+      <config projectName="controlled_fall" targetName="std_msgs_generate_messages_cpp" />
+      <config projectName="controlled_fall" targetName="custom_msg_generate_messages_nodejs" />
+      <config projectName="controlled_fall" targetName="controlled_fall_generate_messages_py" />
+      <config projectName="controlled_fall" targetName="std_msgs_generate_messages_lisp" />
+      <config projectName="controlled_fall" targetName="tf2_msgs_generate_messages_lisp" />
+      <config projectName="controlled_fall" targetName="clean_test_results" />
+      <config projectName="controlled_fall" targetName="std_msgs_generate_messages_nodejs" />
+      <config projectName="controlled_fall" targetName="controlled_fall_generate_messages_eus" />
+      <config projectName="controlled_fall" targetName="controlled_fall_geneus" />
+      <config projectName="controlled_fall" targetName="sensor_msgs_generate_messages_eus" />
+      <config projectName="controlled_fall" targetName="sensor_msgs_generate_messages_lisp" />
+      <config projectName="controlled_fall" targetName="custom_msg_generate_messages_cpp" />
+      <config projectName="controlled_fall" targetName="download_extra_data" />
+      <config projectName="controlled_fall" targetName="geometry_msgs_generate_messages_py" />
+      <config projectName="controlled_fall" targetName="custom_srvs_generate_messages_lisp" />
+      <config projectName="controlled_fall" targetName="_controlled_fall_generate_messages_check_deps_energyState" />
+      <config projectName="controlled_fall" targetName="rosgraph_msgs_generate_messages_nodejs" />
+      <config projectName="controlled_fall" targetName="actionlib_generate_messages_lisp" />
+      <config projectName="controlled_fall" targetName="roscpp_generate_messages_py" />
+      <config projectName="controlled_fall" targetName="tf2_msgs_generate_messages_cpp" />
+      <config projectName="controlled_fall" targetName="geometry_msgs_generate_messages_nodejs" />
+      <config projectName="controlled_fall" targetName="actionlib_generate_messages_nodejs" />
+      <config projectName="controlled_fall" targetName="custom_srvs_generate_messages_nodejs" />
+      <config projectName="controlled_fall" targetName="controlled_fall_genpy" />
+      <config projectName="controlled_fall" targetName="actionlib_msgs_generate_messages_lisp" />
+      <config projectName="controlled_fall" targetName="std_msgs_generate_messages_eus" />
+      <config projectName="controlled_fall" targetName="tf2_msgs_generate_messages_nodejs" />
+      <config projectName="controlled_fall" targetName="std_msgs_generate_messages_py" />
+      <config projectName="controlled_fall" targetName="actionlib_generate_messages_py" />
+      <config projectName="controlled_fall" targetName="roscpp_generate_messages_nodejs" />
+      <config projectName="controlled_fall" targetName="controlled_fall_gencpp" />
+      <config projectName="controlled_fall" targetName="rosgraph_msgs_generate_messages_eus" />
       <config projectName="controlled_fall" targetName="rosgraph_msgs_generate_messages_py" />
+      <config projectName="controlled_fall" targetName="sensor_msgs_generate_messages_cpp" />
+      <config projectName="controlled_fall" targetName="custom_srvs_generate_messages_py" />
+      <config projectName="controlled_fall" targetName="custom_msg_generate_messages_lisp" />
+      <config projectName="controlled_fall" targetName="custom_msg_generate_messages_eus" />
+      <config projectName="controlled_fall" targetName="controlled_fall_generate_messages_lisp" />
+      <config projectName="controlled_fall" targetName="custom_srvs_generate_messages_cpp" />
+      <config projectName="controlled_fall" targetName="_controlled_fall_generate_messages_check_deps_stateCtrl" />
+      <config projectName="controlled_fall" targetName="doxygen" />
+      <config projectName="controlled_fall" targetName="controlled_fall_generate_messages" />
+      <config projectName="controlled_fall" targetName="tf2_msgs_generate_messages_eus" />
+      <config projectName="controlled_fall" targetName="controlled_fall_genlisp" />
+      <config projectName="controlled_fall" targetName="tf2_msgs_generate_messages_py" />
+      <config projectName="controlled_fall" targetName="controlled_fall_generate_messages_nodejs" />
+      <config projectName="controlled_fall" targetName="rosgraph_msgs_generate_messages_cpp" />
+      <config projectName="controlled_fall" targetName="actionlib_generate_messages_cpp" />
+      <config projectName="controlled_fall" targetName="run_tests" />
+      <config projectName="controlled_fall" targetName="geometry_msgs_generate_messages_eus" />
+      <config projectName="controlled_fall" targetName="tf_generate_messages_eus" />
+      <config projectName="controlled_fall" targetName="rosgraph_msgs_generate_messages_lisp" />
+      <config projectName="controlled_fall" targetName="actionlib_msgs_generate_messages_nodejs" />
+      <config projectName="controlled_fall" targetName="custom_srvs_generate_messages_eus" />
+      <config projectName="controlled_fall" targetName="roscpp_generate_messages_cpp" />
+      <config projectName="controlled_fall" targetName="actionlib_msgs_generate_messages_py" />
+      <config projectName="controlled_fall" targetName="actionlib_msgs_generate_messages_cpp" />
+      <config projectName="controlled_fall" targetName="sensor_msgs_generate_messages_nodejs" />
+      <config projectName="controlled_fall" targetName="tf_generate_messages_nodejs" />
+      <config projectName="controlled_fall" targetName="controlled_fall_gennodejs" />
+      <config projectName="controlled_fall" targetName="roscpp_generate_messages_lisp" />
+      <config projectName="controlled_fall" targetName="tf_generate_messages_py" />
+      <config projectName="controlled_fall" targetName="controlled_fall_node" />
+      <config projectName="controlled_fall" targetName="controlled_fall_generate_messages_cpp" />
+      <config projectName="controlled_fall" targetName="custom_msg_generate_messages_py" />
     </generated>
   </component>
   <component name="CMakeSettings" AUTO_RELOAD="true" GENERATION_PASS_SYSTEM_ENVIRONMENT="true" BUILD_OUTPUT_DIR="$PROJECT_DIR$/../../build/controlled_fall">
@@ -87,7 +87,14 @@
     </ADDITIONAL_GENERATION_ENVIRONMENT>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="3d98974f-5570-4b22-8a12-f3d7923d7686" name="Default" comment="" />
+    <list default="true" id="3d98974f-5570-4b22-8a12-f3d7923d7686" name="Default" comment="">
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/.idea/workspace.xml" afterPath="$PROJECT_DIR$/.idea/workspace.xml" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/config/pid_gains_ini.txt" afterPath="$PROJECT_DIR$/config/pid_gains_ini.txt" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/Energy_Dist_PolyH.h" afterPath="$PROJECT_DIR$/include/Energy_Dist_PolyH.h" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/Cubic_Func.cpp" afterPath="$PROJECT_DIR$/src/Cubic_Func.cpp" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp" afterPath="$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/controlled_fall_mod.cpp" afterPath="$PROJECT_DIR$/src/controlled_fall_mod.cpp" />
+    </list>
     <ignored path="controlled_fall.iws" />
     <ignored path=".idea/workspace.xml" />
     <option name="EXCLUDED_CONVERTED_TO_IGNORED" value="true" />
@@ -119,8 +126,8 @@
       <file leaf-file-name="Cubic_Func.cpp" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/Cubic_Func.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="2934">
-              <caret line="163" column="9" selection-start-line="163" selection-start-column="9" selection-end-line="163" selection-end-column="9" />
+            <state relative-caret-position="347">
+              <caret line="153" column="12" selection-start-line="153" selection-start-column="12" selection-end-line="153" selection-end-column="12" />
               <folding />
             </state>
           </provider>
@@ -138,11 +145,11 @@
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="Energy_Dist_PolyH.cpp" pinned="false" current-in-tab="true">
+      <file leaf-file-name="Energy_Dist_PolyH.cpp" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="69">
-              <caret line="664" column="16" selection-start-line="664" selection-start-column="16" selection-end-line="664" selection-end-column="16" />
+            <state relative-caret-position="249">
+              <caret line="1859" column="21" selection-start-line="1859" selection-start-column="21" selection-end-line="1859" selection-end-column="21" />
               <folding />
             </state>
           </provider>
@@ -151,21 +158,31 @@
       <file leaf-file-name="Energy_Dist_PolyH.h" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/include/Energy_Dist_PolyH.h">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="2304">
-              <caret line="128" column="0" selection-start-line="128" selection-start-column="0" selection-end-line="128" selection-end-column="0" />
+            <state relative-caret-position="387">
+              <caret line="156" column="23" selection-start-line="156" selection-start-column="23" selection-end-line="156" selection-end-column="23" />
               <folding />
             </state>
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="controlled_fall_mod.cpp" pinned="false" current-in-tab="false">
+      <file leaf-file-name="controlled_fall_mod.cpp" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/src/controlled_fall_mod.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="591">
-              <caret line="206" column="78" selection-start-line="206" selection-start-column="78" selection-end-line="206" selection-end-column="78" />
+            <state relative-caret-position="205">
+              <caret line="853" column="46" selection-start-line="853" selection-start-column="46" selection-end-line="853" selection-end-column="46" />
               <folding>
                 <element signature="e#0#32#0" expanded="true" />
               </folding>
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="Robot_Model.cpp" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/Robot_Model.cpp">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="79">
+              <caret line="192" column="39" selection-start-line="192" selection-start-column="39" selection-end-line="192" selection-end-column="39" />
+              <folding />
             </state>
           </provider>
         </entry>
@@ -214,11 +231,11 @@
         <option value="$PROJECT_DIR$/include/controlled_fall_mod.h" />
         <option value="$PROJECT_DIR$/include/Cubic_Func.h" />
         <option value="$PROJECT_DIR$/src/Energy_Stepping.cpp" />
-        <option value="$PROJECT_DIR$/include/Energy_Dist_PolyH.h" />
         <option value="$PROJECT_DIR$/src/controlled_fall_node.cpp" />
+        <option value="$PROJECT_DIR$/include/Energy_Dist_PolyH.h" />
         <option value="$PROJECT_DIR$/src/Cubic_Func.cpp" />
-        <option value="$PROJECT_DIR$/src/controlled_fall_mod.cpp" />
         <option value="$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp" />
+        <option value="$PROJECT_DIR$/src/controlled_fall_mod.cpp" />
       </list>
     </option>
   </component>
@@ -1010,11 +1027,12 @@
       <workItem from="1515498894142" duration="1535000" />
       <workItem from="1520844878051" duration="13172000" />
       <workItem from="1520876390701" duration="21000" />
+      <workItem from="1521038214284" duration="9032000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="1621943000" />
+    <option name="totallyTimeSpent" value="1630975000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="65" y="24" width="1301" height="744" extended-state="6" />
@@ -1022,7 +1040,7 @@
     <layout>
       <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.22290546" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
       <window_info id="TODO" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="6" side_tool="false" content_ui="tabs" />
-      <window_info id="CMake" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.24215247" sideWeight="0.49423522" order="7" side_tool="false" content_ui="tabs" />
+      <window_info id="CMake" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.11360239" sideWeight="0.49423522" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Event Log" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.20777279" sideWeight="0.5057648" order="7" side_tool="true" content_ui="tabs" />
       <window_info id="Version Control" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.32884902" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Structure" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
@@ -1066,7 +1084,7 @@
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/controlled_fall_mod.cpp</url>
-          <line>634</line>
+          <line>638</line>
           <option name="timeStamp" value="120" />
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
@@ -1081,12 +1099,12 @@
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/controlled_fall_mod.cpp</url>
-          <line>476</line>
+          <line>480</line>
           <option name="timeStamp" value="140" />
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp</url>
-          <line>1051</line>
+          <line>1052</line>
           <option name="timeStamp" value="141" />
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
@@ -1101,7 +1119,7 @@
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp</url>
-          <line>1084</line>
+          <line>1085</line>
           <option name="timeStamp" value="147" />
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
@@ -1400,14 +1418,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/include/Energy_Dist_PolyH.h">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="2304">
-          <caret line="128" column="0" selection-start-line="128" selection-start-column="0" selection-end-line="128" selection-end-column="0" />
-          <folding />
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/src/Energy_Stepping.cpp">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="4140">
@@ -1421,13 +1431,6 @@
         <state relative-caret-position="84">
           <caret line="18" column="31" selection-start-line="18" selection-start-column="31" selection-end-line="18" selection-end-column="31" />
           <folding />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/src/Robot_Model.cpp">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="180">
-          <caret line="16" column="39" selection-start-line="16" selection-start-column="39" selection-end-line="16" selection-end-column="39" />
         </state>
       </provider>
     </entry>
@@ -1447,29 +1450,45 @@
         </state>
       </provider>
     </entry>
+    <entry file="file://$PROJECT_DIR$/include/Energy_Dist_PolyH.h">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="387">
+          <caret line="156" column="23" selection-start-line="156" selection-start-column="23" selection-end-line="156" selection-end-column="23" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
     <entry file="file://$PROJECT_DIR$/src/Cubic_Func.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="2934">
-          <caret line="163" column="9" selection-start-line="163" selection-start-column="9" selection-end-line="163" selection-end-column="9" />
+        <state relative-caret-position="347">
+          <caret line="153" column="12" selection-start-line="153" selection-start-column="12" selection-end-line="153" selection-end-column="12" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="249">
+          <caret line="1859" column="21" selection-start-line="1859" selection-start-column="21" selection-end-line="1859" selection-end-column="21" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/Robot_Model.cpp">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="79">
+          <caret line="192" column="39" selection-start-line="192" selection-start-column="39" selection-end-line="192" selection-end-column="39" />
           <folding />
         </state>
       </provider>
     </entry>
     <entry file="file://$PROJECT_DIR$/src/controlled_fall_mod.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="591">
-          <caret line="206" column="78" selection-start-line="206" selection-start-column="78" selection-end-line="206" selection-end-column="78" />
+        <state relative-caret-position="205">
+          <caret line="853" column="46" selection-start-line="853" selection-start-column="46" selection-end-line="853" selection-end-column="46" />
           <folding>
             <element signature="e#0#32#0" expanded="true" />
           </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="69">
-          <caret line="664" column="16" selection-start-line="664" selection-start-column="16" selection-end-line="664" selection-end-column="16" />
-          <folding />
         </state>
       </provider>
     </entry>

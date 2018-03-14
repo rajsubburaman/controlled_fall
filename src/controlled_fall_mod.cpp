@@ -850,16 +850,21 @@ void controlled_fall_mod::update_q(VectorXd &_qd_ref, VectorXd &q_update)
     std::cout<<"Q_cur: "<<std::endl;
     std::cout<<Q_cur.transpose()<<std::endl;
     std::vector<unsigned int> indVec;
+    std::cout<<"qd ref (before limit check): "<<std::endl;
+    std::cout<<_qd_ref.transpose()<<std::endl;
     indVec = robot1->Extract_indices(_qd_ref,qd_limit,"geq");
     if(indVec.size()>0)
     {
         //std::cout<<"greater than the limit !!!"<<std::endl;
+        std::cout<<"velocity limit reached !!!"<<std::endl;
         for (unsigned int i=0;i<indVec.size();i++)
         {
+            std::cout<<indVec[i]<<" ";
             _qd_ref(indVec[i]) = qd_limit*gen_func.signVal(_qd_ref(indVec[i]));
         }
         indVec.clear();
     }
+    std::cout<<" "<<std::endl;
     VectorXd qd_update = VectorXd::Zero(rob_mod.dof_count);
     q_update = VectorXd::Zero(rob_mod.dof_count);
     std::cout<<"qd_ref: "<<std::endl;
