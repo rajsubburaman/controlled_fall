@@ -459,13 +459,13 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
             energy_dist->Q_update(Q_sense,Qd_sense);
             energy_dist->edist_update_ctrl_struct(edp_struct[0].freeze_pos,opt_con_stored,opt_xpos,opt_attack_angle,robCOM,CoG_Acc,edp_esh_fb_angle);
             std::cout<<"edp feedback angle: "<<edp_esh_fb_angle<<std::endl;
-	    Vector3d tempV(0.0,0.0,0.0);
+	    Vector3d tempV(0.5,0.25,0.0);
 	    if(opt_con_received)
 	    {
-	      tempV.setZero(3);
+	      //tempV.setZero(3);
 	      tempV(0) = 1.0*opt_energy_inj;
 	    }	    
-	    tempV.setZero(3);
+	    //tempV.setZero(3);
 	    edp_fb = gen_func.Get_rotMat(edp_esh_fb_angle,"Z")*tempV;
 	    std::cout<<"edp feedback vel: "<<edp_fb.transpose()<<std::endl;
             if((std::abs(Q_sense(3))>=D_ang_th)||(std::abs(Q_sense(4))>=D_ang_th))    //0.65 for side fall and 1.0 for forward
@@ -574,7 +574,7 @@ void controlled_fall_mod::stop_ctrl()
     cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LLowLeg"),hand_loc_pos,true);
     std_srvs::Empty srv;
     //std::cout<<"cut off pos: "<<cut_off_pos.transpose()<<std::endl;
-    if((cut_off_pos(2)>0.001)&&(cut_off_pos1(2)<=0.15)) // 0.15
+    if((cut_off_pos(2)>0.001)&&(cut_off_pos1(2)<=0.175)) // 0.15
     {
         //pause_Sim.call(srv);
         esh_struct->enable = 0;
@@ -851,12 +851,17 @@ void controlled_fall_mod::update_q(VectorXd &_qd_ref, VectorXd &q_update)
     if(indVec.size()>0)
     {
         //std::cout<<"greater than the limit !!!"<<std::endl;
+      std::cout<<"velocity limit exceeded !!!"<<std::endl;
         for (unsigned int i=0;i<indVec.size();i++)
         {
+	  std::cout<<indVec[i]<<" ";
+	  //if(indVec[i]!=14)
             _qd_ref(indVec[i]) = qd_limit*gen_func.signVal(_qd_ref(indVec[i]));
         }
+        
         indVec.clear();
     }
+    std::cout<<" "<<std::endl;
     VectorXd qd_update = VectorXd::Zero(rob_mod.dof_count);
     q_update = VectorXd::Zero(rob_mod.dof_count);
     //std::cout<<"qd_ref: "<<std::endl;

@@ -375,19 +375,23 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
     tempD = tempK;
     tempKeff = tempK;
     tempK = tempK*edp_dat[0].Kp;//((-1.25*current_time)/(-1.25-current_time+1)));
-    tempK.segment(0,3) = tempKp*edp_dat[0].Kp*0.25;
+    tempK.segment(0,3) = tempKp*edp_dat[0].Kp*0.5;
+    //tempK(4) = tempKp(1)*edp_dat[0].Kp*1.5;
     tempK(4) = tempKp(1)*edp_dat[0].Kp*1.5;
-    //tempK(8) = tempKp(1)*edp_dat[0].Kp*1.75;
-    //tempK.segment(4,1) = tempKp(1)*edp_dat[0].Kp*1.75;
+    tempK(8) = tempKp(1)*edp_dat[0].Kp*1.25;
+    //tempK(11) = tempKp(1)*edp_dat[0].Kp*1.75;
+    tempK(9) = tempKp(1)*edp_dat[0].Kp*1.25;
+    //tempK.segment(3,3) = tempKp*edp_dat[0].Kp*1.5;
     //tempK.segment(9,3) = tempKp*edp_dat[0].Kp*1.5;
     MatrixXd Kgain;
     Kgain = tempK.asDiagonal();
     tempD = tempD*edp_dat[0].Kd;//((-1.25*current_time)/(-1.25-current_time+1)));
-    tempD.segment(0,3) = tempKp*edp_dat[0].Kd*0.15;
+    tempD.segment(0,3) = tempKp*edp_dat[0].Kd*0.25;
     tempD(4) = tempKp(1)*edp_dat[0].Kd*1.0;
-    //tempD(8) = tempKp(1)*edp_dat[0].Kd*1.0;
-    //tempD.segment(4,1) = tempKp(1)*edp_dat[0].Kd*1.5;
-    //tempD.segment(9,3) = tempKp*edp_dat[0].Kd*1.5;
+    tempD(8) = tempKp(1)*edp_dat[0].Kd*1.1;
+    //tempD(11) = tempKp(1)*edp_dat[0].Kd*1.25;
+    tempD(9) = tempKp(1)*edp_dat[0].Kp*1.1;
+    //tempD.segment(3,3) = tempKp*edp_dat[0].Kd*1.25;
     MatrixXd Dgain;
     Dgain = tempD.asDiagonal();
     std::vector<Vector3d> int_pos, int_vel;
@@ -761,14 +765,15 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
                 else
                   angle = 1.5708 + (1.5708-opt_con_struct[0].attack_ang1); // 2.0944
 	      }
-                endEff_Fpolyg(eff_ID,j,normV,angle,prime_ref,rel_effpos);                
+                //endEff_Fpolyg(eff_ID,j,normV,angle,prime_ref,rel_effpos);       
+		endEff_Fpolyg2(eff_ID,j,normV,angle,prime_ref,rel_effpos); 
                 edp_dat[eff_ID].eff_MaxPos.push_back(rel_effpos);
             }
             prime_ref = rel_effpos;
         }       
          std::cout<<"optimal contact angle1: "<<opt_con_struct[0].attack_ang1<<std::endl;
          // Rotate plane contact
-         if(eff_ID==0)
+         /*if(eff_ID==0)
 	 {
            if(robMod_edp.GetBodyName(edp_dat[0].mv_body[0])=="LSoftHand")
                rot_planeCon(-1*edp_dat[0].rot_plane_ang(edp_dat[0].fall_dir),base_ref,"Z");
@@ -776,7 +781,7 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
                rot_planeCon(edp_dat[0].rot_plane_ang(edp_dat[0].fall_dir),base_ref,"Z");
            else
                std::cout<<"No valid end effector selected !!!"<<std::endl;
-	 }
+	 }*/
 	 
 	 //Rotate Upper Body Polygon
 	 rot_UBody_polyg(base_ref);
@@ -1592,7 +1597,7 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, const Vector
     {
       // Optimal contact position
       pt_mv = _primary_Cref;
-      pt_mv(0) = opt_con_struct[0].xPos;
+      pt_mv(0) = opt_con_struct[0].xPos+0.1;
       pt_mv(1) = _base_ref(1);     
       pt_mv(2) = pt_mv(2);
       pt_mv = gen_func.Get_rotMat(0.26,"Z")*pt_mv;
@@ -1844,6 +1849,54 @@ void Energy_Dist_PolyH::endEff_Fpolyg(const unsigned int &_eff_ID, const unsigne
     _pos_ref = Ort_Mat*max_pos;
     _pos_ref = _pos_ref + _prime_ref;
     std::cout<<"reference position: "<<_pos_ref.transpose()<<std::endl;
+}
+
+void Energy_Dist_PolyH::endEff_Fpolyg2(const unsigned int &_eff_ID, const unsigned int &_chain_ind,
+                                       const Vector3d &_plane_normal, const double &_angle, const Vector3d &_prime_ref,
+                                       Vector3d &_pos_ref)
+{
+    Vector3d max_pos(0.0,0.0,0.0), body_loc_pos(0.0,0.0,0.0), temp_P1(0.0,0.0,0.0), temp_P2(0.0,0.0,0.0), waistMot(0.0,0.0,0.0);
+    double lnk_length = 0;
+    unsigned int minInd;
+    Matrix3d Ort_Mat;
+    VectorXd tempQ;
+    tempQ = VectorXd::Zero(robMod_edp.dof_count);
+    temp_P1 = CalcBodyToBaseCoordinates(robMod_edp,tempQ,edp_dat[_eff_ID].mv_body[_chain_ind-1],body_loc_pos,true);
+    temp_P2 = CalcBodyToBaseCoordinates(robMod_edp,tempQ,edp_dat[_eff_ID].mv_body[_chain_ind],body_loc_pos,true);
+    robot_edp->eucl_distance(temp_P1,temp_P2,lnk_length);
+
+    waistMot = CalcBodyToBaseCoordinates(robMod_edp,tempQ,robMod_edp.GetBodyId("DWS"),body_loc_pos,true);
+
+    max_pos = _prime_ref;
+    //max_pos(1) = max_pos(1) + lnk_length;
+    std::cout<<"prime ref: "<<max_pos.transpose()<<std::endl;
+    edp_dat[0].fall_ang.array().abs().minCoeff(&minInd);
+    if(minInd==0)
+    {
+        if(robMod_edp.GetBodyName(edp_dat[_eff_ID].mv_body[0])=="LSoftHand")
+            max_pos = max_pos + (lnk_length*edp_dat[0].norm_cmp);
+        else
+            max_pos = max_pos + (-1.0*lnk_length*edp_dat[0].normV);
+    }
+    else
+    {
+        if(robMod_edp.GetBodyName(edp_dat[_eff_ID].mv_body[0])=="LSoftHand")
+            max_pos = max_pos + (lnk_length*edp_dat[0].norm_cmp);
+        else
+            max_pos = max_pos + (lnk_length*edp_dat[0].norm_cmp);
+    }
+
+    std::cout<<"Max pos: "<<max_pos.transpose()<<std::endl;
+    max_pos = max_pos - _prime_ref;
+    max_pos = max_pos/max_pos.norm();
+    max_pos = gen_func.Get_rotMat(-1*_angle,"Y")*max_pos;
+    std::cout<<"After Y rotation: "<<max_pos.transpose()<<std::endl;
+    max_pos = gen_func.Get_rotMat(0.26,"Z")*max_pos;
+    std::cout<<"After Z rotation: "<<max_pos.transpose()<<std::endl;
+    _pos_ref = (max_pos*lnk_length*0.9) + _prime_ref;
+    std::cout<<"reference position: "<<_pos_ref.transpose()<<std::endl;
+    temp_P1 = _pos_ref-_prime_ref;
+    std::cout<<"length of link: "<<temp_P1.norm()<<std::endl;
 }
 
 bool Energy_Dist_PolyH::offset_PCon(const Vector3d &_base_ref, const Vector3d &_cog_vel)

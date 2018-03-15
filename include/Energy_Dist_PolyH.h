@@ -151,6 +151,9 @@ public:
 
     void endEff_Fpolyg(const unsigned int &_eff_ID, const unsigned int &_chain_ind, const Vector3d &_plane_normal,
                        const double &_angle, const Vector3d & _prime_ref, Vector3d &_pos_ref);
+    
+    void endEff_Fpolyg2(const unsigned int &_eff_ID, const unsigned int &_chain_ind, const Vector3d &_plane_normal, const double &_angle, 
+			const Vector3d &_prime_ref, Vector3d &_pos_ref);
 
     bool offset_PCon(const Vector3d &_base_ref, const Vector3d &_cog_vel);
 
