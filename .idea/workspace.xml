@@ -24,9 +24,9 @@
       <config projectName="controlled_fall" targetName="controlled_fall_generate_messages_eus" />
       <config projectName="controlled_fall" targetName="controlled_fall_geneus" />
       <config projectName="controlled_fall" targetName="sensor_msgs_generate_messages_eus" />
-      <config projectName="controlled_fall" targetName="sensor_msgs_generate_messages_lisp" />
       <config projectName="controlled_fall" targetName="custom_msg_generate_messages_cpp" />
       <config projectName="controlled_fall" targetName="download_extra_data" />
+      <config projectName="controlled_fall" targetName="sensor_msgs_generate_messages_lisp" />
       <config projectName="controlled_fall" targetName="geometry_msgs_generate_messages_py" />
       <config projectName="controlled_fall" targetName="custom_srvs_generate_messages_lisp" />
       <config projectName="controlled_fall" targetName="_controlled_fall_generate_messages_check_deps_energyState" />
@@ -41,8 +41,8 @@
       <config projectName="controlled_fall" targetName="actionlib_msgs_generate_messages_lisp" />
       <config projectName="controlled_fall" targetName="std_msgs_generate_messages_eus" />
       <config projectName="controlled_fall" targetName="tf2_msgs_generate_messages_nodejs" />
-      <config projectName="controlled_fall" targetName="std_msgs_generate_messages_py" />
       <config projectName="controlled_fall" targetName="actionlib_generate_messages_py" />
+      <config projectName="controlled_fall" targetName="std_msgs_generate_messages_py" />
       <config projectName="controlled_fall" targetName="roscpp_generate_messages_nodejs" />
       <config projectName="controlled_fall" targetName="controlled_fall_gencpp" />
       <config projectName="controlled_fall" targetName="rosgraph_msgs_generate_messages_eus" />
@@ -54,22 +54,22 @@
       <config projectName="controlled_fall" targetName="controlled_fall_generate_messages_lisp" />
       <config projectName="controlled_fall" targetName="custom_srvs_generate_messages_cpp" />
       <config projectName="controlled_fall" targetName="_controlled_fall_generate_messages_check_deps_stateCtrl" />
-      <config projectName="controlled_fall" targetName="doxygen" />
       <config projectName="controlled_fall" targetName="controlled_fall_generate_messages" />
+      <config projectName="controlled_fall" targetName="doxygen" />
       <config projectName="controlled_fall" targetName="tf2_msgs_generate_messages_eus" />
       <config projectName="controlled_fall" targetName="controlled_fall_genlisp" />
       <config projectName="controlled_fall" targetName="tf2_msgs_generate_messages_py" />
       <config projectName="controlled_fall" targetName="controlled_fall_generate_messages_nodejs" />
       <config projectName="controlled_fall" targetName="rosgraph_msgs_generate_messages_cpp" />
       <config projectName="controlled_fall" targetName="actionlib_generate_messages_cpp" />
-      <config projectName="controlled_fall" targetName="run_tests" />
       <config projectName="controlled_fall" targetName="geometry_msgs_generate_messages_eus" />
       <config projectName="controlled_fall" targetName="tf_generate_messages_eus" />
+      <config projectName="controlled_fall" targetName="run_tests" />
       <config projectName="controlled_fall" targetName="rosgraph_msgs_generate_messages_lisp" />
       <config projectName="controlled_fall" targetName="actionlib_msgs_generate_messages_nodejs" />
       <config projectName="controlled_fall" targetName="custom_srvs_generate_messages_eus" />
-      <config projectName="controlled_fall" targetName="roscpp_generate_messages_cpp" />
       <config projectName="controlled_fall" targetName="actionlib_msgs_generate_messages_py" />
+      <config projectName="controlled_fall" targetName="roscpp_generate_messages_cpp" />
       <config projectName="controlled_fall" targetName="actionlib_msgs_generate_messages_cpp" />
       <config projectName="controlled_fall" targetName="sensor_msgs_generate_messages_nodejs" />
       <config projectName="controlled_fall" targetName="tf_generate_messages_nodejs" />
@@ -89,8 +89,8 @@
   <component name="ChangeListManager">
     <list default="true" id="3d98974f-5570-4b22-8a12-f3d7923d7686" name="Default" comment="">
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/.idea/workspace.xml" afterPath="$PROJECT_DIR$/.idea/workspace.xml" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/config/pid_gains_ini.txt" afterPath="$PROJECT_DIR$/config/pid_gains_ini.txt" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/include/Energy_Dist_PolyH.h" afterPath="$PROJECT_DIR$/include/Energy_Dist_PolyH.h" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/config/Walkman_Jlimits.txt" afterPath="$PROJECT_DIR$/config/Walkman_Jlimits.txt" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/config/cfall_param.txt" afterPath="$PROJECT_DIR$/config/cfall_param.txt" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/Cubic_Func.cpp" afterPath="$PROJECT_DIR$/src/Cubic_Func.cpp" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp" afterPath="$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/controlled_fall_mod.cpp" afterPath="$PROJECT_DIR$/src/controlled_fall_mod.cpp" />
@@ -126,8 +126,8 @@
       <file leaf-file-name="Cubic_Func.cpp" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/Cubic_Func.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="347">
-              <caret line="153" column="12" selection-start-line="153" selection-start-column="12" selection-end-line="153" selection-end-column="12" />
+            <state relative-caret-position="332">
+              <caret line="171" column="36" selection-start-line="171" selection-start-column="36" selection-end-line="171" selection-end-column="36" />
               <folding />
             </state>
           </provider>
@@ -145,11 +145,11 @@
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="Energy_Dist_PolyH.cpp" pinned="false" current-in-tab="false">
+      <file leaf-file-name="Energy_Dist_PolyH.cpp" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="249">
-              <caret line="1859" column="21" selection-start-line="1859" selection-start-column="21" selection-end-line="1859" selection-end-column="21" />
+            <state relative-caret-position="313">
+              <caret line="1602" column="22" selection-start-line="1602" selection-start-column="22" selection-end-line="1602" selection-end-column="22" />
               <folding />
             </state>
           </provider>
@@ -158,18 +158,18 @@
       <file leaf-file-name="Energy_Dist_PolyH.h" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/include/Energy_Dist_PolyH.h">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="387">
+            <state relative-caret-position="2808">
               <caret line="156" column="23" selection-start-line="156" selection-start-column="23" selection-end-line="156" selection-end-column="23" />
               <folding />
             </state>
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="controlled_fall_mod.cpp" pinned="false" current-in-tab="true">
+      <file leaf-file-name="controlled_fall_mod.cpp" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/controlled_fall_mod.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="205">
-              <caret line="853" column="46" selection-start-line="853" selection-start-column="46" selection-end-line="853" selection-end-column="46" />
+            <state relative-caret-position="527">
+              <caret line="880" column="48" selection-start-line="880" selection-start-column="48" selection-end-line="880" selection-end-column="48" />
               <folding>
                 <element signature="e#0#32#0" expanded="true" />
               </folding>
@@ -180,7 +180,7 @@
       <file leaf-file-name="Robot_Model.cpp" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/src/Robot_Model.cpp">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="79">
+            <state relative-caret-position="3456">
               <caret line="192" column="39" selection-start-line="192" selection-start-column="39" selection-end-line="192" selection-end-column="39" />
               <folding />
             </state>
@@ -234,8 +234,8 @@
         <option value="$PROJECT_DIR$/src/controlled_fall_node.cpp" />
         <option value="$PROJECT_DIR$/include/Energy_Dist_PolyH.h" />
         <option value="$PROJECT_DIR$/src/Cubic_Func.cpp" />
-        <option value="$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp" />
         <option value="$PROJECT_DIR$/src/controlled_fall_mod.cpp" />
+        <option value="$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp" />
       </list>
     </option>
   </component>
@@ -1027,15 +1027,19 @@
       <workItem from="1515498894142" duration="1535000" />
       <workItem from="1520844878051" duration="13172000" />
       <workItem from="1520876390701" duration="21000" />
-      <workItem from="1521038214284" duration="9032000" />
+      <workItem from="1521038214284" duration="9634000" />
+      <workItem from="1521114106051" duration="3684000" />
+      <workItem from="1521216872575" duration="5031000" />
+      <workItem from="1521281633067" duration="3813000" />
+      <workItem from="1521452733760" duration="2657000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="1630975000" />
+    <option name="totallyTimeSpent" value="1646762000" />
   </component>
   <component name="ToolWindowManager">
-    <frame x="65" y="24" width="1301" height="744" extended-state="6" />
+    <frame x="65" y="24" width="1301" height="744" extended-state="7" />
     <editor active="true" />
     <layout>
       <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.22290546" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
@@ -1053,7 +1057,7 @@
       <window_info id="Inspection" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="5" side_tool="false" content_ui="tabs" />
       <window_info id="Run" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.2690583" sideWeight="0.5" order="2" side_tool="false" content_ui="tabs" />
       <window_info id="Hierarchy" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="2" side_tool="false" content_ui="combo" />
-      <window_info id="Find" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.32436472" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
+      <window_info id="Find" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.32436472" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
       <window_info id="Ant Build" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
       <window_info id="Debug" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.22421524" sideWeight="0.49730977" order="3" side_tool="false" content_ui="tabs" />
     </layout>
@@ -1104,7 +1108,7 @@
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp</url>
-          <line>1052</line>
+          <line>1054</line>
           <option name="timeStamp" value="141" />
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
@@ -1119,17 +1123,17 @@
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp</url>
-          <line>1085</line>
+          <line>1087</line>
           <option name="timeStamp" value="147" />
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp</url>
-          <line>538</line>
+          <line>540</line>
           <option name="timeStamp" value="156" />
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp</url>
-          <line>506</line>
+          <line>508</line>
           <option name="timeStamp" value="157" />
         </line-breakpoint>
       </breakpoints>
@@ -1418,19 +1422,10 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/src/Energy_Stepping.cpp">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="4140">
-          <caret line="230" column="16" selection-start-line="230" selection-start-column="14" selection-end-line="230" selection-end-column="16" />
-          <folding />
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/src/controlled_fall_node.cpp">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="84">
           <caret line="18" column="31" selection-start-line="18" selection-start-column="31" selection-end-line="18" selection-end-column="31" />
-          <folding />
         </state>
       </provider>
     </entry>
@@ -1452,43 +1447,51 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/include/Energy_Dist_PolyH.h">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="387">
+        <state relative-caret-position="2808">
           <caret line="156" column="23" selection-start-line="156" selection-start-column="23" selection-end-line="156" selection-end-column="23" />
-          <folding />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/src/Cubic_Func.cpp">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="347">
-          <caret line="153" column="12" selection-start-line="153" selection-start-column="12" selection-end-line="153" selection-end-column="12" />
-          <folding />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="249">
-          <caret line="1859" column="21" selection-start-line="1859" selection-start-column="21" selection-end-line="1859" selection-end-column="21" />
           <folding />
         </state>
       </provider>
     </entry>
     <entry file="file://$PROJECT_DIR$/src/Robot_Model.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="79">
+        <state relative-caret-position="3456">
           <caret line="192" column="39" selection-start-line="192" selection-start-column="39" selection-end-line="192" selection-end-column="39" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/Energy_Stepping.cpp">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="4140">
+          <caret line="230" column="16" selection-start-line="230" selection-start-column="14" selection-end-line="230" selection-end-column="16" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/Cubic_Func.cpp">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="332">
+          <caret line="171" column="36" selection-start-line="171" selection-start-column="36" selection-end-line="171" selection-end-column="36" />
           <folding />
         </state>
       </provider>
     </entry>
     <entry file="file://$PROJECT_DIR$/src/controlled_fall_mod.cpp">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="205">
-          <caret line="853" column="46" selection-start-line="853" selection-start-column="46" selection-end-line="853" selection-end-column="46" />
+        <state relative-caret-position="527">
+          <caret line="880" column="48" selection-start-line="880" selection-start-column="48" selection-end-line="880" selection-end-column="48" />
           <folding>
             <element signature="e#0#32#0" expanded="true" />
           </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/Energy_Dist_PolyH.cpp">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="313">
+          <caret line="1602" column="22" selection-start-line="1602" selection-start-column="22" selection-end-line="1602" selection-end-column="22" />
+          <folding />
         </state>
       </provider>
     </entry>

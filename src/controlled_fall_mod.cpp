@@ -38,7 +38,7 @@ void controlled_fall_mod::Init()
     init_Subs();
     init_Pubs();
     init_Srvs();
-    pid_initialize();
+    //pid_initialize();
     gen_func.end_block("Initialization");
 }
 
@@ -296,9 +296,9 @@ void controlled_fall_mod::Extract_data()
                         +pow(robState.Rwrist_force[0],2.0)));
     //std::cout<<"Right hand force: "<<res_RHforce<<std::endl;
     /*std::cout<<"Q values: "<<std::endl;
-    std::cout<<Q_sense.transpose()<<std::endl;
+    std::cout<<Q_sense.transpose()<<std::endl;*/
     std::cout<<"Qd values: "<<std::endl;
-    std::cout<<Qd_sense.transpose()<<std::endl;*/
+    std::cout<<Qd_sense.transpose()<<std::endl;
     std::cout<<"CG pos: "<<robCOM.transpose()<<std::endl;
     std::cout<<"CG acc: "<<CoG_Acc.transpose()<<std::endl;
     std::cout<<"CG vel: "<<CoG_vel.transpose()<<std::endl;
@@ -860,7 +860,7 @@ void controlled_fall_mod::update_q(VectorXd &_qd_ref, VectorXd &q_update)
         for (unsigned int i=0;i<indVec.size();i++)
         {
             std::cout<<indVec[i]<<" ";
-            _qd_ref(indVec[i]) = qd_limit*gen_func.signVal(_qd_ref(indVec[i]));
+            //_qd_ref(indVec[i]) = qd_limit*gen_func.signVal(_qd_ref(indVec[i]));
         }
         indVec.clear();
     }

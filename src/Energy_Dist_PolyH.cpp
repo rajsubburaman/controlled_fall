@@ -379,11 +379,13 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
     tempD = tempK;
     tempKeff = tempK;
     tempK = tempK*edp_dat[0].Kp;//((-1.25*current_time)/(-1.25-current_time+1)));
-    tempK.segment(0,3) = tempKp*edp_dat[0].Kp*0.75;
+    tempK.segment(0,3) = tempKp*edp_dat[0].Kp*0.5;
+    tempK(4) = tempKp(1)*edp_dat[0].Kp*1.75;
     MatrixXd Kgain;
     Kgain = tempK.asDiagonal();
     tempD = tempD*edp_dat[0].Kd;//((-1.25*current_time)/(-1.25-current_time+1)));
-    tempD.segment(0,3) = tempKp*edp_dat[0].Kd*0.5;
+    tempD.segment(0,3) = tempKp*edp_dat[0].Kd*0.25;
+    tempD(4) = tempKp(1)*edp_dat[0].Kd*1.25;
     MatrixXd Dgain;
     Dgain = tempD.asDiagonal();
     std::vector<Vector3d> int_pos, int_vel;
@@ -1597,11 +1599,12 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, const Vector
       // Optimal contact position
       pt_mv = _primary_Cref;
       //pt_mv(0) = opt_con_struct[0].xPos;
-      pt_mv(0) =  0.338;
+      pt_mv(0) = _base_ref(0) + 0.338;
       pt_mv(1) = 0.09;
       pt_mv(2) = pt_mv(2)-0.1;
     //}
     //pt_mv(0) = pt_mv(0) + 0.3;
+    pt_mv = (gen_func.Get_rotMat(0.5,"Y")*(pt_mv-_base_ref))+_base_ref;
     Pos_ref = pt_mv;
     std::cout<<"Position reference (after x extension): "<<Pos_ref.transpose()<<std::endl;
 
@@ -2106,7 +2109,7 @@ void Energy_Dist_PolyH::edist_cart_traj_gen(const Vector3d &_pos_ref, const Vect
     Vector3d body_loc_pos(0.0,0.0,0.0);
     std::vector<double> time_vec;
     std::vector<Vector3d> pos_vec;
-    double hand_traj_Dt = 0.5;
+    double hand_traj_Dt = 0.3;
     double cur_dt = 0;
     
     time_vec.clear();
@@ -2144,7 +2147,7 @@ void Energy_Dist_PolyH::edist_ort_traj_gen(const Matrix3d &_ini_Rot, const Matri
 {
     gen_func.start_block("Orientation trajectory");
     Vector2d time_vec;
-    double hand_traj_Dt = 0.5;
+    double hand_traj_Dt = 0.3;
     double cur_dt = 0;
     
     time_vec<<0,hand_traj_Dt;
@@ -2164,7 +2167,8 @@ void Energy_Dist_PolyH::edist_ort_traj_gen(const Matrix3d &_ini_Rot, const Matri
 void Energy_Dist_PolyH::edist_traj_int(const double &_cur_time, std::vector<Vector3d> &_int_pos, std::vector<Vector3d> &_int_vel, Matrix3d& _int_Rot)
 {
     gen_func.start_block("energy dist: interpolation call");
-    double hand_traj_Dt = 0.5;
+    std::cout<<"real time: "<<_cur_time<<std::endl;
+    double hand_traj_Dt = 0.3;
     double cur_dt = 0;
     Vector3d temp_pos(0.0,0.0,0.0), temp_vel(0.0,0.0,0.0);
      if(_cur_time>hand_traj_Dt)
@@ -2180,8 +2184,8 @@ void Energy_Dist_PolyH::edist_traj_int(const double &_cur_time, std::vector<Vect
       std::cout<<"pos: "<<temp_pos.transpose()<<std::endl;
       std::cout<<"vel: "<<temp_vel.transpose()<<std::endl;
     }      
-    if(_cur_time>0.5)
-      cur_dt = 0.5;
+    if(_cur_time>0.3)
+      cur_dt = 0.3;
     else
       cur_dt = _cur_time;
 
