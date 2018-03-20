@@ -215,7 +215,7 @@ void Energy_Dist_PolyH::edist_update_ctrl_struct(bool &_eff_posref_set, bool &_o
     {
       std::cout<<"edp optimal data !!!"<<std::endl;
       opt_con_struct[0].xPos = _opt_Xpos;
-      opt_con_struct[0].attack_ang1 = _opt_attack_angles(0);
+      opt_con_struct[0].attack_ang1 = _opt_attack_angles(0)*0.65;
       opt_con_struct[0].attack_ang2 = _opt_attack_angles(1);
       //opt_con_struct[0].attack_ang1 = 1.0472;
       //opt_con_struct[0].attack_ang2 = 1.5708-1.0472;
@@ -368,7 +368,7 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
     Matrix3d tempM3, eff_Ort_cur;
     Vector3d body_loc_pos(0.0,0.0,0.0), eff_ort_err, eff_pos_cur;
     Vector3d tempKp(1.0,1.0,1.0);
-    VectorXd eff_pose_err, eff_vel_cur, eff_vel_ref, eff_vel_err, tempP, tempV;
+    VectorXd eff_pose_err, eff_vel_cur, eff_vel_ref, eff_vel_err, tempP, tempV, waist_vel;
     double current_time = _step_time*edp_dat[0].traj_count;
     VectorXd tempK,tempD,tempKeff;
     tempK = VectorXd::Ones((3+nOrt+(nCtlr_bod*3))*n_endEff);
@@ -376,21 +376,25 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
     tempKeff = tempK;
     tempK = tempK*edp_dat[0].Kp;//((-1.25*current_time)/(-1.25-current_time+1)));
     tempK.segment(0,3) = tempKp*edp_dat[0].Kp*0.5;
-    //tempK(4) = tempKp(1)*edp_dat[0].Kp*1.5;
-    tempK(4) = tempKp(1)*edp_dat[0].Kp*1.5;
-    tempK(8) = tempKp(1)*edp_dat[0].Kp*1.25;
+    tempK(3) = tempKp(1)*edp_dat[0].Kp*1.5;
+    //tempK(4) = tempKp(1)*edp_dat[0].Kp*1.75;
+    tempK.segment(6,3) = tempKp*edp_dat[0].Kp*0;
+     tempK.segment(9,3) = tempKp*edp_dat[0].Kp*0;
+    //tempK(8) = tempKp(1)*edp_dat[0].Kp*2.5;
     //tempK(11) = tempKp(1)*edp_dat[0].Kp*1.75;
-    tempK(9) = tempKp(1)*edp_dat[0].Kp*1.25;
+    //tempK(9) = tempKp(1)*edp_dat[0].Kp*1.25;
     //tempK.segment(3,3) = tempKp*edp_dat[0].Kp*1.5;
     //tempK.segment(9,3) = tempKp*edp_dat[0].Kp*1.5;
     MatrixXd Kgain;
     Kgain = tempK.asDiagonal();
     tempD = tempD*edp_dat[0].Kd;//((-1.25*current_time)/(-1.25-current_time+1)));
     tempD.segment(0,3) = tempKp*edp_dat[0].Kd*0.25;
-    tempD(4) = tempKp(1)*edp_dat[0].Kd*1.0;
-    tempD(8) = tempKp(1)*edp_dat[0].Kd*1.1;
+    tempD.segment(6,3) = tempKp*edp_dat[0].Kd*0;
+    tempD.segment(9,3) = tempKp*edp_dat[0].Kd*0;
+    tempD(3) = tempKp(1)*edp_dat[0].Kd*1.25;
+    //tempD(8) = tempKp(1)*edp_dat[0].Kd*1.25;
     //tempD(11) = tempKp(1)*edp_dat[0].Kd*1.25;
-    tempD(9) = tempKp(1)*edp_dat[0].Kp*1.1;
+    //tempD(9) = tempKp(1)*edp_dat[0].Kp*1.1;
     //tempD.segment(3,3) = tempKp*edp_dat[0].Kd*1.25;
     MatrixXd Dgain;
     Dgain = tempD.asDiagonal();
@@ -411,6 +415,7 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
     Vector3d ang_vel(0.0,0.0,0.0);
     tempV =VectorXd::Zero(6);
     _cart_err = VectorXd::Zero(12);
+    
     for(unsigned int j=0;j<n_endEff;j++)
     {
         for(unsigned int k=0; k<nCtlr_bod+1;k++)
@@ -420,6 +425,10 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
                                                     body_loc_pos,true);
             eff_vel_cur = CalcPointVelocity6D(robMod_edp,Qe_ref,Qde_ref,edp_dat[j].mv_body[k],
                                               body_loc_pos,true);
+	    waist_vel = CalcPointVelocity(robMod_edp,Qe_ref,Qde_ref,robMod_edp.GetBodyId("Waist"),body_loc_pos,true);
+	    eff_vel_cur.tail(3) = eff_vel_cur.tail(3) - waist_vel; 
+	    //std::cout<<"current velocity: "<<eff_vel_cur.transpose()<<std::endl;
+	    //std::cout<<"relative velocity: "<<(eff_vel_cur.tail(3)-waist_vel).transpose()<<std::endl;
             if(k==0)
             {
 
@@ -747,7 +756,7 @@ void Energy_Dist_PolyH::endEff_desPos(const Vector3d &waist_cur, const std::vect
                 proj_cPts(eff_ID,rel_effpos,normV,angle);
                 edp_dat[eff_ID].eff_MaxPos.push_back(rel_effpos);
 		
-		edp_fb_angle = angle;
+		edp_fb_angle = 0.26;
             }
             else
             {
@@ -2166,6 +2175,7 @@ void Energy_Dist_PolyH::edist_traj_int(const double &_cur_time, std::vector<Vect
     double hand_traj_Dt = 0.3;
     double cur_dt = 0;
     Vector3d temp_pos(0.0,0.0,0.0), temp_vel(0.0,0.0,0.0);
+    std::cout<<"real time: "<<cur_dt<<std::endl;
      if(_cur_time>hand_traj_Dt)
       cur_dt = hand_traj_Dt;
     else

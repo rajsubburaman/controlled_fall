@@ -38,7 +38,7 @@ void controlled_fall_mod::Init()
     init_Subs();
     init_Pubs();
     init_Srvs();
-    pid_initialize();
+    //pid_initialize();
     gen_func.end_block("Initialization");
 }
 
@@ -574,9 +574,9 @@ void controlled_fall_mod::stop_ctrl()
     cut_off_pos = CalcBodyToBaseCoordinates(rob_mod,Q_sense,rob_mod.GetBodyId("LLowLeg"),hand_loc_pos,true);
     std_srvs::Empty srv;
     //std::cout<<"cut off pos: "<<cut_off_pos.transpose()<<std::endl;
-    if((cut_off_pos(2)>0.001)&&(cut_off_pos1(2)<=0.175)) // 0.15
+    if((cut_off_pos(2)>0.001)&&(cut_off_pos1(2)<=0.15)) // 0.15
     {
-        //pause_Sim.call(srv);
+        pause_Sim.call(srv);
         esh_struct->enable = 0;
         step_struct->enable = 0;
         edp_struct[0].enable = 0;
@@ -712,7 +712,7 @@ void controlled_fall_mod::hand_selection()
                             Fangle2 = temp_ang_comp.minCoeff(&temp_minInd);
                             if(CoG_vel(1)<0)
                             {
-                                robot1->Get_hand_cpts("RSoftHand",edp_struct[0].mvbody_ID);
+                                robot1->Get_hand_cpts("LSoftHand",edp_struct[0].mvbody_ID);
                                 edp_struct[0].offset_pos <<0.0,0.3,0.0;
                                 edp_fb<<0.75,-0.25,0;
                             }
@@ -848,6 +848,7 @@ void controlled_fall_mod::update_q(VectorXd &_qd_ref, VectorXd &q_update)
     //std::cout<<Q_cur.transpose()<<std::endl;
     std::vector<unsigned int> indVec;
     indVec = robot1->Extract_indices(_qd_ref,qd_limit,"geq");
+    std::cout<<"before limit threshold: "<<_qd_ref.transpose()<<std::endl;
     if(indVec.size()>0)
     {
         //std::cout<<"greater than the limit !!!"<<std::endl;
@@ -856,7 +857,7 @@ void controlled_fall_mod::update_q(VectorXd &_qd_ref, VectorXd &q_update)
         {
 	  std::cout<<indVec[i]<<" ";
 	  //if(indVec[i]!=14)
-            _qd_ref(indVec[i]) = qd_limit*gen_func.signVal(_qd_ref(indVec[i]));
+           // _qd_ref(indVec[i]) = qd_limit*gen_func.signVal(_qd_ref(indVec[i]));
         }
         
         indVec.clear();
