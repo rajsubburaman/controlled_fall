@@ -380,12 +380,12 @@ void Energy_Dist_PolyH::control_endEff(const double &_step_time, const double &_
     tempKeff = tempK;
     tempK = tempK*edp_dat[0].Kp;//((-1.25*current_time)/(-1.25-current_time+1)));
     tempK.segment(0,3) = tempKp*edp_dat[0].Kp*0.5;
-    tempK(4) = tempKp(1)*edp_dat[0].Kp*1.75;
+    //tempK(4) = tempKp(1)*edp_dat[0].Kp*1.75;
     MatrixXd Kgain;
     Kgain = tempK.asDiagonal();
     tempD = tempD*edp_dat[0].Kd;//((-1.25*current_time)/(-1.25-current_time+1)));
     tempD.segment(0,3) = tempKp*edp_dat[0].Kd*0.25;
-    tempD(4) = tempKp(1)*edp_dat[0].Kd*1.25;
+    //tempD(4) = tempKp(1)*edp_dat[0].Kd*1.25;
     MatrixXd Dgain;
     Dgain = tempD.asDiagonal();
     std::vector<Vector3d> int_pos, int_vel;
@@ -1604,7 +1604,7 @@ void Energy_Dist_PolyH::endEff_PosRefX(const unsigned int &_eff_ID, const Vector
       pt_mv(2) = pt_mv(2)-0.1;
     //}
     //pt_mv(0) = pt_mv(0) + 0.3;
-    pt_mv = (gen_func.Get_rotMat(0.5,"Y")*(pt_mv-_base_ref))+_base_ref;
+    //pt_mv = (gen_func.Get_rotMat(0.25,"Y")*(pt_mv-_base_ref))+_base_ref;
     Pos_ref = pt_mv;
     std::cout<<"Position reference (after x extension): "<<Pos_ref.transpose()<<std::endl;
 

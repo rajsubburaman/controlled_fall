@@ -139,24 +139,24 @@ void Cubic_Func::gen_cubic_cart_via(const std::vector<double> &_t_vec, const std
 	    y_set << _pos_vec[0](i),_pos_vec[1](i);
         if(_pName=="cog")
         {
-            wman_cog_cub[i].cart_cubic = ecl::CubicSpline::Natural(t_set,y_set);
+            wman_cog_cub[i].cart_cubic = ecl::CubicSpline::ContinuousDerivatives(t_set,y_set,0.0,0.0);
             //std::cout<<wman_cog_cub[i].cart_cubic(0.1)<<std::endl;
         }
         else if(_pName=="LElb")
         {
             //wman_Lleg_cub[i].cart_cubic = ecl::CubicSpline::ContinuousDerivatives(t_set,y_set,0,0);
-            if((i==0)||(i==2))
+            /*if((i==0)||(i==2))
                 wman_Lleg_cub[i].cart_cubic = ecl::CubicSpline::Natural(t_set,y_set);
-            else
+            else*/
                 wman_Lleg_cub[i].cart_cubic = ecl::CubicSpline::ContinuousDerivatives(t_set,y_set,0,0);
             //std::cout<<wman_Lleg_cub[i].cart_cubic(0.1)<<std::endl;
         }
         else if(_pName=="LSoftHand")
         {
             //wman_Lhand_cub[i].cart_cubic = ecl::CubicSpline::ContinuousDerivatives(t_set,y_set,0,0);
-            if((i==0)||(i==2))
+            /*if((i==0)||(i==2))
                wman_Lhand_cub[i].cart_cubic = ecl::CubicSpline::Natural(t_set,y_set);
-            else
+            else*/
                 wman_Lhand_cub[i].cart_cubic = ecl::CubicSpline::ContinuousDerivatives(t_set,y_set,0,0);
             //std::cout<<wman_Lhand_cub[i].cart_cubic(0.1)<<std::endl;
         }
