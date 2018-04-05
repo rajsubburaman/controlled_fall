@@ -342,7 +342,7 @@ void Robot_Model::Get_Jacob_NullSpace(const VectorXd &_q0, const MatrixXd &_Jns,
     MatrixXd Iden, _pJns;
     Iden = MatrixXd::Identity(_q0.size(),_q0.size());
     _Ns = MatrixXd::Identity(_q0.size(),_q0.size());
-
+    _pJns = MatrixXd::Zero(_Jns.cols(),_Jns.rows()); 
     _pJns = Get_pseudoInverse(_Jns);
     _Ns = Iden - _pJns*_Jns;
 }

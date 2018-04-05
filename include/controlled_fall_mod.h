@@ -164,7 +164,7 @@ private:
     
     // optimal contact parameters
     double opt_xpos, opt_energy_inj;
-    Vector2d opt_attack_angle;    
+    Vector2d opt_attack_angle, cur_attack_angle;    
     
     VectorXd cart_hand_err, hand_posD, hand_ortD;
 

@@ -148,7 +148,7 @@ void Cubic_Func::gen_cubic_cart_via(const std::vector<double> &_t_vec, const std
 	     wman_Lleg_cub[i].cart_cubic = ecl::CubicSpline::Natural(t_set,y_set);
 	  else
 	      wman_Lleg_cub[i].cart_cubic = ecl::CubicSpline::ContinuousDerivatives(t_set,y_set,0.0,0.0);*/
-           wman_Lleg_cub[i].cart_cubic = ecl::CubicSpline::ContinuousDerivatives(t_set,y_set,(y_set[1]-y_set[0])*1.5,0.0);
+           wman_Lleg_cub[i].cart_cubic = ecl::CubicSpline::ContinuousDerivatives(t_set,y_set,(y_set[1]-y_set[0])*0.0,0.0);
 	    //wman_Lleg_cub[i].cart_cubic = ecl::CubicSpline::Natural(t_set,y_set);
            // std::cout<<wman_Lleg_cub[i].cart_cubic(0.1)<<std::endl;
         }
@@ -168,7 +168,7 @@ void Cubic_Func::gen_cubic_cart_via(const std::vector<double> &_t_vec, const std
 	     wman_Rleg_cub[i].cart_cubic = ecl::CubicSpline::Natural(t_set,y_set);
 	  else
 	      wman_Rleg_cub[i].cart_cubic = ecl::CubicSpline::ContinuousDerivatives(t_set,y_set,0.0,0.0);*/
-            wman_Rleg_cub[i].cart_cubic = ecl::CubicSpline::ContinuousDerivatives(t_set,y_set,(y_set[1]-y_set[0])*1.5,0.0);
+            wman_Rleg_cub[i].cart_cubic = ecl::CubicSpline::ContinuousDerivatives(t_set,y_set,(y_set[1]-y_set[0])*1.0,0.0);
             //wman_Rleg_cub[i].cart_cubic = ecl::CubicSpline::Natural(t_set,y_set);
             //std::cout<<wman_Rleg_cub[i].cart_cubic(0.1)<<std::endl;
         }

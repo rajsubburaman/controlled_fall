@@ -148,6 +148,8 @@ void controlled_fall_mod::init_Param()
     edp_struct[0].initialize = false;
     
     cart_hand_err = VectorXd::Zero(12);
+    cur_attack_angle << 0.0,0.0;
+    opt_attack_angle = cur_attack_angle;
     hand_posD = VectorXd::Zero(6);
     hand_ortD = VectorXd::Zero(6);
 }
@@ -317,6 +319,8 @@ void controlled_fall_mod::Extract_data()
       cartC_err.curH_pos.clear();
       cartC_err.curH_ort.clear();
       cartC_err.cart_err.clear();
+      cartC_err.cur_att_ang.clear();
+      cartC_err.des_att_ang.clear();
       }
       for(unsigned int jj=0; jj<cart_hand_err.size(); jj++)
 	{	     	     
@@ -331,6 +335,22 @@ void controlled_fall_mod::Extract_data()
 		 cartC_err.curH_pos.push_back(hand_posD(jj));
 		 cartC_err.curH_ort.push_back(hand_ortD(jj));
 	       }
+	       
+	       if(jj<2)
+	       {
+		 cartC_err.cur_att_ang.push_back(cur_attack_angle(jj));
+		 if(opt_attack_angle(jj)>0.0)
+		 {
+		   if(jj==0)
+		     cartC_err.des_att_ang.push_back(opt_attack_angle(jj));
+		   else
+		     cartC_err.des_att_ang.push_back(1.5708+(1.5708-opt_attack_angle(0))*0.75);
+		 }
+		 else
+		 {
+		   cartC_err.des_att_ang.push_back(opt_attack_angle(jj));
+		 }		 
+	       }
 	}	   
     }
     pub_cart_err.publish(cartC_err);
@@ -339,6 +359,8 @@ void controlled_fall_mod::Extract_data()
     cartC_err.curH_pos.clear();
     cartC_err.curH_ort.clear();
     cartC_err.cart_err.clear();
+    cartC_err.cur_att_ang.clear();
+    cartC_err.des_att_ang.clear();
     
     gen_func.end_block("Extract Data");
 }
@@ -350,11 +372,11 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
     std::cout<<"Energy shaping: "<<esh_struct->enable<<std::endl;
     std::cout<<"Energy distribution: "<<edp_struct[0].enable<<std::endl;
     std::cout<<"Stepping : "<<step_struct->enable<<std::endl;
-    MatrixXd Na;
+    MatrixXd Na, Nedp;
     VectorXd qd_ref, esh_qd_ref, step_qd_ref, edp_qd_ref;
     q_update = VectorXd::Zero(rob_mod.dof_count);
     Na = MatrixXd::Identity(rob_mod.dof_count,rob_mod.dof_count);
-
+    Nedp = MatrixXd::Identity(rob_mod.dof_count,rob_mod.dof_count);
     esh_qd_ref = VectorXd::Zero(rob_mod.dof_count);
     step_qd_ref = esh_qd_ref;
     edp_qd_ref = esh_qd_ref;
@@ -487,7 +509,7 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
                 robot1->Get_NullSpace(Q_sense,edp_struct[0].fxdbody_ID,torso_Ort_ind,true,Na);
             }*/
 	    
-            energy_dist->control_endEff(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref,cart_hand_err,hand_posD,hand_ortD);
+            energy_dist->control_endEff(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref,Nedp,cart_hand_err,cur_attack_angle,hand_posD,hand_ortD);
 	    
 	// Collect cartesian data for end-eff
 	cartC_err.desH_ort.clear();
@@ -495,6 +517,8 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
         cartC_err.curH_pos.clear();
         cartC_err.curH_ort.clear();
         cartC_err.cart_err.clear();
+	cartC_err.cur_att_ang.clear();
+        cartC_err.des_att_ang.clear();
 	    for(unsigned int jj=0; jj<cart_hand_err.size(); jj++)
 	    {	     	     
 	      cartC_err.cart_err.push_back(cart_hand_err(jj));
@@ -508,11 +532,20 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
 		 cartC_err.curH_pos.push_back(hand_posD(jj));
 		 cartC_err.curH_ort.push_back(hand_ortD(jj));
 	       }
+	       
+	       if(jj<2)
+	       {
+		 cartC_err.cur_att_ang.push_back(cur_attack_angle(jj));
+		 if(jj==0)
+		   cartC_err.des_att_ang.push_back(opt_attack_angle(jj));
+		 else
+		   cartC_err.des_att_ang.push_back(1.5708+(1.5708-opt_attack_angle(0))*0.75);
+	       }
 	    }    
 	    
 	    if(edp_struct[0].fall_dir==2)
 	      energy_dist->control_backPts(dt,ros::Time::now().toSec(),edp_struct[0].qd_ref);
-            edp_qd_ref = Na*edp_struct[0].qd_ref;
+            edp_qd_ref = edp_struct[0].qd_ref;
         }
     }
     
@@ -539,7 +572,7 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
     //std::cout<<"energy dist: qd_ref"<<std::endl;
     //std::cout<<edp_qd_ref.transpose()<<std::endl;
 
-    qd_ref = robot1->act_joint_sel()*(esh_qd_ref + step_qd_ref + edp_qd_ref);
+    qd_ref = robot1->act_joint_sel()*((Nedp*esh_qd_ref) + step_qd_ref + edp_qd_ref);
     update_q(qd_ref,q_update);
     Q_cur = q_update;
 
@@ -576,7 +609,7 @@ void controlled_fall_mod::stop_ctrl()
     //std::cout<<"cut off pos: "<<cut_off_pos.transpose()<<std::endl;
     if((cut_off_pos(2)>0.001)&&(cut_off_pos1(2)<=0.15)) // 0.15
     {
-        pause_Sim.call(srv);
+        //pause_Sim.call(srv);
         esh_struct->enable = 0;
         step_struct->enable = 0;
         edp_struct[0].enable = 0;
@@ -848,7 +881,7 @@ void controlled_fall_mod::update_q(VectorXd &_qd_ref, VectorXd &q_update)
     //std::cout<<Q_cur.transpose()<<std::endl;
     std::vector<unsigned int> indVec;
     indVec = robot1->Extract_indices(_qd_ref,qd_limit,"geq");
-    std::cout<<"before limit threshold: "<<_qd_ref.transpose()<<std::endl;
+    //std::cout<<"before limit threshold: "<<_qd_ref.transpose()<<std::endl;
     if(indVec.size()>0)
     {
         //std::cout<<"greater than the limit !!!"<<std::endl;
