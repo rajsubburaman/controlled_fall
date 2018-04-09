@@ -481,13 +481,13 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
             energy_dist->Q_update(Q_sense,Qd_sense);
             energy_dist->edist_update_ctrl_struct(edp_struct[0].freeze_pos,opt_con_stored,opt_xpos,opt_attack_angle,robCOM,CoG_Acc,edp_esh_fb_angle);
             std::cout<<"edp feedback angle: "<<edp_esh_fb_angle<<std::endl;
-	    Vector3d tempV(0.5,0.25,0.0);
+	    Vector3d tempV(0.0,0.0,0.0);
 	    if(opt_con_received)
 	    {
 	      //tempV.setZero(3);
-	      tempV(0) = 1.0*opt_energy_inj;
+	      //tempV(0) = 1.0*opt_energy_inj;
 	    }	    
-	    //tempV.setZero(3);
+	    tempV.setZero(3);
 	    edp_fb = gen_func.Get_rotMat(edp_esh_fb_angle,"Z")*tempV;
 	    std::cout<<"edp feedback vel: "<<edp_fb.transpose()<<std::endl;
             if((std::abs(Q_sense(3))>=D_ang_th)||(std::abs(Q_sense(4))>=D_ang_th))    //0.65 for side fall and 1.0 for forward
@@ -572,7 +572,7 @@ void controlled_fall_mod::fall_strategy_exec(VectorXd &q_update)
     //std::cout<<"energy dist: qd_ref"<<std::endl;
     //std::cout<<edp_qd_ref.transpose()<<std::endl;
 
-    qd_ref = robot1->act_joint_sel()*((Nedp*esh_qd_ref) + step_qd_ref + edp_qd_ref);
+    qd_ref = robot1->act_joint_sel()*((esh_qd_ref) + step_qd_ref + edp_qd_ref);
     update_q(qd_ref,q_update);
     Q_cur = q_update;
 
